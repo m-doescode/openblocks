@@ -2,7 +2,6 @@
 /lib/
 /build/
 /build-rel
-/autogen/build
 
 # Qt
 /*.pro.user*

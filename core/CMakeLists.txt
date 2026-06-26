@@ -82,11 +82,6 @@ list(APPEND SOURCES
 # Add version info into the build
 include(gitversion)
 
-add_custom_target(autogen_build ALL
-    DEPENDS ${AUTOGEN_OUTS}
-)
-
-list(APPEND SOURCES ${AUTOGEN_OUTS})
 list(APPEND SOURCES ${CMAKE_CURRENT_BINARY_DIR}/src/version.cpp)
 add_library(openblocks STATIC ${SOURCES})
 set_target_properties(openblocks PROPERTIES OUTPUT_NAME "openblocks")

@@ -26,14 +26,6 @@
             "args": [],
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "buildDebug"
-        },
-        {
-            "type": "lldb",
-            "request": "launch",
-            "name": "Debug Autogen",
-            "program": "${workspaceFolder}/autogen/build/autogen",
-            "args": ["../core/src", "../core/src/objects", "build/generated"],
-            "cwd": "${workspaceFolder}/autogen",
         }
     ]
 }
