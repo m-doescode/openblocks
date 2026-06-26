@@ -6,7 +6,7 @@ configure:
 
 [group('rel')]
 configure-mingw:
-    cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=$PWD/toolchain/mingw64.cmake .
+    cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=$PWD/cmake/toolchain/mingw64.cmake .
 
 # Commented out configure because it takes unnecessarily long
 # Just run configure manually if you've made any changes
