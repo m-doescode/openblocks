@@ -68,36 +68,16 @@ set(SOURCES
     src/timeutil.cpp
 )
 
-set(AUTOGEN_SOURCES
-    # Enum
-    src/enum/part.h
-    src/enum/surface.h
-    # Data types
-    src/datatypes/enum.h
-    src/datatypes/cframe.h
-    src/datatypes/vector.h
-    src/datatypes/color3.h
+## TEMPORARY
+# until reflection module is rewritten, we keep around generated files
+list(APPEND SOURCES
+    generated/enum/part.cpp
+    generated/enum/surface.cpp
+    generated/datatypes/vector.cpp
+    generated/datatypes/cframe.cpp
+    generated/datatypes/enum.cpp
+    generated/datatypes/color3.cpp
 )
-
-### Autogen
-
-# https://cmake.org/cmake/help/book/mastering-cmake/chapter/Custom%20Commands.html
-foreach (SRC ${AUTOGEN_SOURCES})
-    string(REGEX REPLACE "[.]h$" ".cpp" OUT_SRC_NAME ${SRC})
-    set(SRC_PATH "${CMAKE_CURRENT_SOURCE_DIR}/${SRC}")
-    set(OUT_PATH "${CMAKE_BINARY_DIR}/generated/${OUT_SRC_NAME}")
-
-    add_custom_command(
-        OUTPUT "${OUT_PATH}"
-        DEPENDS autogen
-        DEPENDS "${SRC_PATH}"
-        COMMAND "$<TARGET_FILE:autogen>" "${CMAKE_CURRENT_SOURCE_DIR}/src" "${SRC_PATH}" "${OUT_PATH}"
-    )
-
-    list(APPEND AUTOGEN_OUTS "${OUT_PATH}")
-endforeach()
-
-### /Autogen
 
 # Add version info into the build
 include(gitversion)
@@ -113,7 +93,6 @@ set_target_properties(openblocks PROPERTIES OUTPUT_NAME "openblocks")
 target_link_directories(openblocks PUBLIC ${LUAJIT_LIBRARY_DIRS})
 target_link_libraries(openblocks Jolt pugixml::pugixml Freetype::Freetype glm::glm libluajit ${LuaJIT_LIBRARIES})
 target_include_directories(openblocks PUBLIC "src" PRIVATE "${CMAKE_SOURCE_DIR}/external/glad" ${LUAJIT_INCLUDE_DIRS} ${stb_SOURCE_DIR})
-add_dependencies(openblocks autogen_build autogen)
 
 # Windows-specific dependencies
 if(WIN32)
