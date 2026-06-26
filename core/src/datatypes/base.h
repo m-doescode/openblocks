@@ -8,6 +8,14 @@
 #include "error/data.h"
 #include "error/result.h"
 
+#define AUTOGEN_PREAMBLE_DATA                                                  \
+public:                                                                        \
+    static const TypeDesc TYPE;                                                \
+    virtual void PushLuaValue(lua_State*) const;                               \
+    static result<Variant, LuaCastError> FromLuaValue(lua_State*, int idx);    \
+                                                                               \
+private:
+
 extern "C" {
 typedef struct lua_State lua_State;
 }

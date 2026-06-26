@@ -5,7 +5,6 @@
 #include <vector>
 
 #include "base.h"
-#include "datatypes/annotation.h"
 
 // Ultimately, there's two routes:
 // 1. Signals are tied to Instances and are basically just keys that refer to
@@ -139,7 +138,7 @@ public:
 
     operator std::weak_ptr<Signal>();
 
-    DEF_DATA_OP bool operator==(SignalRef) const;
+    bool operator==(SignalRef) const;
 
     virtual const std::string ToString() const;
     virtual void Serialize(pugi::xml_node node) const;
@@ -158,7 +157,7 @@ public:
 
     operator std::weak_ptr<SignalConnection>();
 
-    DEF_DATA_OP bool operator==(SignalConnectionRef) const;
+    bool operator==(SignalConnectionRef) const;
 
     virtual const std::string ToString() const;
     virtual void Serialize(pugi::xml_node node) const;

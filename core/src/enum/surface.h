@@ -2,9 +2,8 @@
 
 #include "datatypes/enum.h"
 #include "datatypes/enummeta.h"
-#include "enum/annotation.h"
 
-enum DEF_ENUM NormalId {
+enum NormalId {
     Right = 0,
     Top = 1,
     Back = 2,
@@ -13,7 +12,7 @@ enum DEF_ENUM NormalId {
     Front = 5
 };
 
-enum class DEF_ENUM SurfaceType {
+enum class SurfaceType {
     Smooth = 0,
     Glue = 1,
     Weld = 2,

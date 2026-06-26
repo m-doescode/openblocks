@@ -5,7 +5,6 @@
 #include <vector>
 
 #include "base.h"
-#include "datatypes/annotation.h"
 #include "error/data.h"
 #include "luaapis.h" // IWYU pragma: keep
 
@@ -17,7 +16,7 @@ struct _EnumData {
 
 class EnumItem;
 
-class DEF_DATA Enum {
+class Enum {
     _EnumData* data;
 
 public:
@@ -33,14 +32,14 @@ public:
 
     EnumItem FromValueInternal(int) const;
 
-    DEF_DATA_OP bool operator==(Enum) const;
+    bool operator==(Enum) const;
 
     std::string ToString() const;
     void PushLuaValue(lua_State*) const;
     static result<Variant, LuaCastError> FromLuaValue(lua_State*, int);
 };
 
-class DEF_DATA EnumItem {
+class EnumItem {
     _EnumData* parentData;
     std::string name;
     int value;
@@ -55,7 +54,7 @@ public:
     inline int Value() const { return this->value; }
     inline Enum EnumType() const { return Enum(this->parentData); }
 
-    DEF_DATA_OP bool operator==(EnumItem) const;
+    bool operator==(EnumItem) const;
 
     static result<EnumItem, DataParseError> FromString(std::string,
                                                        const TypeMeta);

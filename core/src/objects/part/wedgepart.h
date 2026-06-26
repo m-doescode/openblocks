@@ -3,7 +3,7 @@
 #include "basepart.h"
 #include "objectmodel/macro.h"
 
-class DEF_INST WedgePart : public BasePart {
+class WedgePart : public BasePart {
     INSTANCE_HEADER
 
 public:
