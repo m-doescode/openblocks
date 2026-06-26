@@ -1,5 +1,9 @@
 #pragma once
 
+#include <qtversionchecks.h>
+#include <QGuiApplication>
+#include <QStyleHints>
+
 inline bool isDarkMode() {
 // https://stackoverflow.com/a/78854851/16255372
 #if defined(_WIN32)

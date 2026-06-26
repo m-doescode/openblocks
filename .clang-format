@@ -7,7 +7,14 @@ IncludeBlocks: Regroup
 IncludeCategories:
     # Standard library headers
   - Regex:           '<[[:alnum:]]+>'
-    Priority:        -3
+    Priority:        -4
+
+    # Important library headers
+    # Jolt.h defines headers used by all other JPH headers
+    # gl.h must be defined before anything else imports gl
+  - Regex:           '^<Jolt/Jolt.h>|^<glad/gl.h>'
+    Priority:        -2
+    SortPriority:    -3
 
     # Library headers
   - Regex:           '^<.*>'

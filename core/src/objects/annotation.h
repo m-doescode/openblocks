@@ -16,7 +16,7 @@
 #else
 #define def_inst(...)
 #define def_prop(...)
-#define def_signal(...)
+// #define def_signal2(...)
 #define def_prop_category(...)
 #define cframe_position_prop(...)
 #define cframe_rotation_prop(...)
@@ -31,8 +31,8 @@
 #define DEF_INST_SERVICE_(...) [[def_inst(__VA_ARGS__, service)]]
 #define DEF_PROP [[def_prop()]]
 #define DEF_PROP_(...) [[def_prop(__VA_ARGS__)]]
-#define DEF_SIGNAL [[def_signal()]]
-#define DEF_SIGNAL_(...) [[def_signal(__VA_ARGS__)]]
+// #define DEF_SIGNAL [[def_signal()]]
+// #define DEF_SIGNAL_(...) [[def_signal(__VA_ARGS__)]]
 
 // Categories
 #define DEF_PROP_CATEGORY(CATEGORY) [[def_prop_category(category = CATEGORY)]]
