@@ -7,7 +7,6 @@
 #include "commandedit.h"
 #include "common.h"
 #include "logger.h"
-#include "lua.h"
 #include "luaapis.h" // IWYU pragma: keep
 #include "objects/service/script/scriptcontext.h"
 

@@ -619,7 +619,7 @@ void data::writeCodeForClass(std::ofstream& out, std::string headerPath,
     out << "#include \"" << headerPath << "\"\n\n";
     out << "#include \"datatypes/variant.h\"\n";
     out << "#include <pugixml.hpp>\n";
-    out << "#include \"lua.h\"\n\n";
+    out << "#include \"luaapis.h\"\n\n";
     out << "const TypeDesc " << state.name << "::TYPE = {\n"
         << "    .name = \"" << state.serializedName << "\",\n";
     if (state.isSerializable) {

@@ -1,5 +1,3 @@
-#include <lua.h>
-
 #include "enum/meta.h"
 #include "globals.h"
 #include "luaapis.h" // IWYU pragma: keep

@@ -1,10 +1,10 @@
 #pragma once
 
 extern "C" {
-#include <lauxlib.h>
-#include <lua.h>
-#include <luajit.h>
-#include <lualib.h>
+#include <lauxlib.h> // IWYU pragma: export
+#include <lua.h> // IWYU pragma: export
+#include <luajit.h> // IWYU pragma: export
+#include <lualib.h> // IWYU pragma: export
 }
 
 #define LUA_OK 0

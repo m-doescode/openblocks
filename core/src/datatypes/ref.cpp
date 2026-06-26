@@ -2,15 +2,13 @@
 #include <optional>
 #include <vector>
 
-#include <lauxlib.h>
-#include <lua.h>
 #include <pugixml.hpp>
 
 #include "datatypes/base.h"
 #include "datatypes/ref.h"
 #include "error/data.h"
 #include "logger.h"
-#include "luaapis.h" // IWYU pragma: keep
+#include "luaapis.h"
 #include "objects/base/instance.h"
 #include "objects/base/member.h"
 #include "variant.h" // IWYU pragma: keep
