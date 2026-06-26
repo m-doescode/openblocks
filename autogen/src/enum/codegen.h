@@ -1,10 +1,12 @@
 #pragma once
 
-#include "analysis.h"
 #include <fstream>
+
+#include "analysis.h"
 
 namespace enum_ {
 
-void writeCodeForClass(std::ofstream& out, std::string headerPath, EnumAnalysis& state);
+void writeCodeForClass(std::ofstream& out, std::string headerPath,
+                       EnumAnalysis& state);
 
 }

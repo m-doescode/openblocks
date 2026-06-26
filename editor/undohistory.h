@@ -1,12 +1,13 @@
 #pragma once
 
+#include <deque>
+#include <memory>
+#include <stack>
+
 #include "datatypes/signal.h"
 #include "datatypes/variant.h"
 #include "objects/base/instance.h"
 #include "utils.h"
-#include <deque>
-#include <memory>
-#include <stack>
 
 struct UndoStatePropertyChanged {
     std::shared_ptr<Instance> affectedInstance;
@@ -36,17 +37,21 @@ struct UndoStateSelectionChanged {
     std::vector<std::shared_ptr<Instance>> newSelection;
 };
 
-typedef std::variant<UndoStatePropertyChanged, UndoStateInstanceCreated, UndoStateInstanceRemoved, UndoStateInstanceReparented, UndoStateSelectionChanged> UndoStateChange;
+typedef std::variant<UndoStatePropertyChanged, UndoStateInstanceCreated,
+                     UndoStateInstanceRemoved, UndoStateInstanceReparented,
+                     UndoStateSelectionChanged>
+    UndoStateChange;
 typedef std::vector<UndoStateChange> UndoState;
 typedef std::function<void()> UndoStateChangedListener;
 
-class UndoHistory  {
+class UndoHistory {
     // Ignore PushState requests
     bool processingUndo = false;
     std::deque<UndoState> undoHistory;
     std::stack<UndoState> redoHistory;
 
     UndoStateChangedListener undoStateListener;
+
 public:
     int maxBufferSize = 100;
 

@@ -1,26 +1,27 @@
-#include "scriptdocument.h"
-
-#include <Qsci/qsciscintilla.h>
-#include <Qsci/qscilexerlua.h>
-#include <Qsci/qsciscintillabase.h>
-#include <Qsci/qscistyle.h>
-#include <Qsci/qsciapis.h>
+#include <QPalette>
+#include <QStyleHints>
 #include <map>
 #include <memory>
+
+#include <Qsci/qsciapis.h>
+#include <Qsci/qscilexerlua.h>
+#include <Qsci/qsciscintilla.h>
+#include <Qsci/qsciscintillabase.h>
+#include <Qsci/qscistyle.h>
 #include <qboxlayout.h>
 #include <qcolor.h>
+#include <qdebug.h>
 #include <qfont.h>
 #include <qfontdatabase.h>
-#include <qdebug.h>
 #include <qglobal.h>
 #include <qlayout.h>
 #include <qtextformat.h>
-#include <QPalette>
-#include <QStyleHints>
-#include "mainwindow.h"
-#include "editorcommon.h"
-#include "objects/script.h"
+
 #include "datatypes/variant.h"
+#include "editorcommon.h"
+#include "mainwindow.h"
+#include "objects/script.h"
+#include "scriptdocument.h"
 
 QsciAPIs* makeApis(QsciLexer*);
 
@@ -32,7 +33,8 @@ std::map<int, const QColor> DARK_MODE_COLOR_SCHEME = {{
     {QsciLexerLua::String, QColor("#6A8759")},
     {QsciLexerLua::Character, QColor("#6A8759")},
     {QsciLexerLua::LiteralString, QColor("#6A8759")},
-    {QsciLexerLua::Preprocessor, QColor("#FF00FF")}, // Obsolete since Lua 4.0, but whatever
+    {QsciLexerLua::Preprocessor,
+     QColor("#FF00FF")}, // Obsolete since Lua 4.0, but whatever
     {QsciLexerLua::Operator, QColor("#FFFFFF")},
     {QsciLexerLua::Identifier, QColor("#FFFFFF")},
     {QsciLexerLua::UnclosedString, QColor("#6A8759")},
@@ -44,15 +46,14 @@ std::map<int, const QColor> DARK_MODE_COLOR_SCHEME = {{
 }};
 
 class ObLuaLexer : public QsciLexerLua {
-    const char * keywords(int set) const override {
+    const char* keywords(int set) const override {
         // Taken from qscilexerlua.cpp
 
         if (set == 1)
             // Keywords.
-            return
-                "and break do else elseif end false for function if "
-                "in local nil not or repeat return then true until "
-                "while";
+            return "and break do else elseif end false for function if "
+                   "in local nil not or repeat return then true until "
+                   "while";
 
         if (set == 2)
             // Basic functions.
@@ -98,33 +99,37 @@ class ObLuaLexer : public QsciLexerLua {
     };
 };
 
-ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent):
-    QMdiSubWindow(parent), script(script) {
+ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent)
+    : QMdiSubWindow(parent), script(script) {
 
     setWindowTitle(QString::fromStdString(script->name));
 
     // Add detector for script deletion to automatically close this document
-    scriptDeletionHandler = script->AncestryChanged->Connect([this, script](std::vector<Variant> args) {
-        std::weak_ptr<Instance> child = args[0].get<InstanceRef>();
-        std::weak_ptr<Instance> newParent = args[1].get<InstanceRef>();
-        if (child.expired() || child.lock() != script || !newParent.expired()) return;
+    scriptDeletionHandler = script->AncestryChanged->Connect(
+        [this, script](std::vector<Variant> args) {
+            std::weak_ptr<Instance> child = args[0].get<InstanceRef>();
+            std::weak_ptr<Instance> newParent = args[1].get<InstanceRef>();
+            if (child.expired() || child.lock() != script ||
+                !newParent.expired())
+                return;
 
-        dynamic_cast<MainWindow*>(window())->closeScriptDocument(script);
-    });
+            dynamic_cast<MainWindow*>(window())->closeScriptDocument(script);
+        });
 
     QFrame* frame = new QFrame;
     QVBoxLayout* frameLayout = new QVBoxLayout;
     frameLayout->setContentsMargins({0, 0, 0, 0});
     frame->setLayout(frameLayout);
     scintilla = new QsciScintilla(this);
-    
+
     frameLayout->addWidget(scintilla);
     setWidget(frame);
 
     QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
 
     // scintilla->setMargins(2);
-    scintilla->setScrollWidth(1); // Hide scrollbars on empty document, it will grow automatically
+    scintilla->setScrollWidth(
+        1); // Hide scrollbars on empty document, it will grow automatically
     scintilla->setMarginType(1, QsciScintilla::NumberMargin);
     scintilla->setMarginWidth(1, "0000");
     scintilla->setMarginsForegroundColor(palette().windowText().color());
@@ -133,7 +138,7 @@ ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent):
     scintilla->setFont(font);
     scintilla->setTabWidth(4);
     scintilla->setEolMode(QsciScintilla::EolUnix); // LF endings
-    
+
     scintilla->setText(QString::fromStdString(script->source));
 
     ObLuaLexer* lexer = new ObLuaLexer;
@@ -159,7 +164,8 @@ ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent):
         }
     }
 
-    // lexer->setAutoIndentStyle(QsciScintilla::AiOpening | QsciScintilla::AiMaintain | QsciScintilla::AiClosing);
+    // lexer->setAutoIndentStyle(QsciScintilla::AiOpening |
+    // QsciScintilla::AiMaintain | QsciScintilla::AiClosing);
     // scintilla->setAutoIndent(true);
 
     connect(scintilla, &QsciScintilla::textChanged, [this]() {
@@ -169,14 +175,14 @@ ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent):
     });
 }
 
-ScriptDocument::~ScriptDocument() {
-}
+ScriptDocument::~ScriptDocument() {}
 
 void ScriptDocument::moveCursor(int line) {
-    if (line == -1) return;
+    if (line == -1)
+        return;
 
-    int lineLength = scintilla->lineLength(line-1);
-    scintilla->setCursorPosition(line-1, lineLength-1);
+    int lineLength = scintilla->lineLength(line - 1);
+    scintilla->setCursorPosition(line - 1, lineLength - 1);
 }
 
 QsciAPIs* makeApis(QsciLexer* lexer) {
@@ -184,7 +190,8 @@ QsciAPIs* makeApis(QsciLexer* lexer) {
 
     apis->add("workspace");
     apis->add("game");
-    apis->add("wait(seconds: number)\n\nPauses the current thread for the specified number of seconds");
+    apis->add("wait(seconds: number)\n\nPauses the current thread for the "
+              "specified number of seconds");
 
     apis->prepare();
 

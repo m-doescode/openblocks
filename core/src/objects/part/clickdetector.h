@@ -11,6 +11,10 @@ public:
     SignalSource MouseHoverLeave;
     SignalSource RightMouseClick;
 
-    static inline std::shared_ptr<ClickDetector> New() { return new_instance<ClickDetector>(); };
-    static inline std::shared_ptr<Instance> Create() { return new_instance<ClickDetector>(); };
+    static inline std::shared_ptr<ClickDetector> New() {
+        return new_instance<ClickDetector>();
+    };
+    static inline std::shared_ptr<Instance> Create() {
+        return new_instance<ClickDetector>();
+    };
 };

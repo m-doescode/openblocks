@@ -1,22 +1,26 @@
-#include "datatypes/ref.h"
-#include "datatypes/base.h"
-#include "error/data.h"
-#include "logger.h"
-#include "variant.h" // IWYU pragma: keep
-#include <lauxlib.h>
-#include <lua.h>
 #include <memory>
 #include <optional>
-#include "objects/base/instance.h"
-#include "luaapis.h" // IWYU pragma: keep
-#include "objects/base/member.h"
-#include <pugixml.hpp>
 #include <vector>
 
-TypeMeta::TypeMeta(const InstanceType* instType) : descriptor(&InstanceRef::TYPE), instType(instType) {}
+#include <lauxlib.h>
+#include <lua.h>
+#include <pugixml.hpp>
+
+#include "datatypes/base.h"
+#include "datatypes/ref.h"
+#include "error/data.h"
+#include "logger.h"
+#include "luaapis.h" // IWYU pragma: keep
+#include "objects/base/instance.h"
+#include "objects/base/member.h"
+#include "variant.h" // IWYU pragma: keep
+
+TypeMeta::TypeMeta(const InstanceType* instType)
+    : descriptor(&InstanceRef::TYPE), instType(instType) {}
 
 InstanceRef::InstanceRef() : ref(nullptr) {};
-InstanceRef::InstanceRef(std::weak_ptr<Instance> instance) : ref(instance.expired() ? nullptr : instance.lock()) {};
+InstanceRef::InstanceRef(std::weak_ptr<Instance> instance)
+    : ref(instance.expired() ? nullptr : instance.lock()) {};
 InstanceRef::~InstanceRef() = default;
 
 const TypeDesc InstanceRef::TYPE = {
@@ -29,19 +33,15 @@ const TypeDesc InstanceRef::TYPE = {
     .fromLuaValue = &InstanceRef::FromLuaValue,
 };
 
-InstanceRef::operator std::shared_ptr<Instance>() {
-    return ref;
-}
+InstanceRef::operator std::shared_ptr<Instance>() { return ref; }
 
-InstanceRef::operator std::weak_ptr<Instance>() {
-    return ref;
-}
+InstanceRef::operator std::weak_ptr<Instance>() { return ref; }
 
 const std::string InstanceRef::ToString() const {
     return ref == nullptr ? "NULL" : ref->name;
 }
 
-bool InstanceRef::operator ==(InstanceRef other) const {
+bool InstanceRef::operator==(InstanceRef other) const {
     return this->ref == other.ref;
 }
 
@@ -52,7 +52,8 @@ void InstanceRef::Serialize(pugi::xml_node node) const {
     panic();
 }
 
-result<InstanceRef, DataParseError> InstanceRef::Deserialize(pugi::xml_node node) {
+result<InstanceRef, DataParseError>
+InstanceRef::Deserialize(pugi::xml_node node) {
     // Handled by Instance
     panic();
 }
@@ -63,7 +64,7 @@ static int inst_newindex(lua_State*);
 static int inst_tostring(lua_State*);
 static int inst_eq(lua_State*);
 static int inst_methodcall(lua_State*);
-static const struct luaL_Reg metatable [] = {
+static const struct luaL_Reg metatable[] = {
     {"__gc", inst_gc},
     {"__index", inst_index},
     {"__newindex", inst_newindex},
@@ -73,14 +74,15 @@ static const struct luaL_Reg metatable [] = {
 };
 
 void InstanceRef::PushLuaValue(lua_State* L) const {
-    if (ref == nullptr) return lua_pushnil(L);
+    if (ref == nullptr)
+        return lua_pushnil(L);
 
     // Get or create InstanceRef table
     lua_getfield(L, LUA_REGISTRYINDEX, "__instances");
     if (lua_isnil(L, -1)) {
         lua_pop(L, 1);
         lua_newtable(L);
-        
+
         // Set metatable
         lua_newtable(L);
         lua_pushstring(L, "kv");
@@ -103,27 +105,30 @@ void InstanceRef::PushLuaValue(lua_State* L) const {
     int n = lua_gettop(L);
 
     std::shared_ptr<Instance>* userdata;
-    
-    // Special case: for game/DataModel, use a custom value to avoid creating a shared_ptr
-    // which will cause a cyclic dependency and cause DataModel to fail to properly clean itself up
+
+    // Special case: for game/DataModel, use a custom value to avoid creating a
+    // shared_ptr which will cause a cyclic dependency and cause DataModel to
+    // fail to properly clean itself up
     if (ref->IsA("DataModel")) {
         userdata = (std::shared_ptr<Instance>*)lua_newuserdata(L, 0);
     } else {
         // Create new pointer, and assign userdata a pointer to it
-        userdata = (std::shared_ptr<Instance>*)lua_newuserdata(L, sizeof(std::shared_ptr<Instance>));
-        new (userdata) std::shared_ptr<Instance>(ref); // Contruct at the address
+        userdata = (std::shared_ptr<Instance>*)lua_newuserdata(
+            L, sizeof(std::shared_ptr<Instance>));
+        new (userdata)
+            std::shared_ptr<Instance>(ref); // Contruct at the address
     }
-    
+
     // Create the instance's metatable
     luaL_newmetatable(L, "__mt_instance");
     luaL_register(L, NULL, metatable);
-    lua_setmetatable(L, n+1);
+    lua_setmetatable(L, n + 1);
 
     // Add instance to __instances
     lua_pushlightuserdata(L, ref.get());
     lua_pushvalue(L, -2); // Push userdata
-    lua_rawset(L, -4); // Put into __instance
-    lua_remove(L, -2); // Remove __instance
+    lua_rawset(L, -4);    // Put into __instance
+    lua_remove(L, -2);    // Remove __instance
 }
 
 result<Variant, LuaCastError> InstanceRef::FromLuaValue(lua_State* L, int idx) {
@@ -141,7 +146,7 @@ result<Variant, LuaCastError> InstanceRef::FromLuaValue(lua_State* L, int idx) {
         lua_pop(L, 1);
         return Variant(InstanceRef(inst->shared_from_this()));
     }
-    
+
     // Extract shared pointer from within
     auto data = (std::shared_ptr<Instance>*)lua_touserdata(L, idx);
     return Variant(InstanceRef(*data));
@@ -154,7 +159,8 @@ static int inst_gc(lua_State* L) {
     }
 
     // Destruct the contained shared_ptr
-    std::shared_ptr<Instance>* userdata = (std::shared_ptr<Instance>*)lua_touserdata(L, -1);
+    std::shared_ptr<Instance>* userdata =
+        (std::shared_ptr<Instance>*)lua_touserdata(L, -1);
     userdata->~shared_ptr(); // Destruct without freeing memory
     lua_pop(L, 1);
 
@@ -184,7 +190,7 @@ static int inst_index(lua_State* L) {
     lua_pop(L, 2);
 
     auto& type = inst->GetType();
-    
+
     // Read property
     std::optional<PropertyMeta> meta = inst->GetPropertyMeta(key);
     if (meta) {
@@ -202,7 +208,8 @@ static int inst_index(lua_State* L) {
 
     // Get method
     if (type.methods.count(key)) {
-        // TODO: Save the closure (for compatibility) rather than making a new one each time
+        // TODO: Save the closure (for compatibility) rather than making a new
+        // one each time
         lua_pushstring(L, key.c_str());
         lua_pushcclosure(L, inst_methodcall, 1);
         return 1;
@@ -215,33 +222,43 @@ static int inst_index(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(L, "'%s' is not a valid member of %s", key.c_str(), inst->GetType().className.c_str());
+    return luaL_error(L, "'%s' is not a valid member of %s", key.c_str(),
+                      inst->GetType().className.c_str());
 }
 
 // __newindex(t,k,v)
 static int inst_newindex(lua_State* L) {
     std::shared_ptr<Instance> inst = fromLua(L, 1);
     std::string key(lua_tostring(L, 2));
-    
+
     // Validate property
 #if 1
-    // NOTE: Potential incompatibility. Disable this if compatibility is necessary
+    // NOTE: Potential incompatibility. Disable this if compatibility is
+    // necessary
     auto& type = inst->GetType();
     if (type.signalSources.count(key) != 0)
-        return luaL_error(L, "Attempt to assign value to signal '%s' of %s", key.c_str(), type.className.c_str());
+        return luaL_error(L, "Attempt to assign value to signal '%s' of %s",
+                          key.c_str(), type.className.c_str());
     if (type.methods.count(key) != 0)
-        return luaL_error(L, "Attempt to assign value to method '%s' of %s", key.c_str(), type.className.c_str());
+        return luaL_error(L, "Attempt to assign value to method '%s' of %s",
+                          key.c_str(), type.className.c_str());
 #endif
     std::optional<PropertyMeta> meta = inst->GetPropertyMeta(key);
     if (!meta)
-        return luaL_error(L, "'%s' is not a valid member of %s", key.c_str(), type.className.c_str());
+        return luaL_error(L, "'%s' is not a valid member of %s", key.c_str(),
+                          type.className.c_str());
     if (meta->flags & PROP_READONLY)
-        return luaL_error(L, "'%s' of %s is read-only", key.c_str(), type.className.c_str());
+        return luaL_error(L, "'%s' of %s is read-only", key.c_str(),
+                          type.className.c_str());
     if (key == "Parent" && inst->IsParentLocked())
-        return luaL_error(L, "Cannot set property Parent (%s) of %s, parent is locked", inst->GetParent() ? inst->GetParent()->name.c_str() : "NULL", type.className.c_str());
+        return luaL_error(
+            L, "Cannot set property Parent (%s) of %s, parent is locked",
+            inst->GetParent() ? inst->GetParent()->name.c_str() : "NULL",
+            type.className.c_str());
 
     // TODO: Make this work for enums, this is not a solution!!
-    result<Variant, LuaCastError> value = meta->type.descriptor->fromLuaValue(L, -1);
+    result<Variant, LuaCastError> value =
+        meta->type.descriptor->fromLuaValue(L, -1);
     lua_pop(L, 3);
 
     if (value.isError())
@@ -270,27 +287,37 @@ static int inst_methodcall(lua_State* L) {
     std::shared_ptr<Instance> obj = fromLuaFallible(L, 1);
 
     if (obj == nullptr) {
-        return luaL_error(L, "Missing self argument to method %s\n", key.c_str());
+        return luaL_error(L, "Missing self argument to method %s\n",
+                          key.c_str());
     }
 
     auto type = obj->GetType();
-    InstanceMethod& method = type.methods[key]; // We assume that the method is valid, because this comes from (safe C code)
+    InstanceMethod& method =
+        type.methods[key]; // We assume that the method is valid, because this
+                           // comes from (safe C code)
 
     // Collect args
     std::vector<Variant> args;
-    for (int i = 0; i <= (lua_gettop(L)-2) || i < (int)method.paramTypes.size(); i++) {
-        int idx = i+2;
+    for (int i = 0;
+         i <= (lua_gettop(L) - 2) || i < (int)method.paramTypes.size(); i++) {
+        int idx = i + 2;
         TypeMeta& meta = method.paramTypes[i];
         auto result = meta.descriptor->fromLuaValue(L, idx);
         if (result.isError())
-            return luaL_error(L, "Could not cast %s to %s for argument #%d of %s in %s\n", lua_typename(L, lua_type(L, idx)), meta.descriptor->name.c_str(), key.c_str(), type.className.c_str());
+            return luaL_error(
+                L, "Could not cast %s to %s for argument #%d of %s in %s\n",
+                lua_typename(L, lua_type(L, idx)),
+                meta.descriptor->name.c_str(), key.c_str(),
+                type.className.c_str());
         args.push_back(result.expect());
     }
 
     GenericResult result = method.method(obj, args);
     if (result.index() == 1) {
         // Catch error
-        return luaL_error(L, "%s", std::get<std::shared_ptr<Error>>(result)->message().c_str());
+        return luaL_error(
+            L, "%s",
+            std::get<std::shared_ptr<Error>>(result)->message().c_str());
     }
 
     // Return value

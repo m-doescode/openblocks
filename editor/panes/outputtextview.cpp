@@ -1,27 +1,31 @@
-#include "outputtextview.h"
-#include "logger.h"
-#include "mainwindow.h"
-#include "panes/outputtextview.h"
 #include <QEvent>
+#include <QMouseEvent>
 #include <QTextEdit>
 #include <QWidget>
-#include <QMouseEvent>
+#include <string>
+
 #include <qcursor.h>
 #include <qfont.h>
 #include <qfontdatabase.h>
 #include <qmenu.h>
 #include <qnamespace.h>
-#include <string>
+
+#include "logger.h"
+#include "mainwindow.h"
+#include "outputtextview.h"
+#include "panes/outputtextview.h"
 
 OutputTextView::OutputTextView(QWidget* parent) : QTextEdit(parent) {
-    Logger::addLogListener(std::bind(&OutputTextView::handleLog, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    Logger::addLogListener(
+        std::bind(&OutputTextView::handleLog, this, std::placeholders::_1,
+                  std::placeholders::_2, std::placeholders::_3));
     ensureCursorVisible();
 
-    setFont( QFontDatabase::systemFont(QFontDatabase::FixedFont) );
+    setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
 
     setContextMenuPolicy(Qt::CustomContextMenu);
     connect(this, &QWidget::customContextMenuRequested, [&](QPoint point) {
-        QMenu *menu = createStandardContextMenu(point);
+        QMenu* menu = createStandardContextMenu(point);
 
         menu->addAction("Clear Output", [&]() {
             clear();
@@ -35,8 +39,10 @@ OutputTextView::OutputTextView(QWidget* parent) : QTextEdit(parent) {
 
 OutputTextView::~OutputTextView() = default;
 
-void OutputTextView::handleLog(Logger::LogLevel logLevel, std::string message, Logger::ScriptSource source) {
-    if (logLevel == Logger::LogLevel::DEBUG) return;
+void OutputTextView::handleLog(Logger::LogLevel logLevel, std::string message,
+                               Logger::ScriptSource source) {
+    if (logLevel == Logger::LogLevel::DEBUG)
+        return;
 
     // https://stackoverflow.com/a/61722734/16255372
     moveCursor(QTextCursor::MoveOperation::End);
@@ -48,7 +54,8 @@ void OutputTextView::handleLog(Logger::LogLevel logLevel, std::string message, L
     } else if (logLevel == Logger::LogLevel::WARNING) {
         format.setForeground(QColor(255, 127, 0));
         format.setFontWeight(QFont::Bold); // https://forum.qt.io/post/505920
-    } else if (logLevel == Logger::LogLevel::ERROR || logLevel == Logger::LogLevel::FATAL_ERROR) {
+    } else if (logLevel == Logger::LogLevel::ERROR ||
+               logLevel == Logger::LogLevel::FATAL_ERROR) {
         format.setForeground(QColor(255, 0, 0));
         format.setFontWeight(QFont::Bold);
     }
@@ -59,7 +66,8 @@ void OutputTextView::handleLog(Logger::LogLevel logLevel, std::string message, L
         stackTraceScripts[id] = source.script;
 
         format.setAnchor(true);
-        format.setAnchorHref(QString::number(id) + ":" + QString::number(source.line));
+        format.setAnchorHref(QString::number(id) + ":" +
+                             QString::number(source.line));
     }
 
     cursor.insertText(message.c_str(), format);
@@ -67,24 +75,26 @@ void OutputTextView::handleLog(Logger::LogLevel logLevel, std::string message, L
 }
 
 // https://stackoverflow.com/a/61722734/16255372
-void OutputTextView::mousePressEvent(QMouseEvent *e) {
+void OutputTextView::mousePressEvent(QMouseEvent* e) {
     QString anchor = anchorAt(e->pos());
-    if (anchor == "" || e->modifiers() & Qt::AltModifier) return QTextEdit::mousePressEvent(e);
+    if (anchor == "" || e->modifiers() & Qt::AltModifier)
+        return QTextEdit::mousePressEvent(e);
 
     int idx = anchor.indexOf(":");
-    int id = anchor.mid(0, idx).toInt(), line = anchor.mid(idx+1).toInt();
+    int id = anchor.mid(0, idx).toInt(), line = anchor.mid(idx + 1).toInt();
     auto script = stackTraceScripts[id];
-    if (script.expired()) return QTextEdit::mousePressEvent(e);
+    if (script.expired())
+        return QTextEdit::mousePressEvent(e);
 
     MainWindow* mainWnd = dynamic_cast<MainWindow*>(window());
     mainWnd->openScriptDocument(script.lock(), line);
 }
 
-void OutputTextView::mouseReleaseEvent(QMouseEvent *e) {
+void OutputTextView::mouseReleaseEvent(QMouseEvent* e) {
     return QTextEdit::mouseReleaseEvent(e);
 }
 
-void OutputTextView::mouseMoveEvent(QMouseEvent *e) {
+void OutputTextView::mouseMoveEvent(QMouseEvent* e) {
     QCursor cur = cursor();
 
     QString anchor = anchorAt(e->pos());

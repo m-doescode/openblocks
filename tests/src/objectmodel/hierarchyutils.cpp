@@ -1,25 +1,30 @@
-#include "objects/datamodel.h"
-#include "objects/model.h"
-#include <catch2/catch_test_macros.hpp>
 #include <memory>
 
-#define DECL_CLASS(_ClassName, _Parent) \
-class _ClassName : public Instance { \
-    static InstanceType __buildType() { \
-        return make_instance_type<_ClassName, _Parent>(#_ClassName); \
-    } \
-\
-    INSTANCE_HEADER_SOURCE \
-}
+#include <catch2/catch_test_macros.hpp>
 
-static inline std::shared_ptr<Model> append_model(std::shared_ptr<Instance> parent, std::string name) {
+#include "objects/datamodel.h"
+#include "objects/model.h"
+
+#define DECL_CLASS(_ClassName, _Parent)                                        \
+    class _ClassName : public Instance {                                       \
+        static InstanceType __buildType() {                                    \
+            return make_instance_type<_ClassName, _Parent>(#_ClassName);       \
+        }                                                                      \
+                                                                               \
+        INSTANCE_HEADER_SOURCE                                                 \
+    }
+
+static inline std::shared_ptr<Model>
+append_model(std::shared_ptr<Instance> parent, std::string name) {
     auto model = Model::New();
     model->name = name;
     model->SetParent(parent);
     return model;
 }
 
-template <typename T> static inline std::shared_ptr<T> append_inst(std::shared_ptr<Instance> parent, std::string name) {
+template <typename T>
+static inline std::shared_ptr<T> append_inst(std::shared_ptr<Instance> parent,
+                                             std::string name) {
     auto model = new_instance<T>();
     model->name = name;
     model->SetParent(parent);
@@ -35,10 +40,10 @@ DECL_CLASS(HU_TI4, Instance);
 TEST_CASE("Hierarchy utilities") {
     auto root = DataModel::New();
     root->Init(true);
-    
+
     SECTION("GetFullName") {
-        auto m = append_model(root, "foo"); 
-        m = append_model(m, "bar"); 
+        auto m = append_model(root, "foo");
+        m = append_model(m, "bar");
         m = append_model(m, "baz");
         REQUIRE(m->GetFullName() == "foo.bar.baz");
     }
@@ -78,8 +83,10 @@ TEST_CASE("Hierarchy utilities") {
         auto m6 = append_model(m5, "");
         auto m7 = append_model(m5, "");
 
-        REQUIRE(m->GetChildren() == std::vector<std::shared_ptr<Instance>> { m1, m2, m5 });
-        REQUIRE(m->GetDescendants() == std::vector<std::shared_ptr<Instance>> { m1, m2, m3, m4, m5, m6, m7 });
+        REQUIRE(m->GetChildren() ==
+                std::vector<std::shared_ptr<Instance>>{m1, m2, m5});
+        REQUIRE(m->GetDescendants() == std::vector<std::shared_ptr<Instance>>{
+                                           m1, m2, m3, m4, m5, m6, m7});
     }
 
     SECTION("Destroy") {

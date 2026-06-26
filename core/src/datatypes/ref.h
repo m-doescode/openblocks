@@ -1,14 +1,16 @@
 #pragma once
 
+#include <memory>
+
 #include "base.h"
 #include "error/data.h"
 #include "utils.h"
-#include <memory>
 
 class Instance;
 
 class InstanceRef {
     nullable std::shared_ptr<Instance> ref;
+
 public:
     InstanceRef();
     explicit InstanceRef(std::weak_ptr<Instance>);
@@ -25,5 +27,5 @@ public:
     static result<InstanceRef, DataParseError> Deserialize(pugi::xml_node node);
     static result<Variant, LuaCastError> FromLuaValue(lua_State*, int idx);
 
-    bool operator ==(InstanceRef) const;
+    bool operator==(InstanceRef) const;
 };

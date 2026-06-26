@@ -1,11 +1,12 @@
 #ifndef MAINGLWIDGET_H
 #define MAINGLWIDGET_H
 
-#include <glm/fwd.hpp>
-#include <memory>
 #include <QEvent>
-#include <QOpenGLWidget>
 #include <QMenu>
+#include <QOpenGLWidget>
+#include <memory>
+
+#include <glm/fwd.hpp>
 
 class BasePart;
 class HandleFace;
@@ -13,11 +14,12 @@ class MainWindow;
 
 class MainGLWidget : public QOpenGLWidget {
 public:
-    MainGLWidget(QWidget *parent = nullptr);
+    MainGLWidget(QWidget* parent = nullptr);
     void updateCycle();
     std::shared_ptr<BasePart> lastPart;
 
     void buildContextMenu();
+
 protected:
     void initializeGL() override;
     void resizeGL(int w, int h) override;

@@ -5,16 +5,21 @@
 #include <memory>
 #include <optional>
 #include <string>
+
 #include <type_traits>
+
+#include "method.h"
 #include "property.h"
 #include "signal.h"
-#include "method.h"
 
 using InstanceFlags = int;
-const InstanceFlags INSTANCE_NOTCREATABLE = 1 << 0; // This instance should only be instantiated in special circumstances
-                                                    // (i.e. by DataModel) and should be creatable directly via any API 
+const InstanceFlags INSTANCE_NOTCREATABLE =
+    1
+    << 0; // This instance should only be instantiated in special circumstances
+          // (i.e. by DataModel) and should be creatable directly via any API
 const InstanceFlags INSTANCE_SERVICE = 1 << 1; // This instance is a service
-const InstanceFlags INSTANCE_HIDDEN = 1 << 2; // This instance should be hidden from the explorer
+const InstanceFlags INSTANCE_HIDDEN =
+    1 << 2; // This instance should be hidden from the explorer
 
 using InstanceConstructor = std::function<std::shared_ptr<Instance>()>;
 
@@ -27,7 +32,8 @@ struct InstanceType {
 
     // Members
     std::map<std::string, InstanceProperty> properties;
-    std::map<std::string, InstanceSignal> signalSources; // Can't use signals because it's #defined by Qt
+    std::map<std::string, InstanceSignal>
+        signalSources; // Can't use signals because it's #defined by Qt
     std::map<std::string, InstanceMethod> methods;
 
     inline bool operator==(const InstanceType& other) const {
@@ -45,33 +51,43 @@ struct set_explorer_icon {
 
 // Members
 
-inline void __instance_type_add_member(InstanceType& type, __make_instance_type_temps& temps, InstanceProperty property) {
+inline void __instance_type_add_member(InstanceType& type,
+                                       __make_instance_type_temps& temps,
+                                       InstanceProperty property) {
     property.category = temps.lastCategory;
     type.properties[property.name] = property;
 }
 
-inline void __instance_type_add_member(InstanceType& type, __make_instance_type_temps& temps, InstanceSignal signal) {
+inline void __instance_type_add_member(InstanceType& type,
+                                       __make_instance_type_temps& temps,
+                                       InstanceSignal signal) {
     type.signalSources[signal.name] = signal;
 }
 
-inline void __instance_type_add_member(InstanceType& type, __make_instance_type_temps& temps, InstanceMethod method) {
+inline void __instance_type_add_member(InstanceType& type,
+                                       __make_instance_type_temps& temps,
+                                       InstanceMethod method) {
     type.methods[method.name] = method;
 }
 
 // Flags
 
-inline void __instance_type_add_member(InstanceType& type, __make_instance_type_temps& temps, set_property_category category) {
+inline void __instance_type_add_member(InstanceType& type,
+                                       __make_instance_type_temps& temps,
+                                       set_property_category category) {
     temps.lastCategory = category.name;
 }
 
-inline void __instance_type_add_member(InstanceType& type, __make_instance_type_temps& temps, set_explorer_icon explorerIcon) {
+inline void __instance_type_add_member(InstanceType& type,
+                                       __make_instance_type_temps& temps,
+                                       set_explorer_icon explorerIcon) {
     type.explorerIcon = explorerIcon.explorerIcon;
 }
 
-template <typename T>
-std::shared_ptr<T> __new_instance() {
+template <typename T> std::shared_ptr<T> __new_instance() {
     std::shared_ptr<T> obj = std::make_shared<T>();
-    if (obj->name == "") obj->name = T::Type().className;
+    if (obj->name == "")
+        obj->name = T::Type().className;
     return obj;
 }
 
@@ -84,8 +100,10 @@ std::optional<InstanceConstructor> __get_instance_constructor() {
     }
 }
 
-template <typename T, typename B = Instance, typename ...Args /* TODO: Add SFINAE */ >
-const InstanceType make_instance_type(std::string name, InstanceFlags flags, Args... args) {
+template <typename T, typename B = Instance,
+          typename... Args /* TODO: Add SFINAE */>
+const InstanceType make_instance_type(std::string name, InstanceFlags flags,
+                                      Args... args) {
     InstanceType type;
     type.className = name;
     type.flags = flags;
@@ -105,7 +123,8 @@ const InstanceType make_instance_type(std::string name, InstanceFlags flags, Arg
     return type;
 }
 
-template <typename T, typename B = Instance, typename ...Args /* TODO: Add SFINAE */ >
+template <typename T, typename B = Instance,
+          typename... Args /* TODO: Add SFINAE */>
 const InstanceType make_instance_type(std::string name, Args... args) {
     return make_instance_type<T, B, Args...>(name, 0, args...);
 }

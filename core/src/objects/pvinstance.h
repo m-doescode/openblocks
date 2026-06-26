@@ -9,6 +9,7 @@ class DEF_INST_ABSTRACT PVInstance : public Instance {
 
 protected:
     PVInstance();
+
 public:
     ~PVInstance();
 };

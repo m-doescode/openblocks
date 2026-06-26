@@ -1,5 +1,7 @@
-#include <catch2/catch_test_macros.hpp>
 #include <memory>
+
+#include <catch2/catch_test_macros.hpp>
+
 #include "objectmodel/macro.h"
 #include "objectmodel/property.h"
 #include "objectmodel/type.h"
@@ -9,14 +11,14 @@ class TestBaseInstance : public Instance {
 public:
     int x;
     int y;
+
 private:
     static InstanceType __buildType() {
         return make_instance_type<TestBaseInstance>(
             "TestBaseInstance",
 
             def_property("x", &TestBaseInstance::x),
-            def_property("y", &TestBaseInstance::y)
-        );
+            def_property("y", &TestBaseInstance::y));
     }
 
     INSTANCE_HEADER_SOURCE
@@ -26,14 +28,14 @@ class TestDerivedInstance : public TestBaseInstance {
 public:
     int x2;
     int z;
+
 private:
     static InstanceType __buildType() {
         return make_instance_type<TestDerivedInstance, TestBaseInstance>(
             "TestDerivedInstance",
 
             def_property("x", &TestDerivedInstance::x2),
-            def_property("z", &TestDerivedInstance::z)
-        );
+            def_property("z", &TestDerivedInstance::z));
     }
 
     INSTANCE_HEADER_SOURCE
@@ -54,7 +56,8 @@ TEST_CASE("Member inheritance") {
         auto type = TestDerivedInstance::Type();
         REQUIRE(type.properties.size() == 3 + 3);
 
-        std::shared_ptr<TestDerivedInstance> foo = new_instance<TestDerivedInstance>();
+        std::shared_ptr<TestDerivedInstance> foo =
+            new_instance<TestDerivedInstance>();
         foo->x = 1;
         foo->y = 2;
         foo->z = 3;

@@ -1,11 +1,11 @@
-#include "logger.h"
-#include "platform.h"
-
-#include <fstream>
 #include <chrono>
 #include <format>
+#include <fstream>
 #include <string>
 #include <vector>
+
+#include "logger.h"
+#include "platform.h"
 
 static std::ofstream logStream;
 static std::vector<Logger::LogListener> logListeners;
@@ -20,7 +20,8 @@ void Logger::init() {
 
     std::string fileName = std::format("log_{0:%Y%m%d}_{0:%H%M%S}.txt", nows);
 
-    logStream = std::ofstream(currentLogDir = (getProgramLogsDir() + "/" + fileName));
+    logStream =
+        std::ofstream(currentLogDir = (getProgramLogsDir() + "/" + fileName));
     Logger::debug("Logger initialized");
 }
 
@@ -35,21 +36,26 @@ void Logger::finish() {
     logStream.close();
 }
 
-void Logger::log(std::string message, Logger::LogLevel logLevel, ScriptSource source) {
-    std::string logLevelStr = logLevel == Logger::LogLevel::INFO ? "INFO" : 
-        logLevel == Logger::LogLevel::DEBUG ? "DEBUG" :
-        logLevel == Logger::LogLevel::TRACE ? "TRACE" :
-        logLevel == Logger::LogLevel::WARNING ? "WARN" :
-        logLevel == Logger::LogLevel::ERROR ? "ERROR" :
-        logLevel == Logger::LogLevel::FATAL_ERROR ? "FATAL" : "?";
+void Logger::log(std::string message, Logger::LogLevel logLevel,
+                 ScriptSource source) {
+    std::string logLevelStr = logLevel == Logger::LogLevel::INFO      ? "INFO"
+                              : logLevel == Logger::LogLevel::DEBUG   ? "DEBUG"
+                              : logLevel == Logger::LogLevel::TRACE   ? "TRACE"
+                              : logLevel == Logger::LogLevel::WARNING ? "WARN"
+                              : logLevel == Logger::LogLevel::ERROR   ? "ERROR"
+                              : logLevel == Logger::LogLevel::FATAL_ERROR
+                                  ? "FATAL"
+                                  : "?";
 
     const auto now = std::chrono::system_clock::now();
 
-    std::string formattedLogLine = std::format("[{:%Y-%m-%d %X}] [{}] {}", now, logLevelStr, message);
+    std::string formattedLogLine =
+        std::format("[{:%Y-%m-%d %X}] [{}] {}", now, logLevelStr, message);
 
     logStream << formattedLogLine << std::endl;
     printf("%s\n", formattedLogLine.c_str());
-    if (rawOutputBuffer != nullptr) *rawOutputBuffer << logLevelStr << ": " << message << "\n";
+    if (rawOutputBuffer != nullptr)
+        *rawOutputBuffer << logLevelStr << ": " << message << "\n";
 
     for (Logger::LogListener listener : logListeners) {
         listener(logLevel, message, source);
@@ -64,6 +70,4 @@ void Logger::addLogListener(Logger::LogListener listener) {
     logListeners.push_back(listener);
 }
 
-void Logger::resetLogListeners() {
-    logListeners.clear();
-}
+void Logger::resetLogListeners() { logListeners.clear(); }

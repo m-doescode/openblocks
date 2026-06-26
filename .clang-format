@@ -1,0 +1,18 @@
+Language: Cpp
+PointerAlignment: Left
+IndentWidth: 4
+AccessModifierOffset: -4
+IncludeBlocks: Regroup
+
+IncludeCategories:
+    # Standard library headers
+  - Regex:           '<[[:alnum:]]+>'
+    Priority:        -3
+
+    # Library headers
+  - Regex:           '^<.*>'
+    Priority:        -2
+
+    # Repository files
+  - Regex:           '^".*"'
+    Priority:        -1

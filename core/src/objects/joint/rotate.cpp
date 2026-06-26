@@ -1,7 +1,7 @@
-#include "rotate.h"
 #include "objects/part/basepart.h" // IWYU pragma: keep
 #include "objects/service/workspace.h"
 #include "rendering/renderer.h"
+#include "rotate.h"
 
 INSTANCE_IMPL(Rotate)
 
@@ -9,16 +9,17 @@ InstanceType Rotate::__buildType() {
     return make_instance_type<Rotate, JointInstance>("Rotate");
 }
 
-Rotate::~Rotate() {
-}
+Rotate::~Rotate() {}
 
-static CFrame XYZToZXY(glm::vec3(0, 0, 0), -glm::vec3(1, 0, 0), glm::vec3(0, 0, 1));
+static CFrame XYZToZXY(glm::vec3(0, 0, 0), -glm::vec3(1, 0, 0),
+                       glm::vec3(0, 0, 1));
 
 void Rotate::buildJoint() {
     std::shared_ptr<Workspace> workspace = workspaceOfPart(part0.lock());
 
-    // Update Part1's rotation and cframe prior to creating the joint as reactphysics3d locks rotation based on how it
-    // used to be rather than specifying an anchor rotation, so whatever.
+    // Update Part1's rotation and cframe prior to creating the joint as
+    // reactphysics3d locks rotation based on how it used to be rather than
+    // specifying an anchor rotation, so whatever.
     CFrame newFrame = part0.lock()->cframe * (c0 * c1.Inverse());
     part1.lock()->cframe = newFrame;
 

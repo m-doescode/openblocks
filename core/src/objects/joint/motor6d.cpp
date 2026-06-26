@@ -1,5 +1,5 @@
-#include "motor6d.h"
 #include "datatypes/vector.h"
+#include "motor6d.h"
 #include "objectmodel/property.h"
 #include "objects/part/basepart.h" // IWYU pragma: keep
 #include "objects/service/workspace.h"
@@ -13,36 +13,35 @@ InstanceType Motor6D::__buildType() {
 
         def_property("CurrentAngle", &Motor6D::currentAngle),
         def_property("DesiredAngle", &Motor6D::desiredAngle),
-        def_property("MaxVelocity", &Motor6D::maxVelocity)
-    );
+        def_property("MaxVelocity", &Motor6D::maxVelocity));
 }
 
-Motor6D::~Motor6D() {
-}
+Motor6D::~Motor6D() {}
 
-static CFrame XYZToZXY(glm::vec3(0, 0, 0), -glm::vec3(1, 0, 0), glm::vec3(0, 0, 1));
+static CFrame XYZToZXY(glm::vec3(0, 0, 0), -glm::vec3(1, 0, 0),
+                       glm::vec3(0, 0, 1));
 
 void Motor6D::buildJoint() {
     std::shared_ptr<Workspace> workspace = workspaceOfPart(part0.lock());
 
-    // Update Part1's rotation and cframe prior to creating the joint as reactphysics3d locks rotation based on how it
-    // used to be rather than specifying an anchor rotation, so whatever.
+    // Update Part1's rotation and cframe prior to creating the joint as
+    // reactphysics3d locks rotation based on how it used to be rather than
+    // specifying an anchor rotation, so whatever.
     CFrame newFrame = part0.lock()->cframe * (c0 * c1.Inverse());
     part1.lock()->cframe = newFrame;
     PhysStepperJointInfo jointInfo(c0, c1, desiredAngle, maxVelocity);
-    
+
     this->joint = workspace->CreateJoint(jointInfo, part0.lock(), part1.lock());
     jointWorkspace = workspace;
 }
 
-bool Motor6D::isDrivenJoint() {
-    return true;
-}
+bool Motor6D::isDrivenJoint() { return true; }
 
 void Motor6D::OnPhysicsStep(float deltaTime) {
     // Tween currentAngle
     float diffAngle = abs(currentAngle - desiredAngle);
-    if (diffAngle > abs(maxVelocity)) { // Don't tween if we're already close enough to being there
+    if (diffAngle > abs(maxVelocity)) { // Don't tween if we're already close
+                                        // enough to being there
         if (currentAngle < desiredAngle)
             currentAngle += maxVelocity;
         else
@@ -50,7 +49,8 @@ void Motor6D::OnPhysicsStep(float deltaTime) {
     }
 
     // Shouldn't in theory be necessary, but just in case.
-    if (part0.expired() || part1.expired()) return;
+    if (part0.expired() || part1.expired())
+        return;
 
     // TODO: Re-add rotating only one part when both are unanchored, maybe?
     joint.setTargetAngle(currentAngle);

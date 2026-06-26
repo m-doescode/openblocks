@@ -1,7 +1,8 @@
 #pragma once
 
-#include <string>
 #include <map>
+#include <string>
+
 #include "objects/base/instance.h"
 
 // Map of all instance types to their class names

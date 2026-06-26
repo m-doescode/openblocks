@@ -7,6 +7,7 @@ class JointsService : public Service {
     INSTANCE_HEADER
 private:
     nullable std::shared_ptr<Workspace> jointWorkspace();
+
 protected:
     void InitService() override;
     bool initialized = false;
@@ -14,5 +15,7 @@ protected:
 public:
     ~JointsService();
 
-    static inline std::shared_ptr<Instance> Create() { return new_instance<JointsService>(); };
+    static inline std::shared_ptr<Instance> Create() {
+        return new_instance<JointsService>();
+    };
 };

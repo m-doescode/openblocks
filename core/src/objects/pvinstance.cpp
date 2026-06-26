@@ -1,5 +1,5 @@
-#include "pvinstance.h"
 #include "objectmodel/type.h"
+#include "pvinstance.h"
 
 INSTANCE_IMPL(PVInstance)
 

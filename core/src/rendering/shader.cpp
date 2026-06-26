@@ -1,4 +1,5 @@
 #include <fstream>
+
 #include <glad/gl.h>
 #include <glm/gtc/type_ptr.hpp>
 
@@ -9,8 +10,8 @@
 
 std::string getContents(std::string filePath) {
     std::ifstream ifs(filePath);
-    std::string content( (std::istreambuf_iterator<char>(ifs) ),
-                       (std::istreambuf_iterator<char>()    ) );
+    std::string content((std::istreambuf_iterator<char>(ifs)),
+                        (std::istreambuf_iterator<char>()));
 
     return content;
 }
@@ -24,10 +25,11 @@ unsigned int compileShader(std::string path, GLenum type) {
     glShaderSource(shader, 1, &source2, NULL);
     glCompileShader(shader);
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-    if(success != 1) {
+    if (success != 1) {
         char infoLog[256];
         glGetShaderInfoLog(shader, 512, NULL, infoLog);
-        Logger::fatalErrorf("Fragment shader %s failed to compile: [%d]: %s", path.c_str(), success, infoLog);
+        Logger::fatalErrorf("Fragment shader %s failed to compile: [%d]: %s",
+                            path.c_str(), success, infoLog);
         panic();
     }
 
@@ -35,8 +37,10 @@ unsigned int compileShader(std::string path, GLenum type) {
 }
 
 Shader::Shader(std::string vertexShaderPath, std::string fragmentShaderPath) {
-    unsigned int vertexShader = compileShader(vertexShaderPath, GL_VERTEX_SHADER);
-    unsigned int fragmentShader = compileShader(fragmentShaderPath, GL_FRAGMENT_SHADER);
+    unsigned int vertexShader =
+        compileShader(vertexShaderPath, GL_VERTEX_SHADER);
+    unsigned int fragmentShader =
+        compileShader(fragmentShaderPath, GL_FRAGMENT_SHADER);
 
     int success;
 
@@ -45,10 +49,11 @@ Shader::Shader(std::string vertexShaderPath, std::string fragmentShaderPath) {
     glAttachShader(id, fragmentShader);
     glLinkProgram(id);
     glGetProgramiv(id, GL_LINK_STATUS, &success);
-    if(success != 1) {
+    if (success != 1) {
         char infoLog[256];
         glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-        Logger::fatalErrorf("Shader program failed to link: [%d]: %s", success, infoLog);
+        Logger::fatalErrorf("Shader program failed to link: [%d]: %s", success,
+                            infoLog);
         panic();
     }
 
@@ -56,13 +61,9 @@ Shader::Shader(std::string vertexShaderPath, std::string fragmentShaderPath) {
     glDeleteShader(fragmentShader);
 }
 
-Shader::~Shader() {
-    glDeleteProgram(id);
-}
+Shader::~Shader() { glDeleteProgram(id); }
 
-void Shader::use() {
-    glUseProgram(id);
-}
+void Shader::use() { glUseProgram(id); }
 
 void Shader::set(std::string key, int value) {
     glUniform1i(glGetUniformLocation(id, key.c_str()), value);
@@ -97,19 +98,23 @@ void Shader::set(std::string key, PointLight value) {
 }
 
 void Shader::set(std::string key, glm::vec3 value) {
-    glUniform3f(glGetUniformLocation(id, key.c_str()), value.x, value.y, value.z);
+    glUniform3f(glGetUniformLocation(id, key.c_str()), value.x, value.y,
+                value.z);
 }
 
 void Shader::set(std::string key, glm::vec4 value) {
-    glUniform4f(glGetUniformLocation(id, key.c_str()), value.x, value.y, value.z, value.w);
+    glUniform4f(glGetUniformLocation(id, key.c_str()), value.x, value.y,
+                value.z, value.w);
 }
 
 void Shader::set(std::string key, glm::mat3 value) {
-    glUniformMatrix3fv(glGetUniformLocation(id, key.c_str()), 1, GL_FALSE, glm::value_ptr(value));
+    glUniformMatrix3fv(glGetUniformLocation(id, key.c_str()), 1, GL_FALSE,
+                       glm::value_ptr(value));
 }
 
 void Shader::set(std::string key, glm::mat4 value) {
-    glUniformMatrix4fv(glGetUniformLocation(id, key.c_str()), 1, GL_FALSE, glm::value_ptr(value));
+    glUniformMatrix4fv(glGetUniformLocation(id, key.c_str()), 1, GL_FALSE,
+                       glm::value_ptr(value));
 }
 
 int Shader::getAttribute(std::string key) {

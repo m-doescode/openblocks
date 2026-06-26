@@ -9,15 +9,15 @@ class AboutDialog;
 }
 QT_END_NAMESPACE
 
-class AboutDialog : public QDialog
-{
+class AboutDialog : public QDialog {
     Q_OBJECT
 
-    Ui::AboutDialog *ui;
+    Ui::AboutDialog* ui;
+
 public:
-    AboutDialog(QWidget *parent = nullptr);
+    AboutDialog(QWidget* parent = nullptr);
     ~AboutDialog() = default;
-    
+
 protected:
-    void linkActivated(const QString &link);
+    void linkActivated(const QString& link);
 };

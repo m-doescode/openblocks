@@ -8,13 +8,17 @@
 #include <string>
 #include <utility>
 #include <vector>
+
 #include <pugixml.hpp>
-#include "instance.h"
+
 #include "common.h"
-#include "datatypes/variant.h"
 #include "datatypes/base.h"
 #include "datatypes/ref.h"
+#include "datatypes/variant.h"
 #include "error/instance.h"
+#include "instance.h"
+#include "instancehelpers.h"
+#include "logger.h"
 #include "objectmodel/method.h"
 #include "objectmodel/property.h"
 #include "objectmodel/type.h"
@@ -22,9 +26,7 @@
 #include "objects/base/refstate.h"
 #include "objects/datamodel.h"
 #include "objects/meta.h"
-#include "logger.h"
 #include "panic.h"
-#include "instancehelpers.h"
 #include "ptr_helpers.h" // IWYU pragma: keep
 
 InstanceType __init() {
@@ -34,20 +36,18 @@ InstanceType __init() {
 }
 
 InstanceProperty def_parent_property(const InstanceType& typeMeta) {
-    return {
-        "Parent",
-        &typeMeta,
-        PROP_NOSAVE,
-        "",
+    return {"Parent",
+            &typeMeta,
+            PROP_NOSAVE,
+            "",
 
-        [](std::shared_ptr<Instance> instance) {
-            return instance->GetParent();
-        },
-        [](std::shared_ptr<Instance> instance, Variant value) {
-            instance->SetParent(value.get<std::shared_ptr<Instance>>());
-        },
-        std::nullopt
-    };
+            [](std::shared_ptr<Instance> instance) {
+                return instance->GetParent();
+            },
+            [](std::shared_ptr<Instance> instance, Variant value) {
+                instance->SetParent(value.get<std::shared_ptr<Instance>>());
+            },
+            std::nullopt};
 }
 
 const InstanceType& Instance::Type() {
@@ -60,34 +60,48 @@ const InstanceType& Instance::Type() {
 
         type.properties["Name"] = def_property("Name", &Instance::name);
         type.properties["Parent"] = def_parent_property(type);
-        type.properties["ClassName"] = def_property<std::string, Instance>("ClassName", [](Instance* obj){ return obj->GetType().className; }, PROP_NOSAVE | PROP_READONLY);
-        
+        type.properties["ClassName"] = def_property<std::string, Instance>(
+            "ClassName", [](Instance* obj) { return obj->GetType().className; },
+            PROP_NOSAVE | PROP_READONLY);
+
         type.methods["Clone"] = def_method("Clone", &Instance::ScriptClone);
-        type.methods["GetFullName"] = def_method("GetFullName", &Instance::GetFullName);
-        type.methods["GetChildren"] = def_method("GetChildren", &Instance::GetChildren);
-        type.methods["GetDescendants"] = def_method("GetDescendants", &Instance::GetDescendants);
-        type.methods["FindFirstChild"] = def_method("FindFirstChild", &Instance::FindFirstChild);
+        type.methods["GetFullName"] =
+            def_method("GetFullName", &Instance::GetFullName);
+        type.methods["GetChildren"] =
+            def_method("GetChildren", &Instance::GetChildren);
+        type.methods["GetDescendants"] =
+            def_method("GetDescendants", &Instance::GetDescendants);
+        type.methods["FindFirstChild"] =
+            def_method("FindFirstChild", &Instance::FindFirstChild);
         // TODO: Add default (last) parameter
-        type.methods["FindFirstChildWhichIsA"] = def_method("FindFirstChildWhichIsA", &Instance::ScriptFindFirstChildWhichIsA);
-        type.methods["FindFirstChildOfClass"] = def_method("FindFirstChildOfClass", &Instance::FindFirstChildOfClass);
-        type.methods["FindFirstAncestor"] = def_method("FindFirstAncestor", &Instance::FindFirstAncestor);
+        type.methods["FindFirstChildWhichIsA"] = def_method(
+            "FindFirstChildWhichIsA", &Instance::ScriptFindFirstChildWhichIsA);
+        type.methods["FindFirstChildOfClass"] = def_method(
+            "FindFirstChildOfClass", &Instance::FindFirstChildOfClass);
+        type.methods["FindFirstAncestor"] =
+            def_method("FindFirstAncestor", &Instance::FindFirstAncestor);
         // TODO: Add default (last) parameter
-        type.methods["FindFirstAncestorWhichIsA"] = def_method("FindFirstChildWhichIsA", &Instance::ScriptFindFirstAncestorWhichIsA);
-        type.methods["FindFirstAncestorOfClass"] = def_method("FindFirstChildOfClass", &Instance::FindFirstAncestorOfClass);
+        type.methods["FindFirstAncestorWhichIsA"] =
+            def_method("FindFirstChildWhichIsA",
+                       &Instance::ScriptFindFirstAncestorWhichIsA);
+        type.methods["FindFirstAncestorOfClass"] = def_method(
+            "FindFirstChildOfClass", &Instance::FindFirstAncestorOfClass);
         type.methods["Destroy"] = def_method("Destroy", &Instance::Destroy);
         type.methods["Remove"] = def_method("Remove", &Instance::ScriptRemove);
-        type.methods["ClearAllChildren"] = def_method("ClearAllChildren", &Instance::ClearAllChildren);
+        type.methods["ClearAllChildren"] =
+            def_method("ClearAllChildren", &Instance::ClearAllChildren);
     }
 
     return type;
 }
 
-Instance::~Instance () {
-}
+Instance::~Instance() {}
 
 // TODO: Test this
-bool Instance::ancestryContinuityCheck(nullable std::shared_ptr<Instance> newParent) {
-    for (std::shared_ptr<Instance> currentParent = newParent; currentParent != nullptr; currentParent = currentParent->GetParent()) {
+bool Instance::ancestryContinuityCheck(
+    nullable std::shared_ptr<Instance> newParent) {
+    for (std::shared_ptr<Instance> currentParent = newParent;
+         currentParent != nullptr; currentParent = currentParent->GetParent()) {
         if (currentParent == this->shared_from_this())
             return false;
     }
@@ -99,11 +113,16 @@ bool Instance::SetParent(nullable std::shared_ptr<Instance> newParent) {
         return false;
 
     auto lastParent = GetParent();
-    if (hierarchyPreUpdateHandler.has_value()) hierarchyPreUpdateHandler.value()(this->shared_from_this(), lastParent, newParent);
-    // If we currently have a parent, remove ourselves from it before adding ourselves to the new one
+    if (hierarchyPreUpdateHandler.has_value())
+        hierarchyPreUpdateHandler.value()(this->shared_from_this(), lastParent,
+                                          newParent);
+    // If we currently have a parent, remove ourselves from it before adding
+    // ourselves to the new one
     if (!this->parent.expired()) {
         auto oldParent = this->parent.lock();
-        oldParent->children.erase(std::find(oldParent->children.begin(), oldParent->children.end(), this->shared_from_this()));
+        oldParent->children.erase(std::find(oldParent->children.begin(),
+                                            oldParent->children.end(),
+                                            this->shared_from_this()));
     }
     // Add ourselves to the new parent
     if (newParent != nullptr) {
@@ -112,7 +131,9 @@ bool Instance::SetParent(nullable std::shared_ptr<Instance> newParent) {
     this->parent = newParent;
     // TODO: Add code for sending signals for parent updates
     // TODO: Yeahhh maybe this isn't the best way of doing this?
-    if (hierarchyPostUpdateHandler.has_value()) hierarchyPostUpdateHandler.value()(this->shared_from_this(), lastParent, newParent);
+    if (hierarchyPostUpdateHandler.has_value())
+        hierarchyPostUpdateHandler.value()(this->shared_from_this(), lastParent,
+                                           newParent);
 
     this->OnParentUpdated(lastParent, newParent);
 
@@ -121,21 +142,30 @@ bool Instance::SetParent(nullable std::shared_ptr<Instance> newParent) {
     return true;
 }
 
-void Instance::updateAncestry(nullable std::shared_ptr<Instance> updatedChild, nullable std::shared_ptr<Instance> newParent) {
+void Instance::updateAncestry(nullable std::shared_ptr<Instance> updatedChild,
+                              nullable std::shared_ptr<Instance> newParent) {
     auto oldDataModel = _dataModel;
     auto oldWorkspace = _workspace;
 
     // Update parent data model and workspace, if applicable
     if (GetParent() != nullptr) {
-        this->_dataModel = GetParent()->GetType() == DataModel::Type() ? std::dynamic_pointer_cast<DataModel>(GetParent()) : GetParent()->_dataModel;
-        this->_workspace = GetParent()->GetType() == Workspace::Type() ? std::dynamic_pointer_cast<Workspace>(GetParent()) : GetParent()->_workspace;
+        this->_dataModel =
+            GetParent()->GetType() == DataModel::Type()
+                ? std::dynamic_pointer_cast<DataModel>(GetParent())
+                : GetParent()->_dataModel;
+        this->_workspace =
+            GetParent()->GetType() == Workspace::Type()
+                ? std::dynamic_pointer_cast<Workspace>(GetParent())
+                : GetParent()->_workspace;
     } else {
         this->_dataModel = {};
         this->_workspace = {};
     }
 
     OnAncestryChanged(updatedChild, newParent);
-    AncestryChanged->Fire({updatedChild != nullptr ? InstanceRef(updatedChild) : InstanceRef(), newParent != nullptr ? InstanceRef(newParent) : InstanceRef()});
+    AncestryChanged->Fire(
+        {updatedChild != nullptr ? InstanceRef(updatedChild) : InstanceRef(),
+         newParent != nullptr ? InstanceRef(newParent) : InstanceRef()});
 
     // Old workspace used to exist, and workspaces differ
     if (!oldWorkspace.expired() && oldWorkspace != _workspace) {
@@ -144,7 +174,8 @@ void Instance::updateAncestry(nullable std::shared_ptr<Instance> updatedChild, n
 
     // New workspace exists, and workspaces differ
     if (!_workspace.expired() && (_workspace != oldWorkspace)) {
-        OnWorkspaceAdded(oldWorkspace.expired() ? nullptr : oldWorkspace.lock(), _workspace.lock());
+        OnWorkspaceAdded(oldWorkspace.expired() ? nullptr : oldWorkspace.lock(),
+                         _workspace.lock());
     }
 
     // Update ancestry in descendants
@@ -171,23 +202,23 @@ std::vector<std::shared_ptr<Instance>> Instance::GetChildren() {
 
 std::vector<std::shared_ptr<Instance>> Instance::GetDescendants() {
     std::vector<std::shared_ptr<Instance>> descendants;
-    std::function<void(std::shared_ptr<Instance>&)> recurse = [&recurse, &descendants](std::shared_ptr<Instance>& obj) {
-        for (auto&& child : obj->children) {
-            descendants.push_back(child);
-            recurse(child);
-        }
-    };
+    std::function<void(std::shared_ptr<Instance>&)> recurse =
+        [&recurse, &descendants](std::shared_ptr<Instance>& obj) {
+            for (auto&& child : obj->children) {
+                descendants.push_back(child);
+                recurse(child);
+            }
+        };
     auto self = shared_from_this();
     recurse(self);
     return descendants;
 }
 
-void Instance::ScriptRemove() {
-    SetParent(nullptr);
-}
+void Instance::ScriptRemove() { SetParent(nullptr); }
 
 void Instance::Destroy() {
-    if (parentLocked) return;
+    if (parentLocked)
+        return;
     // TODO: Implement proper destruction stuff
     SetParent(nullptr);
     parentLocked = true;
@@ -205,7 +236,9 @@ void Instance::ClearAllChildren() {
 
 bool Instance::IsA(std::string className) {
     const InstanceType* cur = &GetType();
-    while (cur && cur->className != className) { cur = cur->super; }
+    while (cur && cur->className != className) {
+        cur = cur->super;
+    }
     return cur != nullptr;
 }
 
@@ -217,7 +250,8 @@ nullable std::shared_ptr<Instance> Instance::FindFirstChild(std::string name) {
     return nullptr;
 }
 
-nullable std::shared_ptr<Instance> Instance::FindFirstChildWhichIsA(std::string className) {
+nullable std::shared_ptr<Instance>
+Instance::FindFirstChildWhichIsA(std::string className) {
     for (auto child : children) {
         if (child->IsA(className))
             return child;
@@ -225,7 +259,8 @@ nullable std::shared_ptr<Instance> Instance::FindFirstChildWhichIsA(std::string 
     return nullptr;
 }
 
-nullable std::shared_ptr<Instance> Instance::FindFirstChildOfClass(std::string className) {
+nullable std::shared_ptr<Instance>
+Instance::FindFirstChildOfClass(std::string className) {
     for (auto child : children) {
         if (child->GetType().className == className)
             return child;
@@ -233,7 +268,8 @@ nullable std::shared_ptr<Instance> Instance::FindFirstChildOfClass(std::string c
     return nullptr;
 }
 
-nullable std::shared_ptr<Instance> Instance::FindFirstAncestor(std::string name) {
+nullable std::shared_ptr<Instance>
+Instance::FindFirstAncestor(std::string name) {
     Instance* cur = GetParent().get();
     while (cur != nullptr) {
         if (cur->name == name)
@@ -243,7 +279,8 @@ nullable std::shared_ptr<Instance> Instance::FindFirstAncestor(std::string name)
     return nullptr;
 }
 
-nullable std::shared_ptr<Instance> Instance::FindFirstAncestorWhichIsA(std::string className) {
+nullable std::shared_ptr<Instance>
+Instance::FindFirstAncestorWhichIsA(std::string className) {
     Instance* cur = GetParent().get();
     while (cur != nullptr) {
         if (cur->IsA(className))
@@ -253,7 +290,8 @@ nullable std::shared_ptr<Instance> Instance::FindFirstAncestorWhichIsA(std::stri
     return nullptr;
 }
 
-nullable std::shared_ptr<Instance> Instance::FindFirstAncestorOfClass(std::string className) {
+nullable std::shared_ptr<Instance>
+Instance::FindFirstAncestorOfClass(std::string className) {
     Instance* cur = GetParent().get();
     while (cur != nullptr) {
         if (cur->GetType().className == className)
@@ -263,19 +301,21 @@ nullable std::shared_ptr<Instance> Instance::FindFirstAncestorOfClass(std::strin
     return nullptr;
 }
 
-bool Instance::IsParentLocked() {
-    return this->parentLocked;
-}
+bool Instance::IsParentLocked() { return this->parentLocked; }
 
-void Instance::OnParentUpdated(nullable std::shared_ptr<Instance> oldParent, nullable std::shared_ptr<Instance> newParent) {
+void Instance::OnParentUpdated(nullable std::shared_ptr<Instance> oldParent,
+                               nullable std::shared_ptr<Instance> newParent) {
     // Empty stub
 }
 
-void Instance::OnAncestryChanged(nullable std::shared_ptr<Instance> child, nullable std::shared_ptr<Instance> newParent) {
+void Instance::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
+                                 nullable std::shared_ptr<Instance> newParent) {
     // Empty stub
 }
 
-void Instance::OnWorkspaceAdded(nullable std::shared_ptr<Workspace> oldWorkspace, std::shared_ptr<Workspace> newWorkspace) {
+void Instance::OnWorkspaceAdded(
+    nullable std::shared_ptr<Workspace> oldWorkspace,
+    std::shared_ptr<Workspace> newWorkspace) {
     // Empty stub
 }
 
@@ -290,7 +330,8 @@ result<Variant, MemberNotFound> Instance::GetProperty(std::string name) {
     return InternalGetPropertyValue(name);
 }
 
-fallible<MemberNotFound, AssignToReadOnlyMember> Instance::SetProperty(std::string name, Variant value, bool sendUpdateEvent) {
+fallible<MemberNotFound, AssignToReadOnlyMember>
+Instance::SetProperty(std::string name, Variant value, bool sendUpdateEvent) {
     name[0] = toupper(name[0]); // Ignore case of first character
     auto prevValue = InternalGetPropertyValue(name);
     auto result = InternalSetPropertyValue(name, value);
@@ -301,18 +342,24 @@ fallible<MemberNotFound, AssignToReadOnlyMember> Instance::SetProperty(std::stri
 
         auto&& prop = GetType().properties.at(name);
         if (prop.listener)
-            prop.listener.value()(shared_from_this(), name, prevValue.expect("Gotten value should be valid in listener call"), newValue.expect("Gotten value should be valid in listener call"));
+            prop.listener.value()(
+                shared_from_this(), name,
+                prevValue.expect(
+                    "Gotten value should be valid in listener call"),
+                newValue.expect(
+                    "Gotten value should be valid in listener call"));
     }
     return result;
 }
 
-result<PropertyMeta, MemberNotFound> Instance::GetPropertyMeta(std::string name) {
+result<PropertyMeta, MemberNotFound>
+Instance::GetPropertyMeta(std::string name) {
     name[0] = toupper(name[0]); // Ignore case of first character
     return InternalGetPropertyMeta(name);
 }
 
-
-result<Variant, MemberNotFound> Instance::InternalGetPropertyValue(std::string name) {
+result<Variant, MemberNotFound>
+Instance::InternalGetPropertyValue(std::string name) {
     auto& type = GetType();
     if (type.properties.count(name) == 0) {
         return MemberNotFound(GetType().className, name);
@@ -320,17 +367,19 @@ result<Variant, MemberNotFound> Instance::InternalGetPropertyValue(std::string n
     return type.properties.at(name).getter(shared_from_this());
 }
 
-result<PropertyMeta, MemberNotFound> Instance::InternalGetPropertyMeta(std::string name) {
+result<PropertyMeta, MemberNotFound>
+Instance::InternalGetPropertyMeta(std::string name) {
     auto& type = GetType();
     if (type.properties.count(name) == 0) {
         return MemberNotFound(GetType().className, name);
     }
     auto& property = type.properties.at(name);
 
-    return { property.type, property.flags, property.category };
+    return {property.type, property.flags, property.category};
 }
 
-fallible<MemberNotFound, AssignToReadOnlyMember> Instance::InternalSetPropertyValue(std::string name, Variant value) {
+fallible<MemberNotFound, AssignToReadOnlyMember>
+Instance::InternalSetPropertyValue(std::string name, Variant value) {
     auto& type = GetType();
     if (type.properties.count(name) == 0) {
         return MemberNotFound(GetType().className, name);
@@ -345,8 +394,7 @@ fallible<MemberNotFound, AssignToReadOnlyMember> Instance::InternalSetPropertyVa
     return {};
 }
 
-void Instance::InternalUpdateProperty(std::string name) {
-}
+void Instance::InternalUpdateProperty(std::string name) {}
 
 std::vector<std::string> Instance::InternalGetProperties() {
     std::vector<std::string> members;
@@ -362,12 +410,13 @@ void Instance::UpdateProperty(std::string name) {
     auto&& prop = GetType().properties.at(name);
     if (prop.listener)
         // TODO: Replace this, because this isn't really great
-        prop.listener.value()(shared_from_this(), name, std::monostate(), std::monostate());
-
+        prop.listener.value()(shared_from_this(), name, std::monostate(),
+                              std::monostate());
 }
 
 std::vector<std::string> Instance::GetProperties() {
-    if (cachedMemberList.has_value()) return cachedMemberList.value();
+    if (cachedMemberList.has_value())
+        return cachedMemberList.value();
 
     std::vector<std::string> memberList = InternalGetProperties();
 
@@ -378,15 +427,18 @@ std::vector<std::string> Instance::GetProperties() {
 // Serialization
 
 void Instance::Serialize(pugi::xml_node parent, RefStateSerialize state) {
-    if (state == nullptr) state = std::make_shared<__RefStateSerialize>();
+    if (state == nullptr)
+        state = std::make_shared<__RefStateSerialize>();
     pugi::xml_node node = parent.append_child("Item");
     node.append_attribute("class").set_value(this->GetType().className);
 
     // Add properties
     pugi::xml_node propertiesNode = node.append_child("Properties");
     for (std::string name : GetProperties()) {
-        PropertyMeta meta = GetPropertyMeta(name).expect("Meta of declared property is missing");
-        if (meta.flags & (PROP_NOSAVE | PROP_READONLY)) continue; // This property should not be serialized. Skip...
+        PropertyMeta meta = GetPropertyMeta(name).expect(
+            "Meta of declared property is missing");
+        if (meta.flags & (PROP_NOSAVE | PROP_READONLY))
+            continue; // This property should not be serialized. Skip...
 
 #if 1
         // Special consideration for Part.Size
@@ -397,28 +449,38 @@ void Instance::Serialize(pugi::xml_node parent, RefStateSerialize state) {
             name = "size";
 #endif
 
-        pugi::xml_node propertyNode = propertiesNode.append_child(meta.type.descriptor->name);
+        pugi::xml_node propertyNode =
+            propertiesNode.append_child(meta.type.descriptor->name);
         propertyNode.append_attribute("name").set_value(name);
 
         // Update std::shared_ptr<Instance> properties using map above
         if (meta.type.descriptor == &InstanceRef::TYPE) {
-            std::weak_ptr<Instance> refWeak = GetProperty(name).expect("Declared property is missing").get<InstanceRef>();
-            if (refWeak.expired()) continue;
+            std::weak_ptr<Instance> refWeak =
+                GetProperty(name)
+                    .expect("Declared property is missing")
+                    .get<InstanceRef>();
+            if (refWeak.expired())
+                continue;
 
             auto ref = refWeak.lock();
-            auto remappedRef = state->remappedInstances[ref]; // TODO: I think this is okay? Maybe?? Add null check?
-            
+            auto remappedRef =
+                state->remappedInstances[ref]; // TODO: I think this is okay?
+                                               // Maybe?? Add null check?
+
             if (remappedRef != "") {
                 // If the instance has already been remapped, set the new value
                 propertyNode.text().set(remappedRef);
             } else {
-                // Otheriise, queue this property to be updated later, and keep its current value
+                // Otheriise, queue this property to be updated later, and keep
+                // its current value
                 auto& refs = state->refsAwaitingRemap[ref];
                 refs.push_back(propertyNode);
                 state->refsAwaitingRemap[ref] = refs;
             }
         } else {
-            GetProperty(name).expect("Declared property is missing").Serialize(propertyNode);
+            GetProperty(name)
+                .expect("Declared property is missing")
+                .Serialize(propertyNode);
         }
     }
 
@@ -439,14 +501,17 @@ void Instance::Serialize(pugi::xml_node parent, RefStateSerialize state) {
     }
 }
 
-result<std::shared_ptr<Instance>, NoSuchInstance> Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
-    if (state == nullptr) state = std::make_shared<__RefStateDeserialize>();
+result<std::shared_ptr<Instance>, NoSuchInstance>
+Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
+    if (state == nullptr)
+        state = std::make_shared<__RefStateDeserialize>();
     std::string className = node.attribute("class").value();
     if (INSTANCE_MAP.count(className) == 0) {
         return NoSuchInstance(className);
     }
-    
-    std::optional<InstanceConstructor> constructor = INSTANCE_MAP[className]->constructor;
+
+    std::optional<InstanceConstructor> constructor =
+        INSTANCE_MAP[className]->constructor;
     if (!constructor.has_value()) {
         // TODO: Replace this with a more appropriate error
         return NoSuchInstance("TODO: <constructor for: " + className + ">");
@@ -463,7 +528,9 @@ result<std::shared_ptr<Instance>, NoSuchInstance> Instance::Deserialize(pugi::xm
         std::string propertyName = propertyNode.attribute("name").value();
         auto meta_ = object->GetPropertyMeta(propertyName);
         if (!meta_) {
-            Logger::fatalErrorf("Attempt to set unknown property '%s' of %s", propertyName.c_str(), object->GetType().className.c_str());
+            Logger::fatalErrorf("Attempt to set unknown property '%s' of %s",
+                                propertyName.c_str(),
+                                object->GetType().className.c_str());
             continue;
         }
         auto meta = meta_.expect();
@@ -474,13 +541,17 @@ result<std::shared_ptr<Instance>, NoSuchInstance> Instance::Deserialize(pugi::xm
                 continue;
 
             std::string refId = propertyNode.text().as_string();
-            auto remappedRef = state->remappedInstances[refId]; // TODO: I think this is okay? Maybe?? Add null check?
-            
+            auto remappedRef =
+                state->remappedInstances[refId]; // TODO: I think this is okay?
+                                                 // Maybe?? Add null check?
+
             if (remappedRef) {
                 // If the instance has already been remapped, set the new value
-                object->SetProperty(propertyName, InstanceRef(remappedRef)).expect();
+                object->SetProperty(propertyName, InstanceRef(remappedRef))
+                    .expect();
             } else {
-                // Otheriise, queue this property to be updated later, and keep its current value
+                // Otheriise, queue this property to be updated later, and keep
+                // its current value
                 auto& refs = state->refsAwaitingRemap[refId];
                 refs.push_back(std::make_pair(object, propertyName));
                 state->refsAwaitingRemap[refId] = refs;
@@ -494,7 +565,8 @@ result<std::shared_ptr<Instance>, NoSuchInstance> Instance::Deserialize(pugi::xm
                 continue;
             }
             auto value = valueResult.expect();
-            object->SetProperty(propertyName, value).expect("Declared property was missing");
+            object->SetProperty(propertyName, value)
+                .expect("Declared property was missing");
         }
     }
 
@@ -503,14 +575,16 @@ result<std::shared_ptr<Instance>, NoSuchInstance> Instance::Deserialize(pugi::xm
     state->remappedInstances[remappedId] = object;
 
     // Remap queued properties
-    for (std::pair<std::shared_ptr<Instance>, std::string> ref : state->refsAwaitingRemap[remappedId]) {
+    for (std::pair<std::shared_ptr<Instance>, std::string> ref :
+         state->refsAwaitingRemap[remappedId]) {
         ref.first->SetProperty(ref.second, InstanceRef(object)).expect();
     }
     state->refsAwaitingRemap[remappedId].clear();
 
     // Read children
     for (pugi::xml_node childNode : node.children("Item")) {
-        result<std::shared_ptr<Instance>, NoSuchInstance> child = Instance::Deserialize(childNode, state);
+        result<std::shared_ptr<Instance>, NoSuchInstance> child =
+            Instance::Deserialize(childNode, state);
         if (child.isError()) {
             std::get<NoSuchInstance>(child.error().value()).logMessage();
             continue;
@@ -522,29 +596,37 @@ result<std::shared_ptr<Instance>, NoSuchInstance> Instance::Deserialize(pugi::xm
 }
 
 nullable std::shared_ptr<Instance> Instance::Clone(RefStateClone state) {
-    if (state == nullptr) state = std::make_shared<__RefStateClone>();
+    if (state == nullptr)
+        state = std::make_shared<__RefStateClone>();
     // TODO: Handle case where this is NotCreatable
     std::shared_ptr<Instance> newInstance = GetType().constructor.value()();
 
     // Copy properties
     for (std::string property : GetProperties()) {
         PropertyMeta meta = GetPropertyMeta(property).expect();
-        
-        if (meta.flags & (PROP_READONLY | PROP_NOSAVE)) continue;
+
+        if (meta.flags & (PROP_READONLY | PROP_NOSAVE))
+            continue;
 
         // Update std::shared_ptr<Instance> properties using map above
         if (meta.type.descriptor == &InstanceRef::TYPE) {
-            std::weak_ptr<Instance> refWeak = GetProperty(property).expect().get<InstanceRef>();
-            if (refWeak.expired()) continue;
+            std::weak_ptr<Instance> refWeak =
+                GetProperty(property).expect().get<InstanceRef>();
+            if (refWeak.expired())
+                continue;
 
             auto ref = refWeak.lock();
-            auto remappedRef = state->remappedInstances[ref]; // TODO: I think this is okay? Maybe?? Add null check?
-            
+            auto remappedRef =
+                state->remappedInstances[ref]; // TODO: I think this is okay?
+                                               // Maybe?? Add null check?
+
             if (remappedRef) {
                 // If the instance has already been remapped, set the new value
-                newInstance->SetProperty(property, InstanceRef(remappedRef)).expect();
+                newInstance->SetProperty(property, InstanceRef(remappedRef))
+                    .expect();
             } else {
-                // Otheriise, queue this property to be updated later, and keep its current value
+                // Otheriise, queue this property to be updated later, and keep
+                // its current value
                 auto& refs = state->refsAwaitingRemap[ref];
                 refs.push_back(std::make_pair(newInstance, property));
                 state->refsAwaitingRemap[ref] = refs;
@@ -561,7 +643,8 @@ nullable std::shared_ptr<Instance> Instance::Clone(RefStateClone state) {
     state->remappedInstances[shared_from_this()] = newInstance;
 
     // Remap queued properties
-    for (std::pair<std::shared_ptr<Instance>, std::string> ref : state->refsAwaitingRemap[shared_from_this()]) {
+    for (std::pair<std::shared_ptr<Instance>, std::string> ref :
+         state->refsAwaitingRemap[shared_from_this()]) {
         ref.first->SetProperty(ref.second, InstanceRef(newInstance)).expect();
     }
     state->refsAwaitingRemap[shared_from_this()].clear();
@@ -576,17 +659,22 @@ nullable std::shared_ptr<Instance> Instance::Clone(RefStateClone state) {
     return newInstance;
 }
 
-std::vector<std::pair<std::string, std::shared_ptr<Instance>>> Instance::GetReferenceProperties() {
-    std::vector<std::pair<std::string, std::shared_ptr<Instance>>> referenceProperties;
+std::vector<std::pair<std::string, std::shared_ptr<Instance>>>
+Instance::GetReferenceProperties() {
+    std::vector<std::pair<std::string, std::shared_ptr<Instance>>>
+        referenceProperties;
 
     auto propertyNames = GetProperties();
 
     for (std::string property : propertyNames) {
         PropertyMeta meta = GetPropertyMeta(property).expect();
-        if (meta.type.descriptor != &InstanceRef::TYPE) continue;
+        if (meta.type.descriptor != &InstanceRef::TYPE)
+            continue;
 
-        std::weak_ptr<Instance> ref = GetProperty(property).expect().get<InstanceRef>();
-        if (ref.expired()) continue;
+        std::weak_ptr<Instance> ref =
+            GetProperty(property).expect().get<InstanceRef>();
+        if (ref.expired())
+            continue;
         referenceProperties.push_back(std::make_pair(property, ref.lock()));
     }
 
@@ -606,15 +694,17 @@ std::string Instance::GetFullName() {
     return currentName;
 }
 
-result<std::shared_ptr<Instance>, NoSuchInstance, NotCreatableInstance> Instance::New(std::string className) {
+result<std::shared_ptr<Instance>, NoSuchInstance, NotCreatableInstance>
+Instance::New(std::string className) {
     const InstanceType* type = INSTANCE_MAP[className];
 
     if (type == nullptr) {
         return NoSuchInstance(className);
     }
-    
-    if (type->flags & (INSTANCE_NOTCREATABLE | INSTANCE_SERVICE) || type->constructor == nullptr)
+
+    if (type->flags & (INSTANCE_NOTCREATABLE | INSTANCE_SERVICE) ||
+        type->constructor == nullptr)
         return NotCreatableInstance(className);
-    
+
     return type->constructor.value()();
 }

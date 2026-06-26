@@ -10,4 +10,4 @@
 #endif
 
 // Helper macros
-#define DEF_ENUM [[ def_enum() ]]
+#define DEF_ENUM [[def_enum()]]

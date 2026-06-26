@@ -1,4 +1,4 @@
-#include "weld.h"
+#include <memory>
 
 #include "datatypes/cframe.h"
 #include "objects/datamodel.h"
@@ -6,7 +6,7 @@
 #include "objects/part/basepart.h" // IWYU pragma: keep
 #include "objects/service/workspace.h"
 #include "physics/world.h"
-#include <memory>
+#include "weld.h"
 
 INSTANCE_IMPL(Weld)
 
@@ -14,14 +14,14 @@ InstanceType Weld::__buildType() {
     return make_instance_type<Weld, JointInstance>("Weld");
 }
 
-Weld::~Weld() {
-}
+Weld::~Weld() {}
 
 void Weld::buildJoint() {
     std::shared_ptr<Workspace> workspace = workspaceOfPart(part0.lock());
 
-    // Update Part1's rotation and cframe prior to creating the joint as reactphysics3d locks rotation based on how it
-    // used to be rather than specifying an anchor rotation, so whatever.
+    // Update Part1's rotation and cframe prior to creating the joint as
+    // reactphysics3d locks rotation based on how it used to be rather than
+    // specifying an anchor rotation, so whatever.
     CFrame newFrame = part0.lock()->cframe * (c0 * c1.Inverse());
     part1.lock()->cframe = newFrame;
 

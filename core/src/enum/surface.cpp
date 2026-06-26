@@ -1,13 +1,8 @@
-#include "surface.h"
 #include "datatypes/vector.h"
+#include "surface.h"
 
 Vector3 FACE_NORMALS[6] = {
-    { 1, 0, 0 },
-    { 0, 1, 0 },
-    { 0, 0, 1 },
-    { -1, 0, 0 },
-    { 0, -1, 0 },
-    { 0, 0, -1 },
+    {1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {-1, 0, 0}, {0, -1, 0}, {0, 0, -1},
 };
 
 NormalId faceFromNormal(Vector3 normal) {
@@ -18,6 +13,4 @@ NormalId faceFromNormal(Vector3 normal) {
     return (NormalId)-1;
 }
 
-Vector3 normalFromFace(NormalId face) {
-    return FACE_NORMALS[face];
-}
+Vector3 normalFromFace(NormalId face) { return FACE_NORMALS[face]; }

@@ -1,9 +1,11 @@
 #pragma once
+#include <string>
+
 #include <glm/ext/vector_float3.hpp>
 #include <glm/fwd.hpp>
-#include <string>
-#include "material.h"
+
 #include "light.h"
+#include "material.h"
 
 class Shader {
     unsigned int id;

@@ -1,8 +1,8 @@
 #pragma once
 
 #include "datatypes/enum.h"
-#include "enum/annotation.h"
 #include "datatypes/enummeta.h"
+#include "enum/annotation.h"
 
 enum class DEF_ENUM PartType {
     Ball = 0,
@@ -11,7 +11,7 @@ enum class DEF_ENUM PartType {
 };
 
 namespace EnumType {
-    extern const Enum PartType;
+extern const Enum PartType;
 };
 
 DEF_ENUM_META(PartType)

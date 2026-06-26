@@ -1,24 +1,34 @@
 #pragma once
 
-#include <memory>
-#include <string>
 #include <functional>
+#include <memory>
 #include <optional>
-#include "error/result.h"
+#include <string>
+
 #include "error/data.h"
+#include "error/result.h"
 
-extern "C" { typedef struct lua_State lua_State; }
+extern "C" {
+typedef struct lua_State lua_State;
+}
 
-namespace pugi { class xml_node; };
+namespace pugi {
+class xml_node;
+};
 
 class Variant;
 struct TypeMeta;
 
 typedef std::function<void(Variant, pugi::xml_node)> Serialize;
-typedef std::function<result<Variant, DataParseError>(pugi::xml_node, const TypeMeta)> Deserialize;
+typedef std::function<result<Variant, DataParseError>(pugi::xml_node,
+                                                      const TypeMeta)>
+    Deserialize;
 typedef std::function<std::string(Variant)> ToString;
-typedef std::function<result<Variant, DataParseError>(std::string, const TypeMeta)> FromString;
-typedef std::function<result<Variant, LuaCastError>(lua_State*, int idx)> FromLuaValue;
+typedef std::function<result<Variant, DataParseError>(std::string,
+                                                      const TypeMeta)>
+    FromString;
+typedef std::function<result<Variant, LuaCastError>(lua_State*, int idx)>
+    FromLuaValue;
 typedef std::function<void(Variant self, lua_State*)> PushLuaValue;
 
 // Describes a concrete type
@@ -35,11 +45,12 @@ struct TypeDesc {
 class Enum;
 struct InstanceType;
 
-// Describes a meta-type, which consists of a concrete type, and some generic argument.
+// Describes a meta-type, which consists of a concrete type, and some generic
+// argument.
 struct TypeMeta {
     const TypeDesc* descriptor;
     union {
-        const Enum* enum_; // Applicable for EnumItem
+        const Enum* enum_;            // Applicable for EnumItem
         const InstanceType* instType; // Applicable for InstanceRef
     };
     const std::shared_ptr<const TypeMeta> nestedType; // Applicable for arrays

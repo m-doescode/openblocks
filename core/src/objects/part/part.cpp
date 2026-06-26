@@ -1,21 +1,19 @@
-#include "part.h"
+#include <glm/common.hpp>
+
 #include "enum/part.h"
 #include "objectmodel/property.h"
-#include <glm/common.hpp>
+#include "part.h"
 
 INSTANCE_IMPL(Part)
 
 InstanceType Part::__buildType() {
-    return make_instance_type<Part, BasePart>("Part",
-        def_property("Shape", &Part::shape, 0, &Part::onUpdated)
-    );
+    return make_instance_type<Part, BasePart>(
+        "Part", def_property("Shape", &Part::shape, 0, &Part::onUpdated));
 }
 
-Part::Part() {
-}
+Part::Part() {}
 
-Part::Part(PartConstructParams params): BasePart(params) {
-}
+Part::Part(PartConstructParams params) : BasePart(params) {}
 
 Vector3 Part::GetEffectiveSize() {
     float diameter;

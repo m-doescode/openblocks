@@ -1,8 +1,9 @@
 #pragma once
 
+#include <memory>
+
 #include "objects/base/instance.h"
 #include "objects/joint/jointinstance.h"
-#include <memory>
 
 class Motor6D : public JointInstance {
     INSTANCE_HEADER
@@ -12,6 +13,7 @@ class Motor6D : public JointInstance {
 
     void OnPhysicsStep(float deltaTime) override;
     bool isDrivenJoint() override;
+
 public:
     ~Motor6D();
 
@@ -19,6 +21,10 @@ public:
     float desiredAngle = 0;
     float maxVelocity = 0.1;
 
-    static inline std::shared_ptr<Motor6D> New() { return new_instance<Motor6D>(); };
-    static inline std::shared_ptr<Instance> Create() { return new_instance<Motor6D>(); };
+    static inline std::shared_ptr<Motor6D> New() {
+        return new_instance<Motor6D>();
+    };
+    static inline std::shared_ptr<Instance> Create() {
+        return new_instance<Motor6D>();
+    };
 };

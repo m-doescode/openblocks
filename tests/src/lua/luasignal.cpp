@@ -15,7 +15,8 @@ TEST_CASE("Connect to event") {
     auto part = Part::New();
     ws->AddChild(part);
 
-    luaEval(m, "workspace.Part.Touched:Connect(function() print('Fired!') end)");
+    luaEval(m,
+            "workspace.Part.Touched:Connect(function() print('Fired!') end)");
 
     SECTION("Single fire") {
         part->Touched->Fire();
@@ -36,7 +37,8 @@ TEST_CASE("Wait within event listener") {
     ws->AddChild(part);
 
     tu_set_override(0);
-    luaEval(m, "workspace.Part.Touched:Connect(function() print('Fired!') wait(1) print('Waited') end)");
+    luaEval(m, "workspace.Part.Touched:Connect(function() print('Fired!') "
+               "wait(1) print('Waited') end)");
 
     SECTION("Single fire") {
         part->Touched->Fire();
@@ -54,12 +56,15 @@ TEST_CASE("Wait within event listener") {
         TT_ADVANCETIME(0.2);
         part->Touched->Fire();
         REQUIRE(out.str() == "INFO: Fired!\nINFO: Fired!\n");
-        TT_ADVANCETIME(1-0.2); // Small extra delay is necessary because floating point math
+        TT_ADVANCETIME(
+            1 -
+            0.2); // Small extra delay is necessary because floating point math
         ctx->RunSleepingThreads();
         REQUIRE(out.str() == "INFO: Fired!\nINFO: Fired!\nINFO: Waited\n");
         TT_ADVANCETIME(0.2);
         ctx->RunSleepingThreads();
-        REQUIRE(out.str() == "INFO: Fired!\nINFO: Fired!\nINFO: Waited\nINFO: Waited\n");
+        REQUIRE(out.str() ==
+                "INFO: Fired!\nINFO: Fired!\nINFO: Waited\nINFO: Waited\n");
     }
 }
 

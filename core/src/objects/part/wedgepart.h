@@ -10,7 +10,13 @@ public:
     WedgePart();
     WedgePart(PartConstructParams params);
 
-    static inline std::shared_ptr<WedgePart> New() { return new_instance<WedgePart>(); };
-    static inline std::shared_ptr<WedgePart> New(PartConstructParams params) { return new_instance<WedgePart>(params); };
-    static inline std::shared_ptr<Instance> Create() { return new_instance<WedgePart>(); };
+    static inline std::shared_ptr<WedgePart> New() {
+        return new_instance<WedgePart>();
+    };
+    static inline std::shared_ptr<WedgePart> New(PartConstructParams params) {
+        return new_instance<WedgePart>(params);
+    };
+    static inline std::shared_ptr<Instance> Create() {
+        return new_instance<WedgePart>();
+    };
 };

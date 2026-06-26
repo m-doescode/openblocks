@@ -1,27 +1,29 @@
-#include "commandedit.h"
-#include "common.h"
-#include "logger.h"
-#include "lua.h"
-#include "objects/service/script/scriptcontext.h"
-#include "luaapis.h" // IWYU pragma: keep
 #include <qevent.h>
 #include <qfont.h>
 #include <qfontdatabase.h>
 #include <qlineedit.h>
 #include <qnamespace.h>
 
+#include "commandedit.h"
+#include "common.h"
+#include "logger.h"
+#include "lua.h"
+#include "luaapis.h" // IWYU pragma: keep
+#include "objects/service/script/scriptcontext.h"
+
 int script_errhandler(lua_State*);
 
 CommandEdit::CommandEdit(QWidget* parent) : QLineEdit(parent) {
-    setFont( QFontDatabase::systemFont(QFontDatabase::FixedFont) );
-    connect(this, &QLineEdit::returnPressed, this, &CommandEdit::executeCommand);
+    setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    connect(this, &QLineEdit::returnPressed, this,
+            &CommandEdit::executeCommand);
 }
 
 CommandEdit::~CommandEdit() = default;
 
 void CommandEdit::executeCommand() {
     std::string command = this->text().toStdString();
-    
+
     // Output
     Logger::infof("> %s", command.c_str());
 
@@ -55,7 +57,6 @@ void CommandEdit::executeCommand() {
     lua_pushcfunction(Lt, script_errhandler);
     lua_call(Lt, 2, 1);
 
-
     // Resume the thread
     lua_resume(Lt, 0);
 
@@ -69,14 +70,15 @@ void CommandEdit::executeCommand() {
     }
 };
 
-// Gets the command bar environment from the registry, or creates a new one and registers it
+// Gets the command bar environment from the registry, or creates a new one and
+// registers it
 void CommandEdit::getOrCreateEnvironment(lua_State* L) {
     auto context = gDataModel->GetService<ScriptContext>();
 
     // Try to find existing environment
     lua_getfield(L, LUA_REGISTRYINDEX, "commandBarEnv");
     if (!lua_isnil(L, -1))
-        return; // Return the found environment
+        return;    // Return the found environment
     lua_pop(L, 1); // Pop nil
 
     // Initialize script globals
@@ -106,7 +108,7 @@ void CommandEdit::keyPressEvent(QKeyEvent* evt) {
             this->setText(QString::fromStdString(commandHistory[historyIndex]));
         return;
     case Qt::Key_Down:
-        if (historyIndex+1 < (int)commandHistory.size())
+        if (historyIndex + 1 < (int)commandHistory.size())
             historyIndex++;
 
         if (commandHistory.size() > 0)

@@ -1,9 +1,10 @@
-#include "undohistory.h"
 #include "common.h"
 #include "objects/service/selection.h"
+#include "undohistory.h"
 
 void UndoHistory::PushState(UndoState state) {
-    if (processingUndo) return; // Ignore PushState requests when changes are initiated by us
+    if (processingUndo)
+        return; // Ignore PushState requests when changes are initiated by us
     redoHistory = {};
 
     if (maxBufferSize != -1 && (int)undoHistory.size() > maxBufferSize)
@@ -14,7 +15,8 @@ void UndoHistory::PushState(UndoState state) {
 }
 
 void UndoHistory::Undo() {
-    if (undoHistory.size() == 0) return;
+    if (undoHistory.size() == 0)
+        return;
     UndoState state = undoHistory.back();
     undoHistory.pop_back();
     redoHistory.push(state);
@@ -42,7 +44,8 @@ void UndoHistory::Undo() {
 }
 
 void UndoHistory::Redo() {
-    if (redoHistory.size() == 0) return;
+    if (redoHistory.size() == 0)
+        return;
     UndoState state = redoHistory.top();
     redoHistory.pop();
     undoHistory.push_back(state);

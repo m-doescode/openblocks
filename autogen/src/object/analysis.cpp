@@ -1,11 +1,12 @@
-#include "analysis.h"
-#include "../util.h"
+#include <filesystem>
+#include <optional>
+
 #include <clang-c/CXFile.h>
 #include <clang-c/CXSourceLocation.h>
 #include <clang-c/Index.h>
-#include <cstdio>
-#include <optional>
-#include <filesystem>
+
+#include "../util.h"
+#include "analysis.h"
 
 using namespace object;
 
@@ -16,11 +17,14 @@ static bool findInstanceAnnotation(CXCursor cur) {
     // Look for annotations in the class itself
     x_clang_visitChildren(cur, [&](CXCursor cur, CXCursor parent) {
         CXCursorKind kind = clang_getCursorKind(cur);
-        if (kind != CXCursor_AnnotateAttr) return CXChildVisit_Continue;
+        if (kind != CXCursor_AnnotateAttr)
+            return CXChildVisit_Continue;
 
-        std::string annString = x_clang_toString(clang_getCursorDisplayName(cur));
+        std::string annString =
+            x_clang_toString(clang_getCursorDisplayName(cur));
         // if (annString == "OB::INSTANCE") found = true;
-        if (annString == "OB::def_inst") found = true;
+        if (annString == "OB::def_inst")
+            found = true;
 
         return CXChildVisit_Break;
     });
@@ -31,7 +35,8 @@ static std::string findBaseClass(CXCursor cur) {
     std::string baseClass = "";
     x_clang_visitChildren(cur, [&](CXCursor cur, CXCursor parent) {
         CXCursorKind kind = clang_getCursorKind(cur);
-        if (kind != CXCursor_CXXBaseSpecifier) return CXChildVisit_Continue;
+        if (kind != CXCursor_CXXBaseSpecifier)
+            return CXChildVisit_Continue;
 
         baseClass = x_clang_toString(clang_getCursorDisplayName(cur));
 
@@ -42,13 +47,17 @@ static std::string findBaseClass(CXCursor cur) {
 
 static std::string currentCategory = "";
 static void processField(CXCursor cur, ClassAnalysis* state) {
-    std::optional<std::string> propertyDef = findAnnotation(cur, "OB::def_prop");
-    if (!propertyDef) return;
+    std::optional<std::string> propertyDef =
+        findAnnotation(cur, "OB::def_prop");
+    if (!propertyDef)
+        return;
 
     // Update current category
-    std::optional<std::string> categoryDef = findAnnotation(cur, "OB::def_prop_category");
+    std::optional<std::string> categoryDef =
+        findAnnotation(cur, "OB::def_prop_category");
     if (categoryDef) {
-        currentCategory = parseAnnotationString(categoryDef.value())["category"];
+        currentCategory =
+            parseAnnotationString(categoryDef.value())["category"];
     }
 
     PropertyAnalysis anly;
@@ -64,12 +73,13 @@ static void processField(CXCursor cur, ClassAnalysis* state) {
     if (anly.category == "")
         anly.category = currentCategory;
 
-    // if name field is not provided, use fieldName instead, but capitalize the first character
+    // if name field is not provided, use fieldName instead, but capitalize the
+    // first character
     if (anly.name == "") {
         anly.name = fieldName;
         anly.name[0] = std::toupper(anly.name[0]);
     }
-    
+
     if (result.count("hidden"))
         anly.flags = anly.flags | PropertyFlags::PropertyFlag_Hidden;
     if (result.count("no_save"))
@@ -92,7 +102,8 @@ static void processField(CXCursor cur, ClassAnalysis* state) {
 
     // For cframe, add member fields
 
-    std::optional<std::string> cframePositionDef = findAnnotation(cur, "OB::cframe_position_prop");
+    std::optional<std::string> cframePositionDef =
+        findAnnotation(cur, "OB::cframe_position_prop");
     if (cframePositionDef) {
         auto cframePosition = parseAnnotationString(cframePositionDef.value());
 
@@ -108,7 +119,8 @@ static void processField(CXCursor cur, ClassAnalysis* state) {
         state->properties.push_back(cframeProp);
     };
 
-    std::optional<std::string> cframeRotationDef = findAnnotation(cur, "OB::cframe_rotation_prop");
+    std::optional<std::string> cframeRotationDef =
+        findAnnotation(cur, "OB::cframe_rotation_prop");
     if (cframeRotationDef) {
         auto cframeRotation = parseAnnotationString(cframeRotationDef.value());
 
@@ -126,8 +138,10 @@ static void processField(CXCursor cur, ClassAnalysis* state) {
 }
 
 static void processSignal(CXCursor cur, ClassAnalysis* state) {
-    std::optional<std::string> signalDef = findAnnotation(cur, "OB::def_signal");
-    if (!signalDef) return;
+    std::optional<std::string> signalDef =
+        findAnnotation(cur, "OB::def_signal");
+    if (!signalDef)
+        return;
 
     SignalAnalysis anly;
 
@@ -137,7 +151,8 @@ static void processSignal(CXCursor cur, ClassAnalysis* state) {
     anly.name = result["name"];
     anly.sourceFieldName = fieldName;
 
-    // if name field is not provided, use fieldName instead, but capitalize the first character
+    // if name field is not provided, use fieldName instead, but capitalize the
+    // first character
     if (anly.name == "") {
         anly.name = fieldName;
         anly.name[0] = std::toupper(anly.name[0]);
@@ -146,7 +161,8 @@ static void processSignal(CXCursor cur, ClassAnalysis* state) {
     state->signals.push_back(anly);
 }
 
-static void processClass(CXCursor cur, AnalysisState* state, std::string className, std::string srcRoot) {
+static void processClass(CXCursor cur, AnalysisState* state,
+                         std::string className, std::string srcRoot) {
     ClassAnalysis anly;
 
     // Find base class
@@ -178,13 +194,14 @@ static void processClass(CXCursor cur, AnalysisState* state, std::string classNa
     anly.abstract = result.count("abstract") > 0;
 
     anly.explorerIcon = result["explorer_icon"];
-    
+
     // Find annotated fields
     currentCategory = "";
     x_clang_visitChildren(cur, [&](CXCursor cur, CXCursor parent) {
         CXCursorKind kind = clang_getCursorKind(cur);
-        if (kind != CXCursor_FieldDecl) return CXChildVisit_Continue;
-        
+        if (kind != CXCursor_FieldDecl)
+            return CXChildVisit_Continue;
+
         processField(cur, &anly);
         processSignal(cur, &anly);
 
@@ -195,19 +212,30 @@ static void processClass(CXCursor cur, AnalysisState* state, std::string classNa
 }
 
 // https://clang.llvm.org/docs/LibClang.html
-bool object::analyzeClasses(CXCursor cursor, std::string srcRoot, AnalysisState* state) {
+bool object::analyzeClasses(CXCursor cursor, std::string srcRoot,
+                            AnalysisState* state) {
     // Search for classes
     x_clang_visitChildren(cursor, [&](CXCursor cur, CXCursor parent) {
         CXCursorKind kind = clang_getCursorKind(cur);
-        if (kind != CXCursor_ClassDecl) return CXChildVisit_Continue;
+        if (kind != CXCursor_ClassDecl)
+            return CXChildVisit_Continue;
 
         CXSourceLocation loc = clang_getCursorLocation(cur);
-        if (!clang_Location_isFromMainFile(loc)) return CXChildVisit_Continue; // This class is not from this header. Skip
+        if (!clang_Location_isFromMainFile(loc))
+            return CXChildVisit_Continue; // This class is not from this header.
+                                          // Skip
 
-        std::string className = x_clang_toString(clang_getCursorDisplayName(cur));
-        // Forward-decls can slip through the cracks, this prevents that, but also allows us to filter non-instance classes in the src/objects directory
-        if (!findInstanceAnnotation(cur)) return CXChildVisit_Continue; // Class is not "primary" declaration/is not instance, skip
-        if (state->classes.count(className) > 0) return CXChildVisit_Continue; // Class has already been analyzed, skip...
+        std::string className =
+            x_clang_toString(clang_getCursorDisplayName(cur));
+        // Forward-decls can slip through the cracks, this prevents that, but
+        // also allows us to filter non-instance classes in the src/objects
+        // directory
+        if (!findInstanceAnnotation(cur))
+            return CXChildVisit_Continue; // Class is not "primary"
+                                          // declaration/is not instance, skip
+        if (state->classes.count(className) > 0)
+            return CXChildVisit_Continue; // Class has already been analyzed,
+                                          // skip...
 
         processClass(cur, state, className, srcRoot);
 

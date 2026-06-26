@@ -1,16 +1,17 @@
 #pragma once
 
-#include <clang-c/Index.h>
 #include <map>
 #include <string>
 #include <vector>
 
+#include <clang-c/Index.h>
+
 namespace object {
 
 enum ClassFlags {
-    ClassFlag_NotCreatable = 1<<0,
-    ClassFlag_Service = 1<<1,
-    ClassFlag_Hidden = 1<<2,
+    ClassFlag_NotCreatable = 1 << 0,
+    ClassFlag_Service = 1 << 1,
+    ClassFlag_Hidden = 1 << 2,
 };
 
 enum PropertyFlags {
@@ -29,7 +30,8 @@ enum CFrameMember {
 struct PropertyAnalysis {
     std::string name;
     std::string fieldName;
-    CFrameMember cframeMember = CFrameMember_None; // for cframe_position_prop etc.
+    CFrameMember cframeMember =
+        CFrameMember_None; // for cframe_position_prop etc.
     std::string backingFieldType;
     std::string backingFieldEnum;
     std::string onUpdateCallback;
@@ -48,7 +50,8 @@ inline ClassFlags operator|(ClassFlags a, ClassFlags b) {
 }
 
 inline PropertyFlags operator|(PropertyFlags a, PropertyFlags b) {
-    return static_cast<PropertyFlags>(static_cast<int>(a) | static_cast<int>(b));
+    return static_cast<PropertyFlags>(static_cast<int>(a) |
+                                      static_cast<int>(b));
 }
 
 struct ClassAnalysis {
@@ -68,4 +71,4 @@ struct AnalysisState {
 
 bool analyzeClasses(CXCursor cursor, std::string srcRoot, AnalysisState* state);
 
-}
+} // namespace object

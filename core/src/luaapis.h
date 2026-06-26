@@ -1,19 +1,20 @@
 #pragma once
 
 extern "C" {
-    #include <luajit.h>
-    #include <lauxlib.h>
-    #include <lualib.h>
-    #include <lua.h>
+#include <lauxlib.h>
+#include <lua.h>
+#include <luajit.h>
+#include <lualib.h>
 }
 
 #define LUA_OK 0
-#define X_LUA_NOTMODIFIABLE(_Name) [](lua_State* L) { return luaL_error(L, "%s cannot be modified", _Name); }
+#define X_LUA_NOTMODIFIABLE(_Name)                                             \
+    [](lua_State* L) { return luaL_error(L, "%s cannot be modified", _Name); }
 
-LUALIB_API void *(luaL_testudata) (lua_State *L, int ud, const char *tname);
+LUALIB_API void*(luaL_testudata)(lua_State * L, int ud, const char* tname);
 
-inline const char* x_luaL_udatatname (lua_State *L, int ud) {
-    void *p = lua_touserdata(L, ud);
+inline const char* x_luaL_udatatname(lua_State* L, int ud) {
+    void* p = lua_touserdata(L, ud);
     if (p != NULL) {
         lua_getmetatable(L, ud);
         lua_getfield(L, -1, "__name");

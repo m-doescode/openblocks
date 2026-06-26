@@ -1,10 +1,12 @@
 #pragma once
 
-#include "analysis.h"
 #include <fstream>
+
+#include "analysis.h"
 
 namespace object {
 
-void writeCodeForClass(std::ofstream& out, std::string headerPath, ClassAnalysis& state);
+void writeCodeForClass(std::ofstream& out, std::string headerPath,
+                       ClassAnalysis& state);
 
 }

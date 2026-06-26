@@ -1,9 +1,10 @@
 #pragma once
 
+#include <memory>
+
+#include "datatypes/cframe.h"
 #include "objectmodel/macro.h"
 #include "objects/base/instance.h"
-#include <memory>
-#include "datatypes/cframe.h"
 #include "physics/world.h"
 
 class BasePart;
@@ -14,18 +15,22 @@ class JointInstance : public Instance {
 
     std::weak_ptr<BasePart> oldPart0;
     std::weak_ptr<BasePart> oldPart1;
+
 protected:
     // The workspace the joint was created in, if it exists
     std::weak_ptr<Workspace> jointWorkspace;
     PhysJoint joint;
 
-    void OnAncestryChanged(nullable std::shared_ptr<Instance>, nullable std::shared_ptr<Instance>) override;
+    void OnAncestryChanged(nullable std::shared_ptr<Instance>,
+                           nullable std::shared_ptr<Instance>) override;
 
-    nullable std::shared_ptr<Workspace> workspaceOfPart(std::shared_ptr<BasePart>);
+    nullable std::shared_ptr<Workspace>
+        workspaceOfPart(std::shared_ptr<BasePart>);
     inline void onUpdated(std::string property, Variant, Variant) { Update(); };
 
     virtual void buildJoint() = 0;
     virtual bool isDrivenJoint();
+
 public:
     void Update();
     virtual void OnPartParamsUpdated();

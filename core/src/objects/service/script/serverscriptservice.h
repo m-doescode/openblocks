@@ -15,6 +15,8 @@ public:
 
     void InitService() override;
     void OnRun() override;
-    
-    static inline std::shared_ptr<Instance> Create() { return new_instance<ServerScriptService>(); };
+
+    static inline std::shared_ptr<Instance> Create() {
+        return new_instance<ServerScriptService>();
+    };
 };

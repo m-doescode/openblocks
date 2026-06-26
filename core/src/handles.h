@@ -1,14 +1,15 @@
 #pragma once
 
-#include "datatypes/cframe.h"
-#include "objects/part/part.h"
 #include <array>
 #include <memory>
 
-class HandleFace {
-    HandleFace(int index, glm::vec3 normal) : index(index), normal(normal){}
+#include "datatypes/cframe.h"
+#include "objects/part/part.h"
 
-    public:
+class HandleFace {
+    HandleFace(int index, glm::vec3 normal) : index(index), normal(normal) {}
+
+public:
     int index;
     glm::vec3 normal;
 

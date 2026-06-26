@@ -1,16 +1,14 @@
 #pragma once
 
-#include <clang-c/Index.h>
 #include <map>
 #include <string>
 #include <vector>
 
+#include <clang-c/Index.h>
+
 namespace data {
 
-enum PropertyBackingType {
-    Method,
-    Field
-};
+enum PropertyBackingType { Method, Field };
 
 struct PropertyAnalysis {
     std::string name;
@@ -57,4 +55,4 @@ struct AnalysisState {
 
 bool analyzeClasses(CXCursor cursor, std::string srcRoot, AnalysisState* state);
 
-}
+} // namespace data

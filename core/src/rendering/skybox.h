@@ -8,6 +8,7 @@
 class Skybox {
 private:
     unsigned int ID;
+
 public:
     Skybox(std::array<std::string, 6>, unsigned format = GL_RGB);
     ~Skybox();

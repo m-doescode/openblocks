@@ -1,21 +1,23 @@
+#include <filesystem>
+
+#include "panic.h"
 #include "platform.h"
 
-#include <filesystem>
-#include "panic.h"
-
 // GNU/Linux implementation
-#if defined(_POSIX_VERSION) || defined(__linux) || defined(__linux__) || defined(__unix__)
+#if defined(_POSIX_VERSION) || defined(__linux) || defined(__linux__) ||       \
+    defined(__unix__)
 
-#include <unistd.h>
-#include <sys/types.h>
-#include <pwd.h>
 #include <cstdio>
 #include <cstdlib>
+
+#include <pwd.h>
+#include <sys/types.h>
+#include <unistd.h>
 
 std::string getProgramDataDir() {
     // https://stackoverflow.com/a/26696759/16255372
 
-    const char *homedir;
+    const char* homedir;
 
     if ((homedir = getenv("HOME")) == NULL) {
         homedir = getpwuid(getuid())->pw_dir;
@@ -35,13 +37,15 @@ void displayErrorMessage(std::string message) {
 
 #include <cstdio>
 #include <cstdlib>
+
 #include <shlobj.h>
-#include <winuser.h>
 #include <wincon.h>
+#include <winuser.h>
 
 std::string getProgramDataDir() {
     CHAR localAppData[MAX_PATH];
-    int status = SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, localAppData);
+    int status =
+        SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, localAppData);
     if (status != 0) {
         displayErrorMessage("Failed to find local appdata folder");
         panic();
@@ -57,9 +61,7 @@ void displayErrorMessage(std::string message) {
 
 #endif // WIN32
 
-std::string getProgramLogsDir() {
-    return getProgramDataDir() + "/logs";
-}
+std::string getProgramLogsDir() { return getProgramDataDir() + "/logs"; }
 
 void initProgramDataDir() {
     std::filesystem::create_directories(getProgramDataDir());

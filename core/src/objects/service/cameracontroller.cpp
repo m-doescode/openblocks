@@ -4,17 +4,19 @@
 #include "math_helper.h"
 #include "objectmodel/type.h"
 #include "objects/datamodel.h"
-#include "objects/service/workspace.h"
 #include "objects/part/basepart.h"
+#include "objects/service/workspace.h"
 
 INSTANCE_IMPL(CameraController)
 
 InstanceType CameraController::__buildType() {
-    return make_instance_type<CameraController>("CameraController", INSTANCE_HIDDEN);
+    return make_instance_type<CameraController>("CameraController",
+                                                INSTANCE_HIDDEN);
 }
 
 void CameraController::InitService() {
-    if (initialized) return;
+    if (initialized)
+        return;
     initialized = true;
 }
 
@@ -22,13 +24,15 @@ void CameraController::InitService() {
 // Or should it? I don't know
 void CameraController::RenderTick() {
     auto cameraw = dataModel()->GetService<Workspace>()->currentCamera;
-    if (cameraw.expired()) return;
+    if (cameraw.expired())
+        return;
     auto camera = cameraw.lock();
 
     if (!camera->cameraSubject.expired()) {
         auto subject = camera->cameraSubject.lock();
         if (subject->IsA<BasePart>()) {
-            camera->focus = std::dynamic_pointer_cast<BasePart>(subject)->cframe;
+            camera->focus =
+                std::dynamic_pointer_cast<BasePart>(subject)->cframe;
         }
     }
 
@@ -48,40 +52,46 @@ void CameraController::InputMovement(Direction direction, float deltaTime) {
     Vector3 destPos;
 
     switch (direction) {
-        case Direction::FORWARD:
-            targetPos += speed * cameraFront;
+    case Direction::FORWARD:
+        targetPos += speed * cameraFront;
+        break;
+    case Direction::BACKWARDS:
+        targetPos -= speed * cameraFront;
+        break;
+    case Direction::LEFT:
+        targetPos -= glm::normalize(glm::cross(cameraFront, cameraUp)) * speed;
+        break;
+    case Direction::RIGHT:
+        targetPos += glm::normalize(glm::cross(cameraFront, cameraUp)) * speed;
+        break;
+    case Direction::UP:
+        targetPos += cameraUp * speed;
+        break;
+    case Direction::DOWN:
+        targetPos -= cameraUp * speed;
+        break;
+
+    case Direction::IN:
+        // Handle case of user zooming all the way in
+        if ((camera->cframe.Position() + camera->cframe.LookVector() -
+             camera->focus.Position())
+                .Dot(camera->cframe.LookVector()) > 0) {
             break;
-        case Direction::BACKWARDS:
-            targetPos -= speed * cameraFront;
-            break;
-        case Direction::LEFT:
-            targetPos -= glm::normalize(glm::cross(cameraFront, cameraUp)) * speed;
-            break;
-        case Direction::RIGHT:
-            targetPos += glm::normalize(glm::cross(cameraFront, cameraUp)) * speed;
-            break;
-        case Direction::UP:
-            targetPos += cameraUp * speed;
-            break;
-        case Direction::DOWN:
-            targetPos -= cameraUp * speed;
-            break;
-        
-        case Direction::IN:
-            // Handle case of user zooming all the way in
-            if ((camera->cframe.Position() + camera->cframe.LookVector() - camera->focus.Position()).Dot(camera->cframe.LookVector()) > 0) {
-                break;
-            }
-            
-            camera->cframe = camera->cframe.Position() + camera->cframe.LookVector() * zoomSpeed;
-            break;
-        case Direction::OUT:
-            camera->cframe = camera->cframe.Position() - camera->cframe.LookVector() * zoomSpeed;
-            break;
+        }
+
+        camera->cframe =
+            camera->cframe.Position() + camera->cframe.LookVector() * zoomSpeed;
+        break;
+    case Direction::OUT:
+        camera->cframe =
+            camera->cframe.Position() - camera->cframe.LookVector() * zoomSpeed;
+        break;
     }
 
     // TODO: Add third person orbiting as well
-    camera->cframe = camera->cframe.Rotation() + (camera->cframe.Position() - camera->focus.Position()) + targetPos;
+    camera->cframe = camera->cframe.Rotation() +
+                     (camera->cframe.Position() - camera->focus.Position()) +
+                     targetPos;
     camera->focus = camera->focus.Rotation() + targetPos;
     camera->UpdateView();
 }
@@ -94,16 +104,17 @@ void CameraController::InputRotation(float deltaX, float deltaY) {
     deltaY *= this->mouseSensitivity;
 
     camera->UpdateView();
-    float dist = (camera->cframe.Position() - camera->focus.Position()).Magnitude();
+    float dist =
+        (camera->cframe.Position() - camera->focus.Position()).Magnitude();
     float pitch = camera->pitch, yaw = camera->yaw;
 
     yaw += -deltaX;
     pitch += -deltaY;
 
     // Prevent world flipping if pitch exceeds 90deg
-    if(pitch > 89.0f)
+    if (pitch > 89.0f)
         pitch = 89.0f;
-    if(pitch < -89.0f)
+    if (pitch < -89.0f)
         pitch = -89.0f;
 
     camera->pitch = pitch, camera->yaw = yaw;

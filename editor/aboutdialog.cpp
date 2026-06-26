@@ -1,10 +1,11 @@
-#include "aboutdialog.h"
-#include "./ui_aboutdialog.h"
-#include "version.h"
 #include <qdialogbuttonbox.h>
+#include <qfile.h>
 #include <qnamespace.h>
 #include <qplaintextedit.h>
-#include <qfile.h>
+
+#include "./ui_aboutdialog.h"
+#include "aboutdialog.h"
+#include "version.h"
 
 class LicenseDialog : public QDialog {
 public:
@@ -21,12 +22,12 @@ public:
         licenseFile.close();
 
         QPlainTextEdit* licenseText = new QPlainTextEdit(this);
-        licenseText->setGeometry(QRect(10, 10, 500-20, 500-20-32-10));
+        licenseText->setGeometry(QRect(10, 10, 500 - 20, 500 - 20 - 32 - 10));
         licenseText->setPlainText(licenseContent);
 
         QDialogButtonBox* buttonBox = new QDialogButtonBox(this);
         buttonBox->setObjectName(QString::fromUtf8("buttonBox"));
-        buttonBox->setGeometry(QRect(10, 500-32-10, 500-20, 32));
+        buttonBox->setGeometry(QRect(10, 500 - 32 - 10, 500 - 20, 32));
         buttonBox->setOrientation(Qt::Orientation::Horizontal);
         buttonBox->setStandardButtons(QDialogButtonBox::StandardButton::Close);
 
@@ -35,16 +36,13 @@ public:
     };
 };
 
-AboutDialog::AboutDialog(QWidget *parent)
-    : QDialog(parent)
-    , ui(new Ui::AboutDialog)
-{
+AboutDialog::AboutDialog(QWidget* parent)
+    : QDialog(parent), ui(new Ui::AboutDialog) {
     ui->setupUi(this);
 
     ui->titleString->setText(QString() + "Openblocks Engine " + BUILD_VERSION);
     ui->versionString->setText(BUILD_VERSION_LONG);
-    
-    connect(ui->viewLicense, &QLabel::linkActivated, [this]() {
-        (new LicenseDialog(this))->open();
-    });
+
+    connect(ui->viewLicense, &QLabel::linkActivated,
+            [this]() { (new LicenseDialog(this))->open(); });
 }

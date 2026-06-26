@@ -1,9 +1,10 @@
 #pragma once
 
+#include <glm/ext/vector_float3.hpp>
+
 #include "base.h"
 #include "datatypes/annotation.h"
 #include "error/data.h"
-#include <glm/ext/vector_float3.hpp>
 
 class DEF_DATA Color3 {
     AUTOGEN_PREAMBLE_DATA
@@ -33,5 +34,5 @@ public:
     DEF_DATA_PROP inline float G() const { return g; }
     DEF_DATA_PROP inline float B() const { return b; }
 
-    DEF_DATA_OP bool operator ==(Color3) const;
+    DEF_DATA_OP bool operator==(Color3) const;
 };

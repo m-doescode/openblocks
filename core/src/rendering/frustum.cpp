@@ -1,16 +1,20 @@
-#include "frustum.h"
-#include "datatypes/vector.h"
 #include <glm/ext/matrix_clip_space.hpp>
+
+#include "datatypes/vector.h"
+#include "frustum.h"
 
 // https://learnopengl.com/Guest-Articles/2021/Scene/Frustum-Culling
 
 // https://stackoverflow.com/q/66227192/16255372
-FrustumPlane::FrustumPlane(Vector3 point, Vector3 normal) : normal(normal.Unit()), distance(normal.Unit().Dot(point)) {}
+FrustumPlane::FrustumPlane(Vector3 point, Vector3 normal)
+    : normal(normal.Unit()), distance(normal.Unit().Dot(point)) {}
 
 Frustum::Frustum() {}
 
-Frustum::Frustum(CFrame frame, float aspect, float fovY, float zNear, float zFar) {
-    // TODO: This has been refactored from using Camera_Old to CFrame. Please verify that this works
+Frustum::Frustum(CFrame frame, float aspect, float fovY, float zNear,
+                 float zFar) {
+    // TODO: This has been refactored from using Camera_Old to CFrame. Please
+    // verify that this works
     glm::vec3 cameraFront = frame.LookVector();
     glm::vec3 cameraPos = frame.Position();
     glm::vec3 cameraUp = glm::vec3(0, 1, 0);
@@ -20,21 +24,24 @@ Frustum::Frustum(CFrame frame, float aspect, float fovY, float zNear, float zFar
     const glm::vec3 frontMultFar = zFar * -cameraFront;
 
     // Don't forget to normalize!!!
-    glm::vec3 camRight = glm::normalize(glm::cross(cameraFront, cameraUp)); // Technically this is left, but whatever
+    glm::vec3 camRight = glm::normalize(glm::cross(
+        cameraFront, cameraUp)); // Technically this is left, but whatever
     glm::vec3 trueCamUp = glm::cross(-cameraFront, camRight);
-    near = { cameraPos + zNear * -cameraFront, -cameraFront };
-    far = { cameraPos + frontMultFar, cameraFront };
-    right = { cameraPos,
-                            glm::cross(frontMultFar - camRight * halfHSide, trueCamUp) };
-    left = { cameraPos,
-                            glm::cross(trueCamUp,frontMultFar + camRight * halfHSide) };
-    top = { cameraPos,
-                            glm::cross(camRight, frontMultFar - trueCamUp * halfVSide) };
-    bottom = { cameraPos,
-                            glm::cross(frontMultFar + trueCamUp * halfVSide, camRight) };
+    near = {cameraPos + zNear * -cameraFront, -cameraFront};
+    far = {cameraPos + frontMultFar, cameraFront};
+    right = {cameraPos,
+             glm::cross(frontMultFar - camRight * halfHSide, trueCamUp)};
+    left = {cameraPos,
+            glm::cross(trueCamUp, frontMultFar + camRight * halfHSide)};
+    top = {cameraPos,
+           glm::cross(camRight, frontMultFar - trueCamUp * halfVSide)};
+    bottom = {cameraPos,
+              glm::cross(frontMultFar + trueCamUp * halfVSide, camRight)};
 }
 
-Frustum Frustum::createSliced(CFrame frame, float width, float height, float left, float right, float top, float bottom, float fovY, float zNear, float zFar) {
+Frustum Frustum::createSliced(CFrame frame, float width, float height,
+                              float left, float right, float top, float bottom,
+                              float fovY, float zNear, float zFar) {
     Frustum frustum;
 
     glm::vec3 cameraFront = frame.LookVector();
@@ -52,18 +59,19 @@ Frustum Frustum::createSliced(CFrame frame, float width, float height, float lef
     float bottomSide = halfVSide * (bottom / height * 2 - 1);
 
     // Don't forget to normalize!!!
-    glm::vec3 camRight = glm::normalize(glm::cross(cameraFront, cameraUp)); // Technically this is left, but whatever
+    glm::vec3 camRight = glm::normalize(glm::cross(
+        cameraFront, cameraUp)); // Technically this is left, but whatever
     glm::vec3 trueCamUp = glm::cross(-cameraFront, camRight);
-    frustum.near = { cameraPos + zNear * -cameraFront, -cameraFront };
-    frustum.far = { cameraPos + frontMultFar, cameraFront };
-    frustum.right = { cameraPos,
-                            glm::cross(frontMultFar - camRight * rightSide, trueCamUp) };
-    frustum.left = { cameraPos,
-                            glm::cross(trueCamUp,frontMultFar + camRight * leftSide) };
-    frustum.top = { cameraPos,
-                            glm::cross(camRight, frontMultFar - trueCamUp * topSide) };
-    frustum.bottom = { cameraPos,
-                            glm::cross(frontMultFar + trueCamUp * bottomSide, camRight) };
+    frustum.near = {cameraPos + zNear * -cameraFront, -cameraFront};
+    frustum.far = {cameraPos + frontMultFar, cameraFront};
+    frustum.right = {
+        cameraPos, glm::cross(frontMultFar - camRight * rightSide, trueCamUp)};
+    frustum.left = {cameraPos,
+                    glm::cross(trueCamUp, frontMultFar + camRight * leftSide)};
+    frustum.top = {cameraPos,
+                   glm::cross(camRight, frontMultFar - trueCamUp * topSide)};
+    frustum.bottom = {
+        cameraPos, glm::cross(frontMultFar + trueCamUp * bottomSide, camRight)};
     return frustum;
 }
 
@@ -72,38 +80,36 @@ bool FrustumPlane::checkPointForward(Vector3 point) {
 }
 
 bool FrustumPlane::checkAABBForward(Vector3 center, Vector3 extents) {
-    // Not entirely sure how this algorithm works... but hey, when has that ever stopped me?
+    // Not entirely sure how this algorithm works... but hey, when has that ever
+    // stopped me?
 
     // https://learnopengl.com/Guest-Articles/2021/Scene/Frustum-Culling
     // https://gdbooks.gitbooks.io/3dcollisions/content/Chapter2/static_aabb_plane.html
     // Compute the projection interval radius of b onto L(t) = b.c + t * p.n
     extents = extents * 0.5f;
     const float r = extents.X() * std::abs(normal.X()) +
-            extents.Y() * std::abs(normal.Y()) + extents.Z() * std::abs(normal.Z());
+                    extents.Y() * std::abs(normal.Y()) +
+                    extents.Z() * std::abs(normal.Z());
 
     return -r <= (normal.Dot(center) - distance);
 }
 
 bool Frustum::checkPoint(Vector3 point) {
     return true
-        // TODO: Near and far are broken for some reason
-        // && near.checkPointForward(point)
-        // && far.checkPointForward(point)
-        && left.checkPointForward(point)
-        && right.checkPointForward(point)
-        && top.checkPointForward(point)
-        && bottom.checkPointForward(point)
-        ;
+           // TODO: Near and far are broken for some reason
+           // && near.checkPointForward(point)
+           // && far.checkPointForward(point)
+           && left.checkPointForward(point) && right.checkPointForward(point) &&
+           top.checkPointForward(point) && bottom.checkPointForward(point);
 }
 
 bool Frustum::checkAABB(Vector3 center, Vector3 extents) {
     return true
-        // TODO: Near and far are broken for some reason
-        // && near.checkAABBForward(center, extents)
-        // && far.checkAABBForward(center, extents)
-        && left.checkAABBForward(center, extents)
-        && right.checkAABBForward(center, extents)
-        && top.checkAABBForward(center, extents)
-        && bottom.checkAABBForward(center, extents)
-        ;
+           // TODO: Near and far are broken for some reason
+           // && near.checkAABBForward(center, extents)
+           // && far.checkAABBForward(center, extents)
+           && left.checkAABBForward(center, extents) &&
+           right.checkAABBForward(center, extents) &&
+           top.checkAABBForward(center, extents) &&
+           bottom.checkAABBForward(center, extents);
 }

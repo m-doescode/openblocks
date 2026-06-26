@@ -1,16 +1,18 @@
 #pragma once
 
 #include <memory>
-#include <glm/glm.hpp>
+#include <vector>
+
 #include <glm/ext.hpp>
+#include <glm/glm.hpp>
+
 #include "datatypes/cframe.h"
 #include "datatypes/color3.h"
 #include "datatypes/signal.h"
 #include "datatypes/vector.h"
-#include "objects/base/instance.h"
 #include "enum/surface.h"
-#include <vector>
 #include "objects/annotation.h"
+#include "objects/base/instance.h"
 #include "objects/pvinstance.h"
 #include "physics/world.h"
 
@@ -20,7 +22,7 @@ struct PartConstructParams {
     Vector3 rotation;
     Vector3 size;
     Color3 color;
-    
+
     bool anchored = false;
     bool locked = false;
 };
@@ -42,19 +44,27 @@ protected:
     bool checkJointContinuity(std::shared_ptr<BasePart>);
     bool checkJointContinuityUp(std::shared_ptr<BasePart>);
     bool checkJointContinuityDown(std::shared_ptr<BasePart>);
-    bool checkSurfacesTouching(CFrame surfaceFrame, Vector3 size, Vector3 myFace, Vector3 otherFace, std::shared_ptr<BasePart> otherPart); 
+    bool checkSurfacesTouching(CFrame surfaceFrame, Vector3 size,
+                               Vector3 myFace, Vector3 otherFace,
+                               std::shared_ptr<BasePart> otherPart);
 
     friend JointInstance;
     friend PhysWorld;
 
-    virtual void OnWorkspaceAdded(nullable std::shared_ptr<Workspace> oldWorkspace, std::shared_ptr<Workspace> newWorkspace) override;
-    virtual void OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) override;
-    void OnAncestryChanged(nullable std::shared_ptr<Instance> child, nullable std::shared_ptr<Instance> newParent) override;
+    virtual void
+    OnWorkspaceAdded(nullable std::shared_ptr<Workspace> oldWorkspace,
+                     std::shared_ptr<Workspace> newWorkspace) override;
+    virtual void
+    OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) override;
+    void
+    OnAncestryChanged(nullable std::shared_ptr<Instance> child,
+                      nullable std::shared_ptr<Instance> newParent) override;
     void onUpdated(std::string, Variant, Variant);
     void onParamUpdated(std::string, Variant, Variant);
 
     BasePart();
     BasePart(PartConstructParams params);
+
 public:
     Vector3 velocity;
     Vector3 rotVelocity;
@@ -67,7 +77,7 @@ public:
     Color3 color;
     float transparency = 0.f;
     float reflectance = 0.f;
-    
+
     bool anchored = false;
     bool canCollide = true;
     bool locked = false;
@@ -97,8 +107,10 @@ public:
     SignalSource TouchEnded;
 
     PhysRigidBody rigidBody;
-    
-    inline SurfaceType GetSurfaceFromFace(NormalId face) { return surfaceFromFace(face); }
+
+    inline SurfaceType GetSurfaceFromFace(NormalId face) {
+        return surfaceFromFace(face);
+    }
     float GetSurfaceParamA(Vector3 face);
     float GetSurfaceParamB(Vector3 face);
     virtual Vector3 GetEffectiveSize();

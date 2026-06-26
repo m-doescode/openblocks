@@ -1,7 +1,7 @@
 #pragma once
 
-#include "datatypes/vector.h"
 #include "datatypes/cframe.h"
+#include "datatypes/vector.h"
 
 // https://learnopengl.com/Guest-Articles/2021/Scene/Frustum-Culling
 
@@ -26,7 +26,10 @@ struct Frustum {
     FrustumPlane bottom;
 
     Frustum(CFrame cam, float aspect, float fovY, float zNear, float zFar);
-    static Frustum createSliced(CFrame cam, float width, float height, float left, float right, float top, float bottom, float fovY, float zNear, float zFar);
+    static Frustum createSliced(CFrame cam, float width, float height,
+                                float left, float right, float top,
+                                float bottom, float fovY, float zNear,
+                                float zFar);
     bool checkPoint(Vector3);
     bool checkAABB(Vector3 center, Vector3 extents);
 

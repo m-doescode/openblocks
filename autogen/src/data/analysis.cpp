@@ -1,11 +1,12 @@
-#include "analysis.h"
-#include "../util.h"
 #include <cctype>
+#include <optional>
+
 #include <clang-c/CXFile.h>
 #include <clang-c/CXSourceLocation.h>
 #include <clang-c/Index.h>
-#include <cstdio>
-#include <optional>
+
+#include "../util.h"
+#include "analysis.h"
 
 using namespace data;
 
@@ -35,16 +36,19 @@ static std::string toStaticName(std::string orig) {
     return newName;
 }
 
-// Constructors are stored the same way as static functions, but with the name "new"
+// Constructors are stored the same way as static functions, but with the name
+// "new"
 static void processConstructor(CXCursor cur, ClassAnalysis* state) {
-    std::optional<std::string> propertyDef = findAnnotation(cur, "OB::def_data_ctor");
-    if (!propertyDef) return;
+    std::optional<std::string> propertyDef =
+        findAnnotation(cur, "OB::def_data_ctor");
+    if (!propertyDef)
+        return;
 
     MethodAnalysis anly;
 
     auto result = parseAnnotationString(propertyDef.value());
     std::string symbolName = x_clang_toString(clang_getCursorSpelling(cur));
-    
+
     anly.name = result["name"];
     anly.functionName = "__ctor";
     anly.returnType = state->name;
@@ -56,12 +60,14 @@ static void processConstructor(CXCursor cur, ClassAnalysis* state) {
 
     // Populate parameter list
     // https://stackoverflow.com/a/45867090/16255372
-    
+
     for (int i = 0; i < clang_Cursor_getNumArguments(cur); i++) {
         CXCursor paramCur = clang_Cursor_getArgument(cur, i);
 
-        std::string paramName = x_clang_toString(clang_getCursorDisplayName(paramCur));
-        std::string paramType = x_clang_toString(clang_getTypeSpelling(clang_getCursorType(paramCur)));
+        std::string paramName =
+            x_clang_toString(clang_getCursorDisplayName(paramCur));
+        std::string paramType = x_clang_toString(
+            clang_getTypeSpelling(clang_getCursorType(paramCur)));
 
         MethodParameter param;
         param.name = paramName;
@@ -74,8 +80,10 @@ static void processConstructor(CXCursor cur, ClassAnalysis* state) {
 }
 
 static void processMethod(CXCursor cur, ClassAnalysis* state) {
-    std::optional<std::string> propertyDef = findAnnotation(cur, "OB::def_data_method");
-    if (!propertyDef) return;
+    std::optional<std::string> propertyDef =
+        findAnnotation(cur, "OB::def_data_method");
+    if (!propertyDef)
+        return;
 
     MethodAnalysis anly;
 
@@ -84,12 +92,13 @@ static void processMethod(CXCursor cur, ClassAnalysis* state) {
     CXType retType = clang_getCursorResultType(cur);
 
     bool isStatic = clang_CXXMethod_isStatic(cur);
-    
+
     anly.name = result["name"];
     anly.functionName = symbolName;
     anly.returnType = x_clang_toString(clang_getTypeSpelling(retType));
 
-    // if name field is not provided, use fieldName instead, but capitalize the first character
+    // if name field is not provided, use fieldName instead, but capitalize the
+    // first character
     if (anly.name == "") {
         anly.name = symbolName;
         if (!isStatic)
@@ -100,12 +109,14 @@ static void processMethod(CXCursor cur, ClassAnalysis* state) {
 
     // Populate parameter list
     // https://stackoverflow.com/a/45867090/16255372
-    
+
     for (int i = 0; i < clang_Cursor_getNumArguments(cur); i++) {
         CXCursor paramCur = clang_Cursor_getArgument(cur, i);
 
-        std::string paramName = x_clang_toString(clang_getCursorDisplayName(paramCur));
-        std::string paramType = x_clang_toString(clang_getTypeSpelling(clang_getCursorType(paramCur)));
+        std::string paramName =
+            x_clang_toString(clang_getCursorDisplayName(paramCur));
+        std::string paramType = x_clang_toString(
+            clang_getTypeSpelling(clang_getCursorType(paramCur)));
 
         MethodParameter param;
         param.name = paramName;
@@ -122,15 +133,17 @@ static void processMethod(CXCursor cur, ClassAnalysis* state) {
 }
 
 static void processOperator(CXCursor cur, ClassAnalysis* state) {
-    std::optional<std::string> operatorDef = findAnnotation(cur, "OB::def_data_op");
-    if (!operatorDef) return;
+    std::optional<std::string> operatorDef =
+        findAnnotation(cur, "OB::def_data_op");
+    if (!operatorDef)
+        return;
 
     OperatorAnalysis anly;
 
     std::string symbolName = x_clang_toString(clang_getCursorSpelling(cur));
     if (!symbolName.starts_with("operator"))
         return;
-    
+
     std::string opName = symbolName.substr(8);
 
     // Special case: Unary minus gets its own type
@@ -150,8 +163,10 @@ static void processOperator(CXCursor cur, ClassAnalysis* state) {
 
 // This processes both methods and fields
 static void processProperty(CXCursor cur, ClassAnalysis* state) {
-    std::optional<std::string> propertyDef = findAnnotation(cur, "OB::def_data_prop");
-    if (!propertyDef) return;
+    std::optional<std::string> propertyDef =
+        findAnnotation(cur, "OB::def_data_prop");
+    if (!propertyDef)
+        return;
 
     PropertyAnalysis anly;
 
@@ -159,14 +174,18 @@ static void processProperty(CXCursor cur, ClassAnalysis* state) {
     std::string symbolName = x_clang_toString(clang_getCursorSpelling(cur));
     CXType retType = clang_getCursorResultType(cur);
 
-    bool isStatic = clang_getCursorKind(cur) == CXCursor_VarDecl || clang_CXXMethod_isStatic(cur);
-    
+    bool isStatic = clang_getCursorKind(cur) == CXCursor_VarDecl ||
+                    clang_CXXMethod_isStatic(cur);
+
     anly.name = result["name"];
     anly.backingSymbol = symbolName;
     anly.valueType = x_clang_toString(clang_getTypeSpelling(retType));
-    anly.backingType = clang_getCursorKind(cur) == CXCursor_CXXMethod ? PropertyBackingType::Method : PropertyBackingType::Field;
+    anly.backingType = clang_getCursorKind(cur) == CXCursor_CXXMethod
+                           ? PropertyBackingType::Method
+                           : PropertyBackingType::Field;
 
-    // if name field is not provided, use fieldName instead, but capitalize the first character
+    // if name field is not provided, use fieldName instead, but capitalize the
+    // first character
     if (anly.name == "") {
         anly.name = symbolName;
         if (!isStatic)
@@ -186,8 +205,9 @@ static bool hasMethod(CXCursor cur, std::string methodName) {
     bool found = false;
     x_clang_visitChildren(cur, [&](CXCursor cur, CXCursor parent) {
         CXCursorKind kind = clang_getCursorKind(cur);
-        if (kind != CXCursor_CXXMethod) return CXChildVisit_Continue;
-        
+        if (kind != CXCursor_CXXMethod)
+            return CXChildVisit_Continue;
+
         if (x_clang_toString(clang_getCursorSpelling(cur)) == methodName) {
             found = true;
             return CXChildVisit_Break;
@@ -202,14 +222,18 @@ static bool hasGenericMethod(CXCursor cur, std::string methodName) {
     bool found = false;
     x_clang_visitChildren(cur, [&](CXCursor cur, CXCursor parent) {
         CXCursorKind kind = clang_getCursorKind(cur);
-        if (kind != CXCursor_CXXMethod) return CXChildVisit_Continue;
-        
-        if (x_clang_toString(clang_getCursorSpelling(cur)) != methodName) return CXChildVisit_Continue;
+        if (kind != CXCursor_CXXMethod)
+            return CXChildVisit_Continue;
+
+        if (x_clang_toString(clang_getCursorSpelling(cur)) != methodName)
+            return CXChildVisit_Continue;
 
         int numArgs = clang_Cursor_getNumArguments(cur);
         CXCursor lastParam = clang_Cursor_getArgument(cur, numArgs - 1);
-        std::string lastParamType = x_clang_toString(clang_getTypeSpelling(clang_getCursorType(lastParam)));
-        if (lastParamType != "const TypeMeta") return CXChildVisit_Continue;
+        std::string lastParamType = x_clang_toString(
+            clang_getTypeSpelling(clang_getCursorType(lastParam)));
+        if (lastParamType != "const TypeMeta")
+            return CXChildVisit_Continue;
 
         found = true;
         return CXChildVisit_Break;
@@ -217,7 +241,8 @@ static bool hasGenericMethod(CXCursor cur, std::string methodName) {
     return found;
 }
 
-static void processClass(CXCursor cur, AnalysisState* state, std::string className, std::string srcRoot) {
+static void processClass(CXCursor cur, AnalysisState* state,
+                         std::string className, std::string srcRoot) {
     ClassAnalysis anly;
 
     std::string propertyDef = findAnnotation(cur, "OB::def_data").value();
@@ -226,21 +251,23 @@ static void processClass(CXCursor cur, AnalysisState* state, std::string classNa
     anly.name = className;
     anly.serializedName = result["name"];
     anly.hasFromString = hasMethod(cur, "FromString");
-    anly.isSerializable = hasMethod(cur, "Serialize") && hasMethod(cur, "Deserialize");
+    anly.isSerializable =
+        hasMethod(cur, "Serialize") && hasMethod(cur, "Deserialize");
     anly.hasGenericDeserializer = hasGenericMethod(cur, "Deserialize");
     anly.hasGenericFromString = hasGenericMethod(cur, "FromString");
 
     if (anly.serializedName == "")
         anly.serializedName = className;
-    
+
     x_clang_visitChildren(cur, [&](CXCursor cur, CXCursor parent) {
         CXCursorKind kind = clang_getCursorKind(cur);
 
         if (kind == CXCursor_Constructor) {
             processConstructor(cur, &anly);
         }
-        
-        if (kind == CXCursor_CXXMethod || kind == CXCursor_FieldDecl || kind == CXCursor_VarDecl) {
+
+        if (kind == CXCursor_CXXMethod || kind == CXCursor_FieldDecl ||
+            kind == CXCursor_VarDecl) {
             processProperty(cur, &anly);
         }
 
@@ -255,20 +282,32 @@ static void processClass(CXCursor cur, AnalysisState* state, std::string classNa
     state->classes[className] = anly;
 }
 
-bool data::analyzeClasses(CXCursor cursor, std::string srcRoot, AnalysisState* state) {
+bool data::analyzeClasses(CXCursor cursor, std::string srcRoot,
+                          AnalysisState* state) {
     // Search for classes
     x_clang_visitChildren(cursor, [&](CXCursor cur, CXCursor parent) {
         CXCursorKind kind = clang_getCursorKind(cur);
-        if (kind == CXCursor_Namespace) return CXChildVisit_Recurse;
-        if (kind != CXCursor_ClassDecl) return CXChildVisit_Continue;
+        if (kind == CXCursor_Namespace)
+            return CXChildVisit_Recurse;
+        if (kind != CXCursor_ClassDecl)
+            return CXChildVisit_Continue;
 
         CXSourceLocation loc = clang_getCursorLocation(cur);
-        if (!clang_Location_isFromMainFile(loc)) return CXChildVisit_Continue; // This class is not from this header. Skip
+        if (!clang_Location_isFromMainFile(loc))
+            return CXChildVisit_Continue; // This class is not from this header.
+                                          // Skip
 
-        std::string className = x_clang_toString(clang_getCursorDisplayName(cur));
-        // Forward-decls can slip through the cracks, this prevents that, but also allows us to filter non-instance classes in the src/objects directory
-        if (!findAnnotation(cur, "OB::def_data")) return CXChildVisit_Continue; // Class is not "primary" declaration/is not instance, skip
-        if (state->classes.count(className) > 0) return CXChildVisit_Continue; // Class has already been analyzed, skip...
+        std::string className =
+            x_clang_toString(clang_getCursorDisplayName(cur));
+        // Forward-decls can slip through the cracks, this prevents that, but
+        // also allows us to filter non-instance classes in the src/objects
+        // directory
+        if (!findAnnotation(cur, "OB::def_data"))
+            return CXChildVisit_Continue; // Class is not "primary"
+                                          // declaration/is not instance, skip
+        if (state->classes.count(className) > 0)
+            return CXChildVisit_Continue; // Class has already been analyzed,
+                                          // skip...
 
         processClass(cur, state, className, srcRoot);
 

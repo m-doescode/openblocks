@@ -1,21 +1,30 @@
 #pragma once
 
-#include "base.h"
 #include <map>
 #include <memory>
-#include <type_traits>
 #include <typeindex>
+
+#include <type_traits>
+
+#include "base.h"
 
 class Instance;
 
 namespace detail {
-    template <typename T> struct is_instance_ptr : std::integral_constant<bool, false> { };
-    template <typename T> struct is_instance_ptr<std::shared_ptr<T>> : std::enable_if_t<std::is_base_of_v<Instance, T>, std::integral_constant<bool, true>> { };
-    template <typename T> struct is_instance_ptr<std::weak_ptr<T>> : std::enable_if_t<std::is_base_of_v<Instance, T>, std::integral_constant<bool, true>> { };
+template <typename T>
+struct is_instance_ptr : std::integral_constant<bool, false> {};
+template <typename T>
+struct is_instance_ptr<std::shared_ptr<T>>
+    : std::enable_if_t<std::is_base_of_v<Instance, T>,
+                       std::integral_constant<bool, true>> {};
+template <typename T>
+struct is_instance_ptr<std::weak_ptr<T>>
+    : std::enable_if_t<std::is_base_of_v<Instance, T>,
+                       std::integral_constant<bool, true>> {};
 
-    template <typename T>
-    inline constexpr bool is_instance_ptr_v = is_instance_ptr<T>::value;
-};
+template <typename T>
+inline constexpr bool is_instance_ptr_v = is_instance_ptr<T>::value;
+}; // namespace detail
 
 extern std::map<std::type_index, const Enum*> ENUM_TYPE;
 extern std::map<std::type_index, TypeMeta> INTEGRAL_TYPE_META;

@@ -1,6 +1,5 @@
-#include "panic.h"
-
 #include "logger.h"
+#include "panic.h"
 #include "platform.h"
 
 bool trySafeAbort = false;
@@ -11,8 +10,10 @@ void panic() {
     trySafeAbort = true;
 
 #ifdef NDEBUG
-    displayErrorMessage(std::string("A fatal error has occurred and Openblocks had to shut down.\n\
-The currently open document will be attempted to be saved, and logs will be written to " + getProgramLogsDir()));
+    displayErrorMessage(std::string(
+        "A fatal error has occurred and Openblocks had to shut down.\n\
+The currently open document will be attempted to be saved, and logs will be written to " +
+        getProgramLogsDir()));
 #endif
 
     // Finalize logger

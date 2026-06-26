@@ -1,30 +1,31 @@
-#include "placedocument.h"
-#include "common.h"
-#include "datatypes/variant.h"
-#include "mainglwidget.h"
-#include "mainwindow.h"
-#include "objects/service/script/scriptcontext.h"
 #include <chrono>
 #include <memory>
 #include <mutex>
+#include <thread>
+
 #include <qboxlayout.h>
 #include <qcoreevent.h>
 #include <qdebug.h>
 #include <qevent.h>
 #include <qglobal.h>
+#include <qlayout.h>
 #include <qmargins.h>
 #include <qmdisubwindow.h>
-#include <qlayout.h>
 #include <qmimedata.h>
 #include <qmutex.h>
 #include <qwaitcondition.h>
-#include <thread>
+
 #include "../ui_mainwindow.h"
+#include "common.h"
+#include "datatypes/variant.h"
+#include "mainglwidget.h"
+#include "mainwindow.h"
+#include "objects/service/script/scriptcontext.h"
 #include "objects/service/selection.h"
+#include "placedocument.h"
 #include "timeutil.h"
 
-PlaceDocument::PlaceDocument(QWidget* parent):
-    QMdiSubWindow(parent) {
+PlaceDocument::PlaceDocument(QWidget* parent) : QMdiSubWindow(parent) {
     placeWidget = new MainGLWidget;
     setAcceptDrops(true);
     setWidget(placeWidget);
@@ -34,8 +35,7 @@ PlaceDocument::PlaceDocument(QWidget* parent):
     updateSelectionListeners(gDataModel->GetService<Selection>());
 }
 
-PlaceDocument::~PlaceDocument() {
-}
+PlaceDocument::~PlaceDocument() {}
 
 void PlaceDocument::setRunState(RunState newState) {
     if (newState == RUN_RUNNING && _runState != RUN_RUNNING) {
@@ -56,33 +56,37 @@ void PlaceDocument::setRunState(RunState newState) {
         _runState = RUN_STOPPED;
 
 #ifndef NDEBUG
-    printf("DataModel stopped. Remaning use counts (should be 1): %ld\n", gDataModel.use_count());
+        printf("DataModel stopped. Remaning use counts (should be 1): %ld\n",
+               gDataModel.use_count());
 #endif
-        // TODO: GC: Check to make sure gDataModel gets properly garbage collected prior to this
+        // TODO: GC: Check to make sure gDataModel gets properly garbage
+        // collected prior to this
         gDataModel = editModeDataModel;
         updateSelectionListeners(gDataModel->GetService<Selection>());
     }
 }
 
-void PlaceDocument::updateSelectionListeners(std::shared_ptr<Selection> selection) {
+void PlaceDocument::updateSelectionListeners(
+    std::shared_ptr<Selection> selection) {
     MainWindow* mainWnd = dynamic_cast<MainWindow*>(window());
 
     if (!selectionConnection.expired())
         selectionConnection.lock()->Disconnect();
 
-    selectionConnection = selection->SelectionChanged->Connect([selection, mainWnd](std::vector<Variant> _){
-        // Update properties
-        if (selection->Get().size() != 1)
-            mainWnd->ui->propertiesView->setSelected(nullptr);
-        else
-            mainWnd->ui->propertiesView->setSelected(selection->Get()[0]);
+    selectionConnection = selection->SelectionChanged->Connect(
+        [selection, mainWnd](std::vector<Variant> _) {
+            // Update properties
+            if (selection->Get().size() != 1)
+                mainWnd->ui->propertiesView->setSelected(nullptr);
+            else
+                mainWnd->ui->propertiesView->setSelected(selection->Get()[0]);
 
-        // Update explorer
-        mainWnd->ui->explorerView->setSelectedObjects(selection->Get());
-    });
+            // Update explorer
+            mainWnd->ui->explorerView->setSelectedObjects(selection->Get());
+        });
 }
 
-void PlaceDocument::closeEvent(QCloseEvent *closeEvent) {
+void PlaceDocument::closeEvent(QCloseEvent* closeEvent) {
     // Placeholder
     closeEvent->ignore();
 }
@@ -96,11 +100,11 @@ void PlaceDocument::timerEvent(QTimerEvent* evt) {
     placeWidget->repaint();
     placeWidget->updateCycle();
     gDataModel->TickServices(_runState == RUN_RUNNING);
-    if (_runState != RUN_RUNNING) return;
+    if (_runState != RUN_RUNNING)
+        return;
     gDataModel->GetService<ScriptContext>()->RunSleepingThreads();
     gDataModel->GetService<Workspace>()->PhysicsStep(0.033);
 }
-
 
 void PlaceDocument::init() {
     timer.start(33, this);
@@ -109,22 +113,23 @@ void PlaceDocument::init() {
     std::shared_ptr<BasePart> lastPart;
     // Baseplate
     gWorkspace()->AddChild(lastPart = Part::New({
-        .position = glm::vec3(0, -5, 0),
-        .rotation = glm::vec3(0),
-        .size = glm::vec3(512, 1.2, 512),
-        .color = glm::vec3(0.388235, 0.372549, 0.384314),
-        .anchored = true,
-        .locked = true,
-    }));
+                               .position = glm::vec3(0, -5, 0),
+                               .rotation = glm::vec3(0),
+                               .size = glm::vec3(512, 1.2, 512),
+                               .color = glm::vec3(0.388235, 0.372549, 0.384314),
+                               .anchored = true,
+                               .locked = true,
+                           }));
     lastPart->name = "Baseplate";
     gWorkspace()->SyncPartPhysics(lastPart);
 
-    gWorkspace()->AddChild(lastPart = Part::New({
-        .position = glm::vec3(-3.8),
-        .rotation = glm::vec3(0),
-        .size = glm::vec3(4, 1.2, 2),
-        .color = glm::vec3(0.639216f, 0.635294f, 0.647059f),
-    }));
+    gWorkspace()->AddChild(
+        lastPart = Part::New({
+            .position = glm::vec3(-3.8),
+            .rotation = glm::vec3(0),
+            .size = glm::vec3(4, 1.2, 2),
+            .color = glm::vec3(0.639216f, 0.635294f, 0.647059f),
+        }));
     gWorkspace()->SyncPartPhysics(lastPart);
     auto part0 = lastPart;
 
@@ -140,7 +145,8 @@ void PlaceDocument::dragEnterEvent(QDragEnterEvent* evt) {
 
 void PlaceDocument::dropEvent(QDropEvent* evt) {
     auto urls = evt->mimeData()->urls();
-    if (urls.size() == 0) return;
+    if (urls.size() == 0)
+        return;
     QString fileName = urls[0].toLocalFile();
     MainWindow* mainWnd = dynamic_cast<MainWindow*>(window());
     mainWnd->openFile(fileName.toStdString());

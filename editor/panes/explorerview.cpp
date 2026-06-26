@@ -1,25 +1,29 @@
-#include "explorerview.h"
-#include "common.h"
+#include <memory>
+
+#include <qaction.h>
+#include <qtreeview.h>
+
 #include "../ui_mainwindow.h"
+#include "common.h"
+#include "explorerview.h"
 #include "mainwindow.h"
 #include "objects/base/instance.h"
 #include "objects/meta.h"
 #include "objects/script.h"
 #include "objects/service/selection.h"
 #include "undohistory.h"
-#include <memory>
-#include <qaction.h>
-#include <qtreeview.h>
 
 #define M_mainWindow dynamic_cast<MainWindow*>(window())
 
-ExplorerView::ExplorerView(QWidget* parent):
-    QTreeView(parent),
-    model(ExplorerModel(std::dynamic_pointer_cast<Instance>(gDataModel), this)),
-    contextMenu(this) {
+ExplorerView::ExplorerView(QWidget* parent)
+    : QTreeView(parent),
+      model(
+          ExplorerModel(std::dynamic_pointer_cast<Instance>(gDataModel), this)),
+      contextMenu(this) {
 
     this->setModel(&model);
-    // Disabling the root decoration will cause the expand/collapse chevrons to be hidden too, we don't want that
+    // Disabling the root decoration will cause the expand/collapse chevrons to
+    // be hidden too, we don't want that
     // https://stackoverflow.com/a/4687016/16255372
     // this->setRootIsDecorated(false);
     // The branches can be customized like this if you want:
@@ -34,43 +38,52 @@ ExplorerView::ExplorerView(QWidget* parent):
     // Expand workspace
     this->expand(model.ObjectToIndex(gWorkspace()));
 
-    connect(this, &QTreeView::customContextMenuRequested, this, [&](const QPoint& point) {
-        contextMenu.exec(this->viewport()->mapToGlobal(point));
-    });
+    connect(this, &QTreeView::customContextMenuRequested, this,
+            [&](const QPoint& point) {
+                contextMenu.exec(this->viewport()->mapToGlobal(point));
+            });
 
-    connect(selectionModel(), &QItemSelectionModel::selectionChanged, this, [&](const QItemSelection &selected, const QItemSelection &deselected) {
-        // Simple, good old debounce.
-        if (handlingSelectionUpdate)
-            return;
+    connect(
+        selectionModel(), &QItemSelectionModel::selectionChanged, this,
+        [&](const QItemSelection& selected, const QItemSelection& deselected) {
+            // Simple, good old debounce.
+            if (handlingSelectionUpdate)
+                return;
 
-        std::vector<std::shared_ptr<Instance>> selectedInstances;
-        selectedInstances.reserve(selectedIndexes().count()); // This doesn't reserve everything, but should enhance things anyway
+            std::vector<std::shared_ptr<Instance>> selectedInstances;
+            selectedInstances.reserve(
+                selectedIndexes().count()); // This doesn't reserve everything,
+                                            // but should enhance things anyway
 
-        for (auto index : selectedIndexes()) {
-            selectedInstances.push_back(reinterpret_cast<Instance*>(index.internalPointer())->shared_from_this());
-        }
+            for (auto index : selectedIndexes()) {
+                selectedInstances.push_back(
+                    reinterpret_cast<Instance*>(index.internalPointer())
+                        ->shared_from_this());
+            }
 
-        std::shared_ptr<Selection> selection = gDataModel->GetService<Selection>();
-        selection->Set(selectedInstances);
-    });
-
+            std::shared_ptr<Selection> selection =
+                gDataModel->GetService<Selection>();
+            selection->Set(selectedInstances);
+        });
 }
 
-void ExplorerView::setSelectedObjects(std::vector<std::shared_ptr<Instance>> selection) {
+void ExplorerView::setSelectedObjects(
+    std::vector<std::shared_ptr<Instance>> selection) {
     handlingSelectionUpdate = true;
 
     this->clearSelection();
     for (std::weak_ptr<Instance> inst : selection) {
-        if (inst.expired()) continue;
+        if (inst.expired())
+            continue;
         QModelIndex index = this->model.ObjectToIndex(inst.lock());
-        this->selectionModel()->select(index, QItemSelectionModel::SelectionFlag::Select);
+        this->selectionModel()->select(
+            index, QItemSelectionModel::SelectionFlag::Select);
     }
 
     handlingSelectionUpdate = false;
 }
 
-ExplorerView::~ExplorerView() {
-}
+ExplorerView::~ExplorerView() {}
 
 void ExplorerView::keyPressEvent(QKeyEvent* event) {
     switch (event->key()) {
@@ -80,10 +93,11 @@ void ExplorerView::keyPressEvent(QKeyEvent* event) {
     }
 }
 
-void ExplorerView::mouseDoubleClickEvent(QMouseEvent *event) {
+void ExplorerView::mouseDoubleClickEvent(QMouseEvent* event) {
     QModelIndex index = indexAt(event->pos());
     std::shared_ptr<Instance> inst = model.fromIndex(index);
-    if (!inst->IsA<Script>()) return QTreeView::mouseDoubleClickEvent(event);
+    if (!inst->IsA<Script>())
+        return QTreeView::mouseDoubleClickEvent(event);
 
     MainWindow* mainWnd = dynamic_cast<MainWindow*>(window());
     mainWnd->openScriptDocument(inst->CastTo<Script>().expect());
@@ -107,17 +121,23 @@ void ExplorerView::buildContextMenu() {
     contextMenu.addMenu(insertObjectMenu);
 
     for (const auto& [_, type] : INSTANCE_MAP) {
-        if (type->flags & (INSTANCE_NOTCREATABLE | INSTANCE_HIDDEN) || !type->constructor) continue;
+        if (type->flags & (INSTANCE_NOTCREATABLE | INSTANCE_HIDDEN) ||
+            !type->constructor)
+            continue;
 
-        QAction* instAction = new QAction(model.iconOf(*type), QString::fromStdString(type->className));
+        QAction* instAction = new QAction(
+            model.iconOf(*type), QString::fromStdString(type->className));
         insertObjectMenu->addAction(instAction);
         connect(instAction, &QAction::triggered, this, [&]() {
-            std::shared_ptr<Selection> selection = gDataModel->GetService<Selection>();
-            if (selection->Get().size() == 0) return;
+            std::shared_ptr<Selection> selection =
+                gDataModel->GetService<Selection>();
+            if (selection->Get().size() == 0)
+                return;
             std::shared_ptr<Instance> instParent = selection->Get()[0];
             std::shared_ptr<Instance> newInst = type->constructor.value()();
             newInst->SetParent(instParent);
-            M_mainWindow->undoManager.PushState({ UndoStateInstanceCreated { newInst, instParent } });
+            M_mainWindow->undoManager.PushState(
+                {UndoStateInstanceCreated{newInst, instParent}});
         });
     }
 }

@@ -1,7 +1,8 @@
 #pragma once
 
-#include <qlineedit.h>
 #include <vector>
+
+#include <qlineedit.h>
 
 struct lua_State;
 
@@ -13,9 +14,10 @@ class CommandEdit : public QLineEdit {
 
     void executeCommand();
     void getOrCreateEnvironment(lua_State* L);
+
 public:
     CommandEdit(QWidget* parent = nullptr);
     ~CommandEdit();
 
-    void keyPressEvent(QKeyEvent *) override;
+    void keyPressEvent(QKeyEvent*) override;
 };

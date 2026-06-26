@@ -6,9 +6,11 @@
 #include "testcommon.h"
 
 #define TU_TIME_EXPOSE_TEST
-#define TT_ADVANCETIME(secs) tu_set_override(tu_clock_micros() + (secs) * 1'000'000);
+#define TT_ADVANCETIME(secs)                                                   \
+    tu_set_override(tu_clock_micros() + (secs) * 1'000'000);
 
-inline std::string luaEvalOut(std::shared_ptr<DataModel> m, std::string source) {
+inline std::string luaEvalOut(std::shared_ptr<DataModel> m,
+                              std::string source) {
     size_t offset = testLogOutput.tellp();
     testLogOutput.seekp(0, std::ios::end);
 

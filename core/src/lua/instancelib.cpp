@@ -1,12 +1,13 @@
-#include "objects/base/instance.h"
+#include <memory>
+
 #include "datatypes/ref.h"
 #include "luaapis.h" // IWYU pragma: keep
+#include "objects/base/instance.h"
 #include "objects/meta.h"
-#include <memory>
 
 static int lib_Instance_index(lua_State*);
 static int lib_Instance_tostring(lua_State*);
-static const struct luaL_Reg lib_Instance_metatable [] = {
+static const struct luaL_Reg lib_Instance_metatable[] = {
     {"__index", lib_Instance_index},
     {"__tostring", lib_Instance_tostring},
     {NULL, NULL} /* end of array */
@@ -21,20 +22,26 @@ static int __lua_impl__Instance__new(lua_State* L) {
     // [Optional] Second argument (parent)
     std::shared_ptr<Instance> parent;
     if (n > 1) {
-        parent = **(std::shared_ptr<Instance>**)luaL_checkudata(L, 2, "__mt_instance");
+        parent = **(std::shared_ptr<Instance>**)luaL_checkudata(
+            L, 2, "__mt_instance");
     }
 
     // Look up class name
     if (INSTANCE_MAP.count(className) == 0)
-        return luaL_error(L, "Attempt to create instance of unknown type '%s'", className.c_str());
+        return luaL_error(L, "Attempt to create instance of unknown type '%s'",
+                          className.c_str());
 
     const InstanceType* type = INSTANCE_MAP[className];
 
-    if (type->flags & (INSTANCE_NOTCREATABLE | INSTANCE_SERVICE) || type->constructor == nullptr)
-        return luaL_error(L, "Attempt to create Instance of type '%s', which is not creatable", className.c_str());
+    if (type->flags & (INSTANCE_NOTCREATABLE | INSTANCE_SERVICE) ||
+        type->constructor == nullptr)
+        return luaL_error(
+            L,
+            "Attempt to create Instance of type '%s', which is not creatable",
+            className.c_str());
 
     std::shared_ptr<Instance> object = type->constructor.value()();
-    
+
     if (parent != nullptr)
         object->SetParent(parent);
 
@@ -57,7 +64,6 @@ void Instance::PushLuaLibrary(lua_State* L) {
     lua_pop(L, 1);
 }
 
-
 int lib_Instance_tostring(lua_State* L) {
     lua_pushstring(L, "Instance");
     return 1;
@@ -72,6 +78,6 @@ static int lib_Instance_index(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(L, "%s is not a valid member of %s\n", key.c_str(), "Instance");
+    return luaL_error(L, "%s is not a valid member of %s\n", key.c_str(),
+                      "Instance");
 }
-

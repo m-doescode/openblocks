@@ -1,13 +1,15 @@
+#include <QPainter>
 #include <cmath>
-#include <glad/gl.h>
 #include <memory>
+
+#include <glad/gl.h>
 #include <miniaudio.h>
 #include <qcursorconstraints.h>
-#include <QPainter>
 #include <qnamespace.h>
 
 #include "./ui_mainwindow.h"
 #include "common.h"
+#include "mainglwidget.h"
 #include "mainwindow.h"
 #include "math_helper.h"
 #include "objects/part/clickdetector.h"
@@ -16,13 +18,14 @@
 #include "partassembly.h"
 #include "rendering/assets.h"
 #include "rendering/renderer.h"
-#include "mainglwidget.h"
 
 #define M_mainWindow dynamic_cast<MainWindow*>(window())
 
-static CFrame XYZToZXY(glm::vec3(0, 0, 0), -glm::vec3(1, 0, 0), glm::vec3(0, 0, 1));
+static CFrame XYZToZXY(glm::vec3(0, 0, 0), -glm::vec3(1, 0, 0),
+                       glm::vec3(0, 0, 1));
 
-MainGLWidget::MainGLWidget(QWidget* parent): QOpenGLWidget(parent), contextMenu(this) {
+MainGLWidget::MainGLWidget(QWidget* parent)
+    : QOpenGLWidget(parent), contextMenu(this) {
     setFocusPolicy(Qt::FocusPolicy::ClickFocus);
     setMouseTracking(true);
 }
@@ -33,7 +36,9 @@ void MainGLWidget::initializeGL() {
         Logger::fatalError("Failed to initialize OpenGL context");
         panic();
     } else {
-        Logger::debugf("Initialized GL context version %d.%d", GLAD_VERSION_MAJOR(version), GLAD_VERSION_MINOR(version));
+        Logger::debugf("Initialized GL context version %d.%d",
+                       GLAD_VERSION_MAJOR(version),
+                       GLAD_VERSION_MINOR(version));
     }
     renderInit(width(), height());
 }
@@ -67,7 +72,7 @@ void MainGLWidget::paintGL() {
     painter.beginNativePainting();
     ::render();
     painter.endNativePainting();
-    
+
     painter.setPen(QColor(200, 200, 200));
     painter.drawRect(selectionLasso);
     painter.end();
@@ -76,20 +81,18 @@ void MainGLWidget::paintGL() {
 bool isMouseRightDragging = false;
 QPoint mouseLockedPos;
 void MainGLWidget::handleCameraRotate(QMouseEvent* evt) {
-    if (!isMouseRightDragging) return;
+    if (!isMouseRightDragging)
+        return;
 
-    // camera.processRotation(evt->pos().x() - mouseLockedPos.x(), evt->pos().y() - mouseLockedPos.y());
-    gDataModel->GetService<CameraController>()->InputRotation(evt->pos().x() - mouseLockedPos.x(), evt->pos().y() - mouseLockedPos.y());
+    // camera.processRotation(evt->pos().x() - mouseLockedPos.x(),
+    // evt->pos().y() - mouseLockedPos.y());
+    gDataModel->GetService<CameraController>()->InputRotation(
+        evt->pos().x() - mouseLockedPos.x(),
+        evt->pos().y() - mouseLockedPos.y());
 }
 
-
-static Vector3 orthoVecs[6] {
-    {1, 0, 0},
-    {-1, 0, 0},
-    {0, 1, 0},
-    {0, -1, 0},
-    {0, 0, 1},
-    {0, 0, -1},
+static Vector3 orthoVecs[6]{
+    {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1},
 };
 
 // Snaps CFrame to the neareest 90 degree angle
@@ -100,7 +103,8 @@ CFrame snapCFrame(CFrame frame) {
 
     // Primary vector
     for (Vector3 vec : orthoVecs) {
-        float closeness = glm::dot((glm::vec3)frame.LookVector(), (glm::vec3)vec);
+        float closeness =
+            glm::dot((glm::vec3)frame.LookVector(), (glm::vec3)vec);
         if (closeness > closest1) {
             closest1 = closeness;
             closestVec1 = vec;
@@ -113,7 +117,8 @@ CFrame snapCFrame(CFrame frame) {
     // Second vector
     for (Vector3 vec : orthoVecs) {
         // Guard against accidental linear dependency
-        if (vec == closestVec1) continue;
+        if (vec == closestVec1)
+            continue;
 
         float closeness = glm::dot((glm::vec3)frame.UpVector(), (glm::vec3)vec);
         if (closeness > closest2) {
@@ -123,7 +128,8 @@ CFrame snapCFrame(CFrame frame) {
     }
 
     // Vector3 thirdVec = closestVec1.Cross(closestVec2);
-    return CFrame(frame.Position(), frame.Position() + closestVec1, closestVec2);
+    return CFrame(frame.Position(), frame.Position() + closestVec1,
+                  closestVec2);
 }
 
 std::vector<PartTransformState> initialTransforms;
@@ -137,77 +143,112 @@ Vector3 initialHitNormal;
 CFrame initialFrame;
 PartAssembly initialAssembly({});
 void MainGLWidget::handleObjectDrag(QMouseEvent* evt) {
-    if (!isMouseDragging || draggingObject.expired() || mainWindow()->selectedTool >= TOOL_INTERACT) return;
+    if (!isMouseDragging || draggingObject.expired() ||
+        mainWindow()->selectedTool >= TOOL_INTERACT)
+        return;
 
     QPoint position = evt->pos();
 
     initialAssembly.SetCollisionsEnabled(false);
     auto camera = gWorkspace()->GetCamera();
-    glm::vec3 pointDir = camera->GetScreenDirection(glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
-    std::optional<const RaycastResult> rayHit = gWorkspace()->CastRayNearest(gWorkspace()->GetCamera()->cframe.Position(), pointDir, 50000);
+    glm::vec3 pointDir = camera->GetScreenDirection(
+        glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
+    std::optional<const RaycastResult> rayHit = gWorkspace()->CastRayNearest(
+        gWorkspace()->GetCamera()->cframe.Position(), pointDir, 50000);
     initialAssembly.SetCollisionsEnabled(true);
-    
-    if (!rayHit) return;
+
+    if (!rayHit)
+        return;
 
     CFrame targetFrame = rayHit->hitPart->cframe;
-    Vector3 surfaceNormal = targetFrame.Inverse().Rotation() * rayHit->worldNormal;
+    Vector3 surfaceNormal =
+        targetFrame.Inverse().Rotation() * rayHit->worldNormal;
     Vector3 inverseSurfaceNormal = Vector3::ONE - surfaceNormal.Abs();
     glm::vec3 partSize = rayHit->hitPart->size;
-    Vector3 tFormedHitPos = targetFrame * ((targetFrame.Inverse() * initialHitPos) * inverseSurfaceNormal);
-    Vector3 tFormedInitialPos = targetFrame * ((targetFrame.Inverse() * initialFrame.Position()) * inverseSurfaceNormal);
+    Vector3 tFormedHitPos =
+        targetFrame *
+        ((targetFrame.Inverse() * initialHitPos) * inverseSurfaceNormal);
+    Vector3 tFormedInitialPos =
+        targetFrame * ((targetFrame.Inverse() * initialFrame.Position()) *
+                       inverseSurfaceNormal);
     Vector3 vec = rayHit->worldPoint + (tFormedInitialPos - tFormedHitPos);
-    // The part being dragged's frame local to the hit target's frame, but without its position component
-    // To find a world vector local to the new frame, use newFrame, not localFrame, as localFrame is localFrame is local to targetFrame in itself
-    CFrame localFrame = (targetFrame.Inverse() * (initialAssembly.assemblyOrigin().Rotation() + vec));
+    // The part being dragged's frame local to the hit target's frame, but
+    // without its position component To find a world vector local to the new
+    // frame, use newFrame, not localFrame, as localFrame is localFrame is local
+    // to targetFrame in itself
+    CFrame localFrame = (targetFrame.Inverse() *
+                         (initialAssembly.assemblyOrigin().Rotation() + vec));
 
     // Snap axis
     localFrame = snapCFrame(localFrame);
 
     // Snap to studs
     Vector3 draggingPartSize = initialAssembly.size();
-    glm::vec3 inverseNormalPartSize = (Vector3)(partSize - glm::vec3(localFrame.Rotation() * draggingPartSize)) * inverseSurfaceNormal / 2.f;
+    glm::vec3 inverseNormalPartSize =
+        (Vector3)(partSize -
+                  glm::vec3(localFrame.Rotation() * draggingPartSize)) *
+        inverseSurfaceNormal / 2.f;
     if (snappingFactor() > 0)
-        localFrame = localFrame.Rotation() + glm::round(glm::vec3(localFrame.Position() * inverseSurfaceNormal - inverseNormalPartSize) / snappingFactor()) * snappingFactor() + inverseNormalPartSize
-                                           + localFrame.Position() * surfaceNormal.Abs();
+        localFrame =
+            localFrame.Rotation() +
+            glm::round(glm::vec3(localFrame.Position() * inverseSurfaceNormal -
+                                 inverseNormalPartSize) /
+                       snappingFactor()) *
+                snappingFactor() +
+            inverseNormalPartSize + localFrame.Position() * surfaceNormal.Abs();
 
     CFrame newFrame = targetFrame * localFrame;
 
     // Unsink the object
-    // Get the normal of the surface relative to the part's frame, and get the size along that vector
-    Vector3 unsinkOffset = newFrame.Rotation() * ((newFrame.Rotation().Inverse() * rayHit->worldNormal) * initialAssembly.size() / 2);
+    // Get the normal of the surface relative to the part's frame, and get the
+    // size along that vector
+    Vector3 unsinkOffset =
+        newFrame.Rotation() *
+        ((newFrame.Rotation().Inverse() * rayHit->worldNormal) *
+         initialAssembly.size() / 2);
 
     initialAssembly.SetOrigin(newFrame + unsinkOffset);
 }
 
-inline glm::vec3 vec3fy(glm::vec4 vec) {
-    return vec / vec.w;
-}
+inline glm::vec3 vec3fy(glm::vec4 vec) { return vec / vec.w; }
 
-// Taken from Godot's implementation of moving handles (godot/editor/plugins/gizmos/gizmo_3d_helper.cpp)
+// Taken from Godot's implementation of moving handles
+// (godot/editor/plugins/gizmos/gizmo_3d_helper.cpp)
 Vector3 dragStartHandleOffset;
 void MainGLWidget::handleLinearTransform(QMouseEvent* evt) {
-    if (!isMouseDragging || !draggingHandle|| !editorToolHandles.active) return;
+    if (!isMouseDragging || !draggingHandle || !editorToolHandles.active)
+        return;
 
     QPoint position = evt->pos();
 
     // auto part = getHandleAdornee();
 
-    // This was actually quite a difficult problem to solve, managing to get the handle to go underneath the cursor
+    // This was actually quite a difficult problem to solve, managing to get the
+    // handle to go underneath the cursor
 
     auto camera = gWorkspace()->GetCamera();
-    glm::vec3 pointDir = camera->GetScreenDirection(glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
+    glm::vec3 pointDir = camera->GetScreenDirection(
+        glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
     pointDir = glm::normalize(pointDir);
 
-    // We use lastDragStartPos instead to consider the mouse's actual position, rather than the center
-    // of the handle. That way, transformations are "smoother" and do not jump the first movement
-    CFrame handleCFrame = getHandleCFrame(draggingHandle.value()) + dragStartHandleOffset;
-    
-    // Current frame. Identity frame if worldMode == true, selected object's frame if worldMode == false
-    CFrame frame = editorToolHandles.worldMode ? CFrame::IDENTITY + initialAssembly.assemblyOrigin().Position() : initialAssembly.assemblyOrigin().Rotation();
+    // We use lastDragStartPos instead to consider the mouse's actual position,
+    // rather than the center of the handle. That way, transformations are
+    // "smoother" and do not jump the first movement
+    CFrame handleCFrame =
+        getHandleCFrame(draggingHandle.value()) + dragStartHandleOffset;
 
-    // Segment from axis stretching -4096 to +4096 rel to handle's position 
-    glm::vec3 axisSegment0 = handleCFrame.Position() + (-handleCFrame.LookVector() * 4096.0f);
-    glm::vec3 axisSegment1 = handleCFrame.Position() + (-handleCFrame.LookVector() * -4096.0f);
+    // Current frame. Identity frame if worldMode == true, selected object's
+    // frame if worldMode == false
+    CFrame frame =
+        editorToolHandles.worldMode
+            ? CFrame::IDENTITY + initialAssembly.assemblyOrigin().Position()
+            : initialAssembly.assemblyOrigin().Rotation();
+
+    // Segment from axis stretching -4096 to +4096 rel to handle's position
+    glm::vec3 axisSegment0 =
+        handleCFrame.Position() + (-handleCFrame.LookVector() * 4096.0f);
+    glm::vec3 axisSegment1 =
+        handleCFrame.Position() + (-handleCFrame.LookVector() * -4096.0f);
 
     // Segment from camera stretching 4096 forward
     glm::vec3 mouseSegment0 = camera->cframe.Position();
@@ -215,11 +256,15 @@ void MainGLWidget::handleLinearTransform(QMouseEvent* evt) {
 
     // Closest point on the axis segment between the two segments
     glm::vec3 handlePoint, rb;
-    get_closest_points_between_segments(axisSegment0, axisSegment1, mouseSegment0, mouseSegment1, handlePoint, rb);
+    get_closest_points_between_segments(axisSegment0, axisSegment1,
+                                        mouseSegment0, mouseSegment1,
+                                        handlePoint, rb);
 
-    // We transform the handlePoint to the handle's cframe, and get it's length (Z)
+    // We transform the handlePoint to the handle's cframe, and get it's length
+    // (Z)
     float diff = (handleCFrame.Inverse() * handlePoint).Z();
-    // Vector3 absDiff = ((Vector3)handlePoint - handleCFrame.Position()); // Commented out because it is functionally identical to the below
+    // Vector3 absDiff = ((Vector3)handlePoint - handleCFrame.Position()); //
+    // Commented out because it is functionally identical to the below
     Vector3 absDiff = handleCFrame.Rotation() * Vector3(0, 0, diff);
 
     // Apply snapping
@@ -228,7 +273,8 @@ void MainGLWidget::handleLinearTransform(QMouseEvent* evt) {
         absDiff = handleCFrame.Rotation() * Vector3(0, 0, diff);
     }
 
-    PartAssembly selectionAssembly = PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    PartAssembly selectionAssembly =
+        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
 
     if (editorToolHandles.handlesType == MoveHandles) {
         selectionAssembly.TransformBy(CFrame() + absDiff);
@@ -236,41 +282,60 @@ void MainGLWidget::handleLinearTransform(QMouseEvent* evt) {
         Vector3 oldSize = selectionAssembly.size();
         if (evt->modifiers() & Qt::AltModifier) {
             // If size gets too small, don't
-            if (glm::any(glm::lessThan(glm::vec3(selectionAssembly.size() + abs(draggingHandle->normal) * diff * 2.f), glm::vec3(0.001f))))
+            if (glm::any(glm::lessThan(
+                    glm::vec3(selectionAssembly.size() +
+                              abs(draggingHandle->normal) * diff * 2.f),
+                    glm::vec3(0.001f))))
                 return;
 
-            selectionAssembly.Scale(selectionAssembly.size() + abs(draggingHandle->normal) * diff * 2.f, diff > 0);
+            selectionAssembly.Scale(selectionAssembly.size() +
+                                        abs(draggingHandle->normal) * diff *
+                                            2.f,
+                                    diff > 0);
         } else {
             // If size gets too small, don't
-            if (glm::any(glm::lessThan(glm::vec3(selectionAssembly.size() + abs(draggingHandle->normal) * diff), glm::vec3(0.001f))))
+            if (glm::any(
+                    glm::lessThan(glm::vec3(selectionAssembly.size() +
+                                            abs(draggingHandle->normal) * diff),
+                                  glm::vec3(0.001f))))
                 return;
 
-            // This causes the velocity to be reset even though it shouldn't, but it's not a huge deal, so whatevs.
+            // This causes the velocity to be reset even though it shouldn't,
+            // but it's not a huge deal, so whatevs.
             selectionAssembly.TransformBy(CFrame() + absDiff * 0.5f);
-            selectionAssembly.Scale(selectionAssembly.size() + abs(draggingHandle->normal) * diff, diff > 0);
+            selectionAssembly.Scale(selectionAssembly.size() +
+                                        abs(draggingHandle->normal) * diff,
+                                    diff > 0);
         }
 
-        if (snappingFactor() > 0 && oldSize != selectionAssembly.size() && mainWindow()->editSoundEffects && resolveAssetPath("assets/excluded/switch.wav") != "")
+        if (snappingFactor() > 0 && oldSize != selectionAssembly.size() &&
+            mainWindow()->editSoundEffects &&
+            resolveAssetPath("assets/excluded/switch.wav") != "")
             playSound("assets/excluded/switch.wav");
     }
 }
 
 void MainGLWidget::startLinearTransform(QMouseEvent* evt) {
-    if (!editorToolHandles.active) return;
+    if (!editorToolHandles.active)
+        return;
 
     QPoint position = evt->pos();
 
-    // This was actually quite a difficult problem to solve, managing to get the handle to go underneath the cursor
+    // This was actually quite a difficult problem to solve, managing to get the
+    // handle to go underneath the cursor
 
     auto camera = gWorkspace()->GetCamera();
-    glm::vec3 pointDir = camera->GetScreenDirection(glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
+    glm::vec3 pointDir = camera->GetScreenDirection(
+        glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
     pointDir = glm::normalize(pointDir);
 
     CFrame handleCFrame = getHandleCFrame(draggingHandle.value());
 
-    // Segment from axis stretching -4096 to +4096 rel to handle's position 
-    glm::vec3 axisSegment0 = handleCFrame.Position() + (-handleCFrame.LookVector() * 4096.0f);
-    glm::vec3 axisSegment1 = handleCFrame.Position() + (-handleCFrame.LookVector() * -4096.0f);
+    // Segment from axis stretching -4096 to +4096 rel to handle's position
+    glm::vec3 axisSegment0 =
+        handleCFrame.Position() + (-handleCFrame.LookVector() * 4096.0f);
+    glm::vec3 axisSegment1 =
+        handleCFrame.Position() + (-handleCFrame.LookVector() * -4096.0f);
 
     // Segment from camera stretching 4096 forward
     glm::vec3 mouseSegment0 = camera->cframe.Position();
@@ -278,44 +343,57 @@ void MainGLWidget::startLinearTransform(QMouseEvent* evt) {
 
     // Closest point on the axis segment between the two segments
     glm::vec3 handlePoint, rb;
-    get_closest_points_between_segments(axisSegment0, axisSegment1, mouseSegment0, mouseSegment1, handlePoint, rb);
+    get_closest_points_between_segments(axisSegment0, axisSegment1,
+                                        mouseSegment0, mouseSegment1,
+                                        handlePoint, rb);
 
     dragStartHandleOffset = (Vector3)handlePoint - handleCFrame.Position();
 }
 
-// Also implemented based on Godot: [c7ea8614](godot/editor/plugins/canvas_item_editor_plugin.cpp#L1490)
+// Also implemented based on Godot:
+// [c7ea8614](godot/editor/plugins/canvas_item_editor_plugin.cpp#L1490)
 glm::vec2 startPoint;
 void MainGLWidget::handleRotationalTransform(QMouseEvent* evt) {
-    if (!isMouseDragging || !draggingHandle || !editorToolHandles.active) return;
+    if (!isMouseDragging || !draggingHandle || !editorToolHandles.active)
+        return;
 
     glm::vec2 destPoint = glm::vec2(evt->pos().x(), evt->pos().y());
 
     // Calculate part pos as screen point
     auto camera = gWorkspace()->GetCamera();
     // TODO: Make this a function of Camera
-    glm::mat4 projection = glm::perspective(glm::radians(camera->fieldOfView), (float)width() / (float)height(), 0.1f, 1000.0f);
+    glm::mat4 projection =
+        glm::perspective(glm::radians(camera->fieldOfView),
+                         (float)width() / (float)height(), 0.1f, 1000.0f);
     glm::mat4 view = camera->getCameraLookAt();
 
     // The rotated part's origin projected onto the screen
-    glm::vec4 partCenterRaw = projection * view * glm::vec4((glm::vec3)initialFrame.Position(), 1.f);
+    glm::vec4 partCenterRaw =
+        projection * view * glm::vec4((glm::vec3)initialFrame.Position(), 1.f);
     partCenterRaw /= partCenterRaw.w;
-    glm::vec2 partCenter = glm::vec2(partCenterRaw.x*0.5f + 0.5f, 1-(partCenterRaw.y*0.5f+0.5f));
+    glm::vec2 partCenter = glm::vec2(partCenterRaw.x * 0.5f + 0.5f,
+                                     1 - (partCenterRaw.y * 0.5f + 0.5f));
     partCenter *= glm::vec2(width(), height());
 
     // https://wumbo.net/formulas/angle-between-two-vectors-2d/
     glm::vec2 initVec = glm::normalize(startPoint - (glm::vec2)partCenter);
     glm::vec2 destVec = glm::normalize(destPoint - (glm::vec2)partCenter);
-    float angle = atan2f(initVec.x * destVec.y - initVec.y * destVec.x, initVec.x * destVec.x + initVec.y * destVec.y);
-    
+    float angle = atan2f(initVec.x * destVec.y - initVec.y * destVec.x,
+                         initVec.x * destVec.x + initVec.y * destVec.y);
+
     // Snap the angle
     if (snappingFactor() > 0)
-        angle = roundf(angle * 4 / PI / snappingFactor()) / 4 * PI * snappingFactor();
+        angle = roundf(angle * 4 / PI / snappingFactor()) / 4 * PI *
+                snappingFactor();
 
     glm::vec3 handleNormal = XYZToZXY * glm::abs(draggingHandle->normal);
 
     // Checks if the rotation axis is facing towards, or away from the camera
-    // If it pointing away from the camera, then we need to invert the angle change
-    glm::vec4 rotationAxis = projection * view * glm::vec4((glm::vec3)(initialFrame * handleNormal), 1.f);
+    // If it pointing away from the camera, then we need to invert the angle
+    // change
+    glm::vec4 rotationAxis =
+        projection * view *
+        glm::vec4((glm::vec3)(initialFrame * handleNormal), 1.f);
     rotationAxis /= rotationAxis.w;
     glm::vec4 signVec = glm::normalize(rotationAxis - partCenterRaw);
     float sign = -glm::sign(signVec.z);
@@ -327,29 +405,37 @@ void MainGLWidget::handleRotationalTransform(QMouseEvent* evt) {
 }
 
 std::optional<HandleFace> MainGLWidget::raycastHandle(glm::vec3 pointDir) {
-    if (!editorToolHandles.active) return std::nullopt;
-    return ::raycastHandle(gWorkspace()->GetCamera()->cframe.Position(), glm::normalize(pointDir) * 50000.f);
+    if (!editorToolHandles.active)
+        return std::nullopt;
+    return ::raycastHandle(gWorkspace()->GetCamera()->cframe.Position(),
+                           glm::normalize(pointDir) * 50000.f);
 }
 
 void MainGLWidget::handleCursorChange(QMouseEvent* evt) {
-    if (isMouseRightDragging || selectionLasso != QRect{0,0,0,0}) return; // Don't change the cursor while it is intentionally blank
+    if (isMouseRightDragging || selectionLasso != QRect{0, 0, 0, 0})
+        return; // Don't change the cursor while it is intentionally blank
     QPoint position = evt->pos();
 
     auto camera = gWorkspace()->GetCamera();
-    glm::vec3 pointDir = camera->GetScreenDirection(glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
+    glm::vec3 pointDir = camera->GetScreenDirection(
+        glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
 
     if (raycastHandle(pointDir)) {
         setCursor(Qt::OpenHandCursor);
         return;
     };
 
-    std::optional<const RaycastResult> rayHit = gWorkspace()->CastRayNearest(camera->cframe.Position(), pointDir, 50000);
+    std::optional<const RaycastResult> rayHit = gWorkspace()->CastRayNearest(
+        camera->cframe.Position(), pointDir, 50000);
 
     // Interact mode
     if (mainWindow()->selectedTool == TOOL_INTERACT) {
-        if (!rayHit || !rayHit->hitPart) goto end;
-        bool found = rayHit->hitPart->FindFirstChildWhichIsA<ClickDetector>() != nullptr;
-        if (!found) goto end;
+        if (!rayHit || !rayHit->hitPart)
+            goto end;
+        bool found =
+            rayHit->hitPart->FindFirstChildWhichIsA<ClickDetector>() != nullptr;
+        if (!found)
+            goto end;
         setCursor(Qt::PointingHandCursor);
         return;
     }
@@ -371,12 +457,19 @@ void MainGLWidget::wheelEvent(QWheelEvent* evt) {
     if (adjustFov) {
         camera->fieldOfView += evt->angleDelta().y() < 0 ? 1.f : -1.f;
     } else if (camera->mode == Camera::Mode::FirstPerson) {
-        cameraController->InputMovement(evt->angleDelta().y() < 0 ? CameraController::Direction::BACKWARDS : CameraController::Direction::FORWARD, 0.25f);
+        cameraController->InputMovement(
+            evt->angleDelta().y() < 0 ? CameraController::Direction::BACKWARDS
+                                      : CameraController::Direction::FORWARD,
+            0.25f);
     } else {
-        cameraController->InputMovement(evt->angleDelta().y() < 0 ? CameraController::Direction::OUT : CameraController::Direction::IN, 0.25f);
+        cameraController->InputMovement(evt->angleDelta().y() < 0
+                                            ? CameraController::Direction::OUT
+                                            : CameraController::Direction::IN,
+                                        0.25f);
     }
 
-    if (mainWindow()->editSoundEffects && resolveAssetPath("assets/excluded/SWITCH3.wav") != "")
+    if (mainWindow()->editSoundEffects &&
+        resolveAssetPath("assets/excluded/SWITCH3.wav") != "")
         playSound("assets/excluded/SWITCH3.wav");
 }
 
@@ -403,7 +496,7 @@ void MainGLWidget::mouseMoveEvent(QMouseEvent* evt) {
     if (mainWindow()->selectedTool == TOOL_INTERACT)
         return;
 
-    if (selectionLasso != QRect {0,0,0,0}) {
+    if (selectionLasso != QRect{0, 0, 0, 0}) {
         selectionLasso = {selectionLasso.topLeft(), evt->pos()};
 
         float left = std::min(selectionLasso.left(), selectionLasso.right());
@@ -411,9 +504,12 @@ void MainGLWidget::mouseMoveEvent(QMouseEvent* evt) {
         float top = std::min(selectionLasso.top(), selectionLasso.bottom());
         float bottom = std::max(selectionLasso.top(), selectionLasso.bottom());
 
-        Frustum selectionFrustum = Frustum::createSliced(gWorkspace()->GetCamera()->cframe, width(), height(), left, right, top, bottom, glm::radians(camera->fieldOfView), 0.1f, 1000.0f);
+        Frustum selectionFrustum = Frustum::createSliced(
+            gWorkspace()->GetCamera()->cframe, width(), height(), left, right,
+            top, bottom, glm::radians(camera->fieldOfView), 0.1f, 1000.0f);
 
-        std::vector<std::shared_ptr<Instance>> castedParts = gWorkspace()->CastFrustum(selectionFrustum);
+        std::vector<std::shared_ptr<Instance>> castedParts =
+            gWorkspace()->CastFrustum(selectionFrustum);
         gDataModel->GetService<Selection>()->Set(castedParts);
     }
 }
@@ -421,16 +517,21 @@ void MainGLWidget::mouseMoveEvent(QMouseEvent* evt) {
 bool MainGLWidget::handleInteractClick(QMouseEvent* evt) {
     QPoint position = evt->pos();
     auto camera = gWorkspace()->GetCamera();
-    glm::vec3 pointDir = camera->GetScreenDirection(glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
+    glm::vec3 pointDir = camera->GetScreenDirection(
+        glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
 
     // raycast part
-    std::optional<const RaycastResult> rayHit = gWorkspace()->CastRayNearest(camera->cframe.Position(), pointDir, 50000);
-    if (!rayHit || !rayHit->hitPart) return true;
+    std::optional<const RaycastResult> rayHit = gWorkspace()->CastRayNearest(
+        camera->cframe.Position(), pointDir, 50000);
+    if (!rayHit || !rayHit->hitPart)
+        return true;
     std::shared_ptr<BasePart> part = rayHit->hitPart;
 
     // Handle interact tool
-    std::shared_ptr<ClickDetector> detector = part->FindFirstChildWhichIsA<ClickDetector>();
-    if (!detector) return true;
+    std::shared_ptr<ClickDetector> detector =
+        part->FindFirstChildWhichIsA<ClickDetector>();
+    if (!detector)
+        return true;
     if (evt->button() == Qt::LeftButton) {
         detector->MouseClick->Fire();
     } else if (evt->button() == Qt::RightButton) {
@@ -443,23 +544,28 @@ std::weak_ptr<BasePart> lastHoverTarget;
 bool MainGLWidget::handleInteractHover(QMouseEvent* evt) {
     QPoint position = evt->pos();
     auto camera = gWorkspace()->GetCamera();
-    glm::vec3 pointDir = camera->GetScreenDirection(glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
+    glm::vec3 pointDir = camera->GetScreenDirection(
+        glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
 
     // raycast part
-    std::optional<const RaycastResult> rayHit = gWorkspace()->CastRayNearest(camera->cframe.Position(), pointDir, 50000);
-    if (!rayHit || !rayHit->hitPart) return true;
+    std::optional<const RaycastResult> rayHit = gWorkspace()->CastRayNearest(
+        camera->cframe.Position(), pointDir, 50000);
+    if (!rayHit || !rayHit->hitPart)
+        return true;
     std::shared_ptr<BasePart> part = rayHit->hitPart;
 
     // Send leave event to previous target
     if (!lastHoverTarget.expired() && lastHoverTarget.lock() != part) {
-        std::shared_ptr<ClickDetector> detector = lastHoverTarget.lock()->FindFirstChildWhichIsA<ClickDetector>();
+        std::shared_ptr<ClickDetector> detector =
+            lastHoverTarget.lock()->FindFirstChildWhichIsA<ClickDetector>();
         if (detector)
             detector->MouseHoverLeave->Fire();
     }
 
     // Send enter event to new target
     if (lastHoverTarget.expired() || lastHoverTarget.lock() != part) {
-        std::shared_ptr<ClickDetector> detector = part->FindFirstChildWhichIsA<ClickDetector>();
+        std::shared_ptr<ClickDetector> detector =
+            part->FindFirstChildWhichIsA<ClickDetector>();
         if (detector)
             detector->MouseHoverEnter->Fire();
     }
@@ -471,14 +577,22 @@ bool MainGLWidget::handleInteractHover(QMouseEvent* evt) {
 bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
     QPoint position = evt->pos();
     auto camera = gWorkspace()->GetCamera();
-    glm::vec3 pointDir = camera->GetScreenDirection(glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
+    glm::vec3 pointDir = camera->GetScreenDirection(
+        glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
 
     // raycast part
     std::shared_ptr<Selection> selection = gDataModel->GetService<Selection>();
-    std::optional<const RaycastResult> rayHit = gWorkspace()->CastRayNearest(camera->cframe.Position(), pointDir, 50000);
-    if (!rayHit || !rayHit->hitPart) { selection->Set({}); return false; }
+    std::optional<const RaycastResult> rayHit = gWorkspace()->CastRayNearest(
+        camera->cframe.Position(), pointDir, 50000);
+    if (!rayHit || !rayHit->hitPart) {
+        selection->Set({});
+        return false;
+    }
     std::shared_ptr<BasePart> part = rayHit->hitPart;
-    if (part->locked) { selection->Set({}); return false; }
+    if (part->locked) {
+        selection->Set({});
+        return false;
+    }
 
     std::shared_ptr<PVInstance> selObject = part;
 
@@ -486,7 +600,8 @@ bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
     if (~evt->modifiers() & Qt::AltModifier) {
         nullable std::shared_ptr<Instance> nextParent = selObject->GetParent();
         while (nextParent && nextParent->IsA("Model")) {
-            selObject = std::dynamic_pointer_cast<PVInstance>(nextParent); nextParent = selObject->GetParent();
+            selObject = std::dynamic_pointer_cast<PVInstance>(nextParent);
+            nextParent = selObject->GetParent();
         }
     }
 
@@ -494,22 +609,29 @@ bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
     initialFrame = initialAssembly.assemblyOrigin();
     initialHitPos = rayHit->worldPoint;
     initialHitNormal = rayHit->worldNormal;
-    
+
     // Handle surface tool
     if (mainWindow()->selectedTool >= TOOL_SMOOTH) {
-        Vector3 localNormal = part->cframe.Inverse().Rotation() * rayHit->worldNormal;
+        Vector3 localNormal =
+            part->cframe.Inverse().Rotation() * rayHit->worldNormal;
         NormalId face = faceFromNormal(localNormal);
-        SurfaceType surface = SurfaceType(mainWindow()->selectedTool - TOOL_SMOOTH);
-        std::string surfacePropertyName = EnumType::NormalId.FromValue(face)->Name() + "Surface";
+        SurfaceType surface =
+            SurfaceType(mainWindow()->selectedTool - TOOL_SMOOTH);
+        std::string surfacePropertyName =
+            EnumType::NormalId.FromValue(face)->Name() + "Surface";
 
         // Get old surface and set new surface
-        EnumItem newSurface = EnumType::SurfaceType.FromValue((int)surface).value();
-        EnumItem oldSurface = part->GetProperty(surfacePropertyName).expect().get<EnumItem>();
+        EnumItem newSurface =
+            EnumType::SurfaceType.FromValue((int)surface).value();
+        EnumItem oldSurface =
+            part->GetProperty(surfacePropertyName).expect().get<EnumItem>();
         part->SetProperty(surfacePropertyName, newSurface).expect();
 
-        M_mainWindow->undoManager.PushState({UndoStatePropertyChanged { part, surfacePropertyName, oldSurface, newSurface }});
+        M_mainWindow->undoManager.PushState({UndoStatePropertyChanged{
+            part, surfacePropertyName, oldSurface, newSurface}});
 
-        if (mainWindow()->editSoundEffects && resolveAssetPath("assets/excluded/electronicpingshort.wav") != "")
+        if (mainWindow()->editSoundEffects &&
+            resolveAssetPath("assets/excluded/electronicpingshort.wav") != "")
             playSound("assets/excluded/electronicpingshort.wav");
 
         return true;
@@ -520,18 +642,19 @@ bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
         return true;
     }
 
-    //part.selected = true;
+    // part.selected = true;
     isMouseDragging = true;
     draggingObject = part;
-    initialTransforms = PartAssembly::FromSelection({part}).GetCurrentTransforms();
+    initialTransforms =
+        PartAssembly::FromSelection({part}).GetCurrentTransforms();
     if (evt->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier)) {
         auto sel = selection->Get();
         if (std::find(sel.begin(), sel.end(), selObject) == sel.end())
-            selection->Add({ selObject });
+            selection->Add({selObject});
         else
-            selection->Remove({ selObject });
+            selection->Remove({selObject});
     } else {
-        selection->Set({ selObject });
+        selection->Set({selObject});
     }
     // Disable bit so that we can ignore the part while raycasting
     // part->rigidBody->getCollider(0)->setCollisionCategoryBits(0b10);
@@ -549,7 +672,7 @@ void MainGLWidget::mousePressEvent(QMouseEvent* evt) {
         handleInteractClick(evt);
     }
 
-    switch(evt->button()) {
+    switch (evt->button()) {
     // Camera_Old drag
     case Qt::RightButton: {
         mouseLockedPos = evt->pos();
@@ -557,42 +680,51 @@ void MainGLWidget::mousePressEvent(QMouseEvent* evt) {
         setCursor(Qt::BlankCursor);
         QCursorConstraints::lockCursor(window()->windowHandle());
         return;
-    // Clicking on objects
-    } case Qt::LeftButton: {
+        // Clicking on objects
+    }
+    case Qt::LeftButton: {
         QPoint position = evt->pos();
 
-        glm::vec3 pointDir = camera->GetScreenDirection(glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
+        glm::vec3 pointDir =
+            camera->GetScreenDirection(glm::vec2(position.x(), position.y()),
+                                       glm::vec2(width(), height()));
         // raycast handles
         auto handle = raycastHandle(pointDir);
         if (handle.has_value()) {
             startPoint = glm::vec2(evt->pos().x(), evt->pos().y());
-            initialAssembly = PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+            initialAssembly = PartAssembly::FromSelection(
+                gDataModel->GetService<Selection>());
             initialFrame = initialAssembly.assemblyOrigin();
-            initialTransforms = PartAssembly::FromSelection(gDataModel->GetService<Selection>()).GetCurrentTransforms();
+            initialTransforms =
+                PartAssembly::FromSelection(gDataModel->GetService<Selection>())
+                    .GetCurrentTransforms();
             isMouseDragging = true;
             draggingHandle = handle;
             startLinearTransform(evt);
             return;
         }
 
-        if (handlePartClick(evt)) return;
+        if (handlePartClick(evt))
+            return;
 
-        selectionLasso = {position, QSize {0, 0}};
+        selectionLasso = {position, QSize{0, 0}};
 
         return;
-    } default:
+    }
+    default:
         return;
     }
 }
 
 void MainGLWidget::mouseReleaseEvent(QMouseEvent* evt) {
     QCursorConstraints::unlockCursor(window()->windowHandle());
-    // if (isMouseDragging) draggingObject.lock()->rigidBody->getCollider(0)->setCollisionCategoryBits(0b11);
+    // if (isMouseDragging)
+    // draggingObject.lock()->rigidBody->getCollider(0)->setCollisionCategoryBits(0b11);
     isMouseRightDragging = false;
     isMouseDragging = false;
     draggingObject = {};
     draggingHandle = std::nullopt;
-    selectionLasso = {0,0,0,0};
+    selectionLasso = {0, 0, 0, 0};
     // Once the user lets go of right-click, we need to restore the cursor
     handleCursorChange(evt);
 
@@ -600,10 +732,14 @@ void MainGLWidget::mouseReleaseEvent(QMouseEvent* evt) {
         UndoState historyState;
 
         for (auto t : initialTransforms) {
-            historyState.push_back(UndoStatePropertyChanged { t.part, "CFrame", t.cframe, t.part->cframe });
-            historyState.push_back(UndoStatePropertyChanged { t.part, "Size", t.size, t.part->size });
-            historyState.push_back(UndoStatePropertyChanged { t.part, "Velocity", t.velocity, t.part->velocity });
-            historyState.push_back(UndoStatePropertyChanged { t.part, "RotVelocity", t.rotVelocity, t.part->rotVelocity });
+            historyState.push_back(UndoStatePropertyChanged{
+                t.part, "CFrame", t.cframe, t.part->cframe});
+            historyState.push_back(
+                UndoStatePropertyChanged{t.part, "Size", t.size, t.part->size});
+            historyState.push_back(UndoStatePropertyChanged{
+                t.part, "Velocity", t.velocity, t.part->velocity});
+            historyState.push_back(UndoStatePropertyChanged{
+                t.part, "RotVelocity", t.rotVelocity, t.part->rotVelocity});
         }
 
         M_mainWindow->undoManager.PushState(historyState);
@@ -633,43 +769,66 @@ static int moveYw = 0; // World Y
 
 static std::chrono::time_point lastTime = std::chrono::steady_clock::now();
 void MainGLWidget::updateCycle() {
-    float deltaTime = std::chrono::duration_cast<std::chrono::duration<float>>(std::chrono::steady_clock::now() - lastTime).count();
+    float deltaTime = std::chrono::duration_cast<std::chrono::duration<float>>(
+                          std::chrono::steady_clock::now() - lastTime)
+                          .count();
     lastTime = std::chrono::steady_clock::now();
     auto cameraController = gDataModel->GetService<CameraController>();
 
     if (moveZ)
-        cameraController->InputMovement(moveZ == 1 ? CameraController::Direction::FORWARD : CameraController::Direction::BACKWARDS, deltaTime);
+        cameraController->InputMovement(
+            moveZ == 1 ? CameraController::Direction::FORWARD
+                       : CameraController::Direction::BACKWARDS,
+            deltaTime);
     if (moveX)
-        cameraController->InputMovement(moveX == 1 ? CameraController::Direction::LEFT : CameraController::Direction::RIGHT, deltaTime);
+        cameraController->InputMovement(
+            moveX == 1 ? CameraController::Direction::LEFT
+                       : CameraController::Direction::RIGHT,
+            deltaTime);
     if (moveYw)
-        cameraController->InputMovement(moveYw == 1 ? CameraController::Direction::UP : CameraController::Direction::DOWN, deltaTime);
+        cameraController->InputMovement(moveYw == 1
+                                            ? CameraController::Direction::UP
+                                            : CameraController::Direction::DOWN,
+                                        deltaTime);
 }
 
 int partId = 1;
 void MainGLWidget::keyPressEvent(QKeyEvent* evt) {
     auto camera = gWorkspace()->GetCamera();
     if (evt->key() == Qt::Key_Semicolon)
-        camera->mode = camera->mode == Camera::Mode::FirstPerson ? Camera::Mode::Orbit : Camera::Mode::FirstPerson;
+        camera->mode = camera->mode == Camera::Mode::FirstPerson
+                           ? Camera::Mode::Orbit
+                           : Camera::Mode::FirstPerson;
 
-    if (evt->key() == Qt::Key_W) moveZ = 1;
-    else if (evt->key() == Qt::Key_S) moveZ = -1;
-    
-    if (evt->key() == Qt::Key_A) moveX = 1;
-    else if (evt->key() == Qt::Key_D) moveX = -1;
+    if (evt->key() == Qt::Key_W)
+        moveZ = 1;
+    else if (evt->key() == Qt::Key_S)
+        moveZ = -1;
 
-    if (evt->key() == Qt::Key_E) moveYw = 1;
-    else if (evt->key() == Qt::Key_Q) moveYw = -1;
+    if (evt->key() == Qt::Key_A)
+        moveX = 1;
+    else if (evt->key() == Qt::Key_D)
+        moveX = -1;
+
+    if (evt->key() == Qt::Key_E)
+        moveYw = 1;
+    else if (evt->key() == Qt::Key_Q)
+        moveYw = -1;
 
     if (evt->key() == Qt::Key_F) {
-        gWorkspace()->AddChild(lastPart = Part::New({
-            .position = camera->cframe.Position() + gWorkspace()->GetCamera()->cframe.LookVector() * glm::vec3(3),
-            .rotation = glm::vec3(0),
-            .size = glm::vec3(1, 1, 1),
-            .color = glm::vec3(1.0f, 0.5f, 0.31f),
-        }));
+        gWorkspace()->AddChild(
+            lastPart = Part::New({
+                .position = camera->cframe.Position() +
+                            gWorkspace()->GetCamera()->cframe.LookVector() *
+                                glm::vec3(3),
+                .rotation = glm::vec3(0),
+                .size = glm::vec3(1, 1, 1),
+                .color = glm::vec3(1.0f, 0.5f, 0.31f),
+            }));
         gWorkspace()->SyncPartPhysics(lastPart);
         lastPart->name = "Part" + std::to_string(partId++);
-        M_mainWindow->undoManager.PushState({ UndoStateInstanceCreated { lastPart, gWorkspace() } });
+        M_mainWindow->undoManager.PushState(
+            {UndoStateInstanceCreated{lastPart, gWorkspace()}});
     }
 
     if (evt->key() == Qt::Key_BracketLeft) {
@@ -678,15 +837,20 @@ void MainGLWidget::keyPressEvent(QKeyEvent* evt) {
         setDebugRendererEnabled(debugRenderEnabled);
     }
 
-    if (evt->key() == Qt::Key_N) adjustFov = true;
+    if (evt->key() == Qt::Key_N)
+        adjustFov = true;
 }
 
 void MainGLWidget::keyReleaseEvent(QKeyEvent* evt) {
-    if (evt->key() == Qt::Key_W || evt->key() == Qt::Key_S) moveZ = 0;
-    else if (evt->key() == Qt::Key_A || evt->key() == Qt::Key_D) moveX = 0;
-    else if (evt->key() == Qt::Key_E || evt->key() == Qt::Key_Q) moveYw = 0;
+    if (evt->key() == Qt::Key_W || evt->key() == Qt::Key_S)
+        moveZ = 0;
+    else if (evt->key() == Qt::Key_A || evt->key() == Qt::Key_D)
+        moveX = 0;
+    else if (evt->key() == Qt::Key_E || evt->key() == Qt::Key_Q)
+        moveYw = 0;
 
-    if (evt->key() == Qt::Key_N) adjustFov = false;
+    if (evt->key() == Qt::Key_N)
+        adjustFov = false;
 }
 
 MainWindow* MainGLWidget::mainWindow() {
@@ -695,9 +859,12 @@ MainWindow* MainGLWidget::mainWindow() {
 
 float MainGLWidget::snappingFactor() {
     switch (mainWindow()->snappingMode) {
-        case GridSnappingMode::SNAP_1_STUD: return 1;
-        case GridSnappingMode::SNAP_05_STUDS: return 0.5;
-        case GridSnappingMode::SNAP_OFF: return 0;
+    case GridSnappingMode::SNAP_1_STUD:
+        return 1;
+    case GridSnappingMode::SNAP_05_STUDS:
+        return 0.5;
+    case GridSnappingMode::SNAP_OFF:
+        return 0;
     }
     return 0;
 }

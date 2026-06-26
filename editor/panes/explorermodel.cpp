@@ -1,57 +1,74 @@
-#include "explorermodel.h"
+#include <QWidget>
+
+#include <qicon.h>
+#include <qmimedata.h>
+
 #include "common.h"
+#include "explorermodel.h"
 #include "mainwindow.h"
 #include "objects/base/instance.h"
 #include "objects/base/member.h"
 #include "rendering/assets.h"
 #include "undohistory.h"
-#include <qicon.h>
-#include <qmimedata.h>
-#include <QWidget>
 
-#define M_mainWindow dynamic_cast<MainWindow*>(dynamic_cast<QWidget*>(dynamic_cast<QObject*>(this)->parent())->window())
+#define M_mainWindow                                                           \
+    dynamic_cast<MainWindow*>(                                                 \
+        dynamic_cast<QWidget*>(dynamic_cast<QObject*>(this)->parent())         \
+            ->window())
 
 // https://doc.qt.io/qt-6/qtwidgets-itemviews-simpletreemodel-example.html#testing-the-model
 
 std::map<std::string, QIcon> instanceIconCache;
 
-ExplorerModel::ExplorerModel(std::shared_ptr<Instance> dataRoot, QWidget *parent)
-    : QAbstractItemModel(parent)
-    , rootItem(dataRoot) {
+ExplorerModel::ExplorerModel(std::shared_ptr<Instance> dataRoot,
+                             QWidget* parent)
+    : QAbstractItemModel(parent), rootItem(dataRoot) {
     // TODO: Don't use lambdas and handlers like that
-    hierarchyPreUpdateHandler = [&](std::shared_ptr<Instance> object, nullable std::shared_ptr<Instance> oldParent, nullable std::shared_ptr<Instance> newParent) {
-        if (oldParent) {
-            auto children = oldParent->GetChildren();
-            size_t idx = std::find(children.begin(), children.end(), object) - children.begin();
-            beginRemoveRows(toIndex(oldParent), idx, idx);
-        }
+    hierarchyPreUpdateHandler =
+        [&](std::shared_ptr<Instance> object,
+            nullable std::shared_ptr<Instance> oldParent,
+            nullable std::shared_ptr<Instance> newParent) {
+            if (oldParent) {
+                auto children = oldParent->GetChildren();
+                size_t idx =
+                    std::find(children.begin(), children.end(), object) -
+                    children.begin();
+                beginRemoveRows(toIndex(oldParent), idx, idx);
+            }
 
-        if (newParent) {
-            size_t size = newParent->GetChildren().size();
-            beginInsertRows(toIndex(newParent), size, size);
-        } else {
-            // TODO:
-        }
-    };
+            if (newParent) {
+                size_t size = newParent->GetChildren().size();
+                beginInsertRows(toIndex(newParent), size, size);
+            } else {
+                // TODO:
+            }
+        };
 
-    hierarchyPostUpdateHandler = [&](std::shared_ptr<Instance> object, nullable std::shared_ptr<Instance> oldParent, nullable std::shared_ptr<Instance> newParent) {
-        if (newParent) endInsertRows();
-        if (oldParent) endRemoveRows();
-    };
+    hierarchyPostUpdateHandler =
+        [&](std::shared_ptr<Instance> object,
+            nullable std::shared_ptr<Instance> oldParent,
+            nullable std::shared_ptr<Instance> newParent) {
+            if (newParent)
+                endInsertRows();
+            if (oldParent)
+                endRemoveRows();
+        };
 }
 
 ExplorerModel::~ExplorerModel() = default;
 
-QModelIndex ExplorerModel::index(int row, int column, const QModelIndex &parent) const {
+QModelIndex ExplorerModel::index(int row, int column,
+                                 const QModelIndex& parent) const {
     if (!hasIndex(row, column, parent))
         return {};
 
-    Instance* parentItem = parent.isValid()
-        ? static_cast<Instance*>(parent.internalPointer())
-        : rootItem.get();
+    Instance* parentItem =
+        parent.isValid() ? static_cast<Instance*>(parent.internalPointer())
+                         : rootItem.get();
 
 #ifdef NDEBUG
-    if (parentItem->GetChildren().size() >= (size_t)row && !(parentItem->GetChildren()[row]->GetType().flags & INSTANCE_HIDDEN))
+    if (parentItem->GetChildren().size() >= (size_t)row &&
+        !(parentItem->GetChildren()[row]->GetType().flags & INSTANCE_HIDDEN))
         return createIndex(row, column, parentItem->GetChildren()[row].get());
 #else
     // Don't hide in debug builds
@@ -77,12 +94,13 @@ QModelIndex ExplorerModel::ObjectToIndex(std::shared_ptr<Instance> item) {
     return toIndex(item);
 }
 
-QModelIndex ExplorerModel::parent(const QModelIndex &index) const {
+QModelIndex ExplorerModel::parent(const QModelIndex& index) const {
     if (!index.isValid())
         return {};
 
     Instance* childItem = static_cast<Instance*>(index.internalPointer());
-    // NORISK: The parent must exist if the child was obtained from it during this frame
+    // NORISK: The parent must exist if the child was obtained from it during
+    // this frame
     std::shared_ptr<Instance> parentItem = childItem->GetParent();
 
     if (parentItem == rootItem)
@@ -96,18 +114,20 @@ QModelIndex ExplorerModel::parent(const QModelIndex &index) const {
     return QModelIndex{};
 }
 
-int ExplorerModel::rowCount(const QModelIndex &parent) const {
+int ExplorerModel::rowCount(const QModelIndex& parent) const {
     if (parent.column() > 0)
         return 0;
 
-    Instance* parentItem = parent.isValid()
-        ? static_cast<Instance*>(parent.internalPointer())
-        : rootItem.get();
+    Instance* parentItem =
+        parent.isValid() ? static_cast<Instance*>(parent.internalPointer())
+                         : rootItem.get();
 
 #ifdef NDEBUG
     // Trim trailing hidden items as they make the branches look weird
     int count = parentItem->GetChildren().size();
-    while (count > 0 && parentItem->GetChildren()[count-1]->GetType().flags & INSTANCE_HIDDEN) count--;
+    while (count > 0 && parentItem->GetChildren()[count - 1]->GetType().flags &
+                            INSTANCE_HIDDEN)
+        count--;
     return count;
 #else
     // Don't hide in debug builds
@@ -115,28 +135,28 @@ int ExplorerModel::rowCount(const QModelIndex &parent) const {
 #endif
 }
 
-int ExplorerModel::columnCount(const QModelIndex &parent) const {
-    return 1;
-}
+int ExplorerModel::columnCount(const QModelIndex& parent) const { return 1; }
 
-QVariant ExplorerModel::data(const QModelIndex &index, int role) const {
+QVariant ExplorerModel::data(const QModelIndex& index, int role) const {
     if (!index.isValid())
         return {};
 
-    Instance *item = static_cast<Instance*>(index.internalPointer());
+    Instance* item = static_cast<Instance*>(index.internalPointer());
 
     switch (role) {
-        case Qt::EditRole:
-        case Qt::DisplayRole:
-            return QString::fromStdString(item->name);
-        case Qt::DecorationRole:
-            return iconOf(item->GetType());
+    case Qt::EditRole:
+    case Qt::DisplayRole:
+        return QString::fromStdString(item->name);
+    case Qt::DecorationRole:
+        return iconOf(item->GetType());
     }
     return {};
 }
 
-bool ExplorerModel::setData(const QModelIndex &index, const QVariant &value, int role) {
-    if (!index.isValid() || role != Qt::EditRole) return false;
+bool ExplorerModel::setData(const QModelIndex& index, const QVariant& value,
+                            int role) {
+    if (!index.isValid() || role != Qt::EditRole)
+        return false;
 
     Instance* inst = static_cast<Instance*>(index.internalPointer());
     inst->name = value.toString().toStdString();
@@ -144,66 +164,90 @@ bool ExplorerModel::setData(const QModelIndex &index, const QVariant &value, int
 }
 
 QVariant ExplorerModel::headerData(int section, Qt::Orientation orientation,
-                               int role) const
-{
-    return QString("Idk lol \u00AF\u005C\u005F\u0028\u30C4\u0029\u005F\u002F\u00AF");
+                                   int role) const {
+    return QString(
+        "Idk lol \u00AF\u005C\u005F\u0028\u30C4\u0029\u005F\u002F\u00AF");
 }
 
-Qt::ItemFlags ExplorerModel::flags(const QModelIndex &index) const
-{
-    //return index.isValid()
-    //    ? QAbstractItemModel::flags(index) : Qt::ItemFlags(Qt::NoItemFlags);
+Qt::ItemFlags ExplorerModel::flags(const QModelIndex& index) const {
+    // return index.isValid()
+    //     ? QAbstractItemModel::flags(index) : Qt::ItemFlags(Qt::NoItemFlags);
     return index.isValid()
-        ? QAbstractItemModel::flags(index) | Qt::ItemIsEditable | (!fromIndex(index)->IsParentLocked() ? Qt::ItemIsDragEnabled : Qt::NoItemFlags) | Qt::ItemIsDropEnabled
-        : Qt::NoItemFlags | Qt::ItemIsDropEnabled;
+               ? QAbstractItemModel::flags(index) | Qt::ItemIsEditable |
+                     (!fromIndex(index)->IsParentLocked()
+                          ? Qt::ItemIsDragEnabled
+                          : Qt::NoItemFlags) |
+                     Qt::ItemIsDropEnabled
+               : Qt::NoItemFlags | Qt::ItemIsDropEnabled;
 }
 
 QIcon ExplorerModel::iconOf(const InstanceType& type) const {
-    if (instanceIconCache.count(type.className)) return instanceIconCache[type.className];
+    if (instanceIconCache.count(type.className))
+        return instanceIconCache[type.className];
 
     const InstanceType* currentClass = &type;
-    while (currentClass->explorerIcon.empty()) currentClass = currentClass->super;
+    while (currentClass->explorerIcon.empty())
+        currentClass = currentClass->super;
 
-    // We only resolve assets/icons because we don't know the extension of the icon
-    QIcon icon(QString::fromStdString(resolveAssetPath("assets/icons/") + currentClass->explorerIcon));
+    // We only resolve assets/icons because we don't know the extension of the
+    // icon
+    QIcon icon(QString::fromStdString(resolveAssetPath("assets/icons/") +
+                                      currentClass->explorerIcon));
     instanceIconCache[type.className] = icon;
     return icon;
 }
 
-bool ExplorerModel::moveRows(const QModelIndex &sourceParentIdx, int sourceRow, int count, const QModelIndex &destinationParentIdx, int destinationChild) {
-    Instance* sourceParent = sourceParentIdx.isValid() ? static_cast<Instance*>(sourceParentIdx.internalPointer()) : rootItem.get();
-    Instance* destinationParent = destinationParentIdx.isValid() ? static_cast<Instance*>(destinationParentIdx.internalPointer()) : rootItem.get();
+bool ExplorerModel::moveRows(const QModelIndex& sourceParentIdx, int sourceRow,
+                             int count, const QModelIndex& destinationParentIdx,
+                             int destinationChild) {
+    Instance* sourceParent =
+        sourceParentIdx.isValid()
+            ? static_cast<Instance*>(sourceParentIdx.internalPointer())
+            : rootItem.get();
+    Instance* destinationParent =
+        destinationParentIdx.isValid()
+            ? static_cast<Instance*>(destinationParentIdx.internalPointer())
+            : rootItem.get();
 
     Logger::infof("Moved %d from %s", count, sourceParent->name.c_str());
 
     if (size_t(sourceRow + count) >= sourceParent->GetChildren().size()) {
-        Logger::fatalErrorf("Attempt to move rows %d-%d from %s (%s) while it only has %zu children.", sourceRow, sourceRow + count, sourceParent->name.c_str(), sourceParent->GetType().className.c_str(), sourceParent->GetChildren().size());
+        Logger::fatalErrorf("Attempt to move rows %d-%d from %s (%s) while it "
+                            "only has %zu children.",
+                            sourceRow, sourceRow + count,
+                            sourceParent->name.c_str(),
+                            sourceParent->GetType().className.c_str(),
+                            sourceParent->GetChildren().size());
         return false;
     }
 
     for (int i = sourceRow; i < (sourceRow + count); i++) {
-        sourceParent->GetChildren()[i]->SetParent(destinationParent->shared_from_this());
+        sourceParent->GetChildren()[i]->SetParent(
+            destinationParent->shared_from_this());
     }
 
     return true;
 }
 
-bool ExplorerModel::removeRows(int row, int count, const QModelIndex& parentIdx) {
-    // Instance* parent = parentIdx.isValid() ? static_cast<Instance*>(parentIdx.internalPointer()) : rootItem.get();
-    
+bool ExplorerModel::removeRows(int row, int count,
+                               const QModelIndex& parentIdx) {
+    // Instance* parent = parentIdx.isValid() ?
+    // static_cast<Instance*>(parentIdx.internalPointer()) : rootItem.get();
+
     for (int i = row; i < (row + count); i++) {
-        //parent->GetChildren()[i]->SetParent(nullptr);
+        // parent->GetChildren()[i]->SetParent(nullptr);
     }
 
     return true;
 }
 
-bool ExplorerModel::insertRows(int row, int count, const QModelIndex & parentIdx) {
-    //Instance* parent = parentIdx.isValid() ? static_cast<Instance*>(parentIdx.internalPointer()) : workspace.get();
-    //beginInsertRows(parentIdx, parent->GetChildren().size(), parent->GetChildren().size() + count);
-    //for ()
-    //endInsertRows();
-    //return true;
+bool ExplorerModel::insertRows(int row, int count,
+                               const QModelIndex& parentIdx) {
+    // Instance* parent = parentIdx.isValid() ?
+    // static_cast<Instance*>(parentIdx.internalPointer()) : workspace.get();
+    // beginInsertRows(parentIdx, parent->GetChildren().size(),
+    // parent->GetChildren().size() + count); for () endInsertRows(); return
+    // true;
     return false;
 }
 
@@ -215,9 +259,10 @@ Qt::DropActions ExplorerModel::supportedDropActions() const {
     return Qt::DropAction::MoveAction;
 }
 
-
-std::shared_ptr<Instance> ExplorerModel::fromIndex(const QModelIndex index) const {
-    if (!index.isValid()) return rootItem;
+std::shared_ptr<Instance>
+ExplorerModel::fromIndex(const QModelIndex index) const {
+    if (!index.isValid())
+        return rootItem;
     return static_cast<Instance*>(index.internalPointer())->shared_from_this();
 }
 
@@ -225,12 +270,15 @@ struct DragDropSlot {
     std::vector<std::shared_ptr<Instance>> instances;
 };
 
-bool ExplorerModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) {
-//    if (action != Qt::InternalMove) return;
-    QByteArray byteData = data->data("application/x-openblocks-instance-pointers");
+bool ExplorerModel::dropMimeData(const QMimeData* data, Qt::DropAction action,
+                                 int row, int column,
+                                 const QModelIndex& parent) {
+    //    if (action != Qt::InternalMove) return;
+    QByteArray byteData =
+        data->data("application/x-openblocks-instance-pointers");
     uintptr_t slotPtr = byteData.toULongLong();
     DragDropSlot* slot = (DragDropSlot*)slotPtr;
-    
+
     if (!parent.isValid()) {
         delete slot;
         return true;
@@ -239,7 +287,8 @@ bool ExplorerModel::dropMimeData(const QMimeData *data, Qt::DropAction action, i
     UndoState historyState;
     std::shared_ptr<Instance> parentInst = fromIndex(parent);
     for (std::shared_ptr<Instance> instance : slot->instances) {
-        historyState.push_back(UndoStateInstanceReparented { instance, instance->GetParent(), parentInst });
+        historyState.push_back(UndoStateInstanceReparented{
+            instance, instance->GetParent(), parentInst});
         instance->SetParent(parentInst);
     }
 
@@ -266,7 +315,8 @@ QMimeData* ExplorerModel::mimeData(const QModelIndexList& indexes) const {
     // uintptr_t ptr = (uintptr_t)&slot;
 
     QMimeData* mimeData = new QMimeData();
-    mimeData->setData("application/x-openblocks-instance-pointers", QByteArray::number((qulonglong)slot));
+    mimeData->setData("application/x-openblocks-instance-pointers",
+                      QByteArray::number((qulonglong)slot));
     return mimeData;
 }
 

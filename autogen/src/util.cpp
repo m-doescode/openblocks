@@ -1,8 +1,11 @@
-#include "util.h"
-#include <clang-c/CXString.h>
 #include <optional>
 
-static CXChildVisitResult _visitorFunc(CXCursor cursor, CXCursor parent, CXClientData client_data) {
+#include <clang-c/CXString.h>
+
+#include "util.h"
+
+static CXChildVisitResult _visitorFunc(CXCursor cursor, CXCursor parent,
+                                       CXClientData client_data) {
     X_CXCursorVisitor* func = (X_CXCursorVisitor*)client_data;
     return (*func)(cursor, parent);
 }
@@ -27,9 +30,13 @@ std::map<std::string, std::string> parseAnnotationString(std::string src) {
 
     size_t i = 0;
     for (; i < src.length(); i++) {
-        if (src[i] == ' ' && (stage != 2 || !quoted)) continue; // Ignore spaces if not in stage 2 and quoted
-        if (src[i] == ',' && stage == 0) continue; // Let empty commas slip by
-        if (stage < 2 && ((src[i] >= 'a' && src[i] <= 'z') || (src[i] >= 'A' && src[i] <= 'Z') || (src[i] >= '0' && src[i] <= '9') || src[i] == '_')) {
+        if (src[i] == ' ' && (stage != 2 || !quoted))
+            continue; // Ignore spaces if not in stage 2 and quoted
+        if (src[i] == ',' && stage == 0)
+            continue; // Let empty commas slip by
+        if (stage < 2 && ((src[i] >= 'a' && src[i] <= 'z') ||
+                          (src[i] >= 'A' && src[i] <= 'Z') ||
+                          (src[i] >= '0' && src[i] <= '9') || src[i] == '_')) {
             currentIdent += src[i];
             stage = 1;
             continue;
@@ -52,7 +59,8 @@ std::map<std::string, std::string> parseAnnotationString(std::string src) {
             quoted = true;
             continue;
         }
-        if (stage == 2 && !quoted && (src[i] == ' ' || src[i] == ',')) { // Terminate the string
+        if (stage == 2 && !quoted &&
+            (src[i] == ' ' || src[i] == ',')) { // Terminate the string
             stage = 0;
             result[currentIdent] = currentValue;
             currentIdent = "";
@@ -79,23 +87,29 @@ std::map<std::string, std::string> parseAnnotationString(std::string src) {
     return result;
 }
 
-std::optional<std::string> findAnnotation(CXCursor cur, std::string annotationName) {
+std::optional<std::string> findAnnotation(CXCursor cur,
+                                          std::string annotationName) {
     std::optional<std::string> ret = std::nullopt;
 
     x_clang_visitChildren(cur, [&](CXCursor cur, CXCursor parent) {
         CXCursorKind kind = clang_getCursorKind(cur);
-        if (kind != CXCursor_AnnotateAttr) return CXChildVisit_Continue;
+        if (kind != CXCursor_AnnotateAttr)
+            return CXChildVisit_Continue;
 
-        std::string annString = x_clang_toString(clang_getCursorDisplayName(cur));
-        if (annString != annotationName) return CXChildVisit_Continue;
+        std::string annString =
+            x_clang_toString(clang_getCursorDisplayName(cur));
+        if (annString != annotationName)
+            return CXChildVisit_Continue;
 
         // Look inside for a StringLiteral
 
         x_clang_visitChildren(cur, [&](CXCursor cur, CXCursor parent) {
             CXCursorKind kind = clang_getCursorKind(cur);
             // if (kind != CXCursor_StringLiteral) return CXChildVisit_Recurse;
-            // String literals cannot be parsed as CXCursor_StringLiteral. I don't know why.
-            if (kind != CXCursor_UnexposedExpr) return CXChildVisit_Recurse;
+            // String literals cannot be parsed as CXCursor_StringLiteral. I
+            // don't know why.
+            if (kind != CXCursor_UnexposedExpr)
+                return CXChildVisit_Recurse;
 
             // https://stackoverflow.com/a/63859988/16255372
             auto res = clang_Cursor_Evaluate(cur);
@@ -110,6 +124,4 @@ std::optional<std::string> findAnnotation(CXCursor cur, std::string annotationNa
     return ret;
 }
 
-std::string string_of(std::filesystem::path path) {
-    return path.string();
-}
+std::string string_of(std::filesystem::path path) { return path.string(); }

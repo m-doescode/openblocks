@@ -1,4 +1,5 @@
 #include <catch2/catch_test_macros.hpp>
+
 #include "objectmodel/macro.h"
 #include "objectmodel/property.h"
 #include "objectmodel/type.h"
@@ -19,15 +20,13 @@ private:
         return make_instance_type<TestInstance3>(
             "TestInstance3",
 
-            def_property("a", &TestInstance3::a),
-            set_property_category("data"),
+            def_property("a", &TestInstance3::a), set_property_category("data"),
             def_property("b", &TestInstance3::b),
             def_property("c", &TestInstance3::c),
             set_property_category("appearance"),
             def_property("d", &TestInstance3::d),
             def_property("e", &TestInstance3::e),
-            def_property("f", &TestInstance3::f)
-        );
+            def_property("f", &TestInstance3::f));
     }
 
     INSTANCE_HEADER_SOURCE

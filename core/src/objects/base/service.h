@@ -2,8 +2,9 @@
 
 // Services are top-level singletons and belong to a specific DataModel
 // They serve one specific task and can be accessed using game:GetService
-#include "objects/base/instance.h"
 #include <memory>
+
+#include "objects/base/instance.h"
 
 class DataModel;
 
@@ -12,7 +13,8 @@ protected:
     virtual void InitService();
     virtual void OnRun();
 
-    void OnParentUpdated(nullable std::shared_ptr<Instance> oldParent, nullable std::shared_ptr<Instance> newParent) override;
+    void OnParentUpdated(nullable std::shared_ptr<Instance> oldParent,
+                         nullable std::shared_ptr<Instance> newParent) override;
 
     // Called while the game is running
     virtual void GameTick();

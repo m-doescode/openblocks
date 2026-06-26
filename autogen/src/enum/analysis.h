@@ -1,9 +1,10 @@
 #pragma once
 
-#include <clang-c/Index.h>
 #include <map>
 #include <string>
 #include <vector>
+
+#include <clang-c/Index.h>
 
 namespace enum_ {
 
@@ -23,4 +24,4 @@ struct AnalysisState {
 
 bool analyzeClasses(CXCursor cursor, std::string srcRoot, AnalysisState* state);
 
-}
+} // namespace enum_

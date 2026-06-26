@@ -27,3 +27,7 @@ test-v: build
     
 test-dbg: build
     gdb -q ./build/bin/obtest
+
+# Formats staged files
+fmts:
+    clang-format -i $(git diff --name-only --cached --diff-filter=AM -- "*.h" "*.c" "*.cpp")

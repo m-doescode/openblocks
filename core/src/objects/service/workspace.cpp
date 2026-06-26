@@ -1,31 +1,33 @@
-#include "workspace.h"
+#include <memory>
+
 #include "datatypes/ref.h"
 #include "objectmodel/property.h"
 #include "objectmodel/type.h"
 #include "objects/base/instance.h"
+#include "objects/datamodel.h"
+#include "objects/joint/jointinstance.h"
 #include "objects/part/basepart.h"
 #include "objects/service/jointsservice.h"
-#include "objects/joint/jointinstance.h"
-#include "objects/datamodel.h"
-#include <memory>
+#include "workspace.h"
 
 INSTANCE_IMPL(Workspace)
 
 InstanceType Workspace::__buildType() {
-    return make_instance_type<Workspace>("Workspace", INSTANCE_SERVICE | INSTANCE_NOTCREATABLE,
+    return make_instance_type<Workspace>(
+        "Workspace", INSTANCE_SERVICE | INSTANCE_NOTCREATABLE,
         set_explorer_icon("workspace"),
-        def_property("FallenPartsDestroyHeight", &Workspace::fallenPartsDestroyHeight),
-        def_property("CurrentCamera", &Workspace::currentCamera)
-    );
+        def_property("FallenPartsDestroyHeight",
+                     &Workspace::fallenPartsDestroyHeight),
+        def_property("CurrentCamera", &Workspace::currentCamera));
 }
 
-Workspace::Workspace(): physicsWorld(std::make_shared<PhysWorld>()) {
-}
+Workspace::Workspace() : physicsWorld(std::make_shared<PhysWorld>()) {}
 
-Workspace::~Workspace() =  default;
+Workspace::~Workspace() = default;
 
 void Workspace::InitService() {
-    if (initialized) return;
+    if (initialized)
+        return;
     initialized = true;
 
     // Create meshes
@@ -35,21 +37,26 @@ void Workspace::InitService() {
 void Workspace::OnRun() {
     // Make joints
     for (auto&& it : this->GetDescendants()) {
-        if (!it->IsA<BasePart>()) continue;
+        if (!it->IsA<BasePart>())
+            continue;
         std::shared_ptr<BasePart> part = it->CastTo<BasePart>().expect();
         part->MakeJoints();
     }
 
     // Activate all joints
     for (auto&& obj : this->GetDescendants()) {
-        if (!obj->IsA<JointInstance>()) continue;
-        std::shared_ptr<JointInstance> joint = obj->CastTo<JointInstance>().expect();
+        if (!obj->IsA<JointInstance>())
+            continue;
+        std::shared_ptr<JointInstance> joint =
+            obj->CastTo<JointInstance>().expect();
         joint->UpdateProperty("Part0");
     }
 
     for (auto obj : dataModel()->GetService<JointsService>()->GetChildren()) {
-        if (!obj->IsA<JointInstance>()) continue;
-        std::shared_ptr<JointInstance> joint = obj->CastTo<JointInstance>().expect();
+        if (!obj->IsA<JointInstance>())
+            continue;
+        std::shared_ptr<JointInstance> joint =
+            obj->CastTo<JointInstance>().expect();
         joint->UpdateProperty("Part0");
     }
 }
@@ -78,10 +85,13 @@ std::vector<std::shared_ptr<Instance>> Workspace::CastFrustum(Frustum frustum) {
     std::vector<std::shared_ptr<Instance>> parts;
 
     for (auto&& it : this->GetDescendants()) {
-        if (!it->IsA<BasePart>()) continue;
-        std::shared_ptr<BasePart> part = std::dynamic_pointer_cast<BasePart>(it);
+        if (!it->IsA<BasePart>())
+            continue;
+        std::shared_ptr<BasePart> part =
+            std::dynamic_pointer_cast<BasePart>(it);
 
-        if (!part->locked && frustum.checkAABB(part->position(), part->GetAABB())) {
+        if (!part->locked &&
+            frustum.checkAABB(part->position(), part->GetAABB())) {
             parts.push_back(part);
         }
     }

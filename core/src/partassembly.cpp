@@ -1,4 +1,8 @@
-#include "partassembly.h"
+#include <memory>
+#include <vector>
+
+#include <glm/common.hpp>
+
 #include "common.h"
 #include "datatypes/cframe.h"
 #include "datatypes/variant.h"
@@ -7,12 +11,13 @@
 #include "objects/base/instance.h"
 #include "objects/part/part.h"
 #include "objects/service/selection.h"
-#include <glm/common.hpp>
-#include <memory>
-#include <vector>
+#include "partassembly.h"
 
-PartAssembly::PartAssembly(std::vector<std::shared_ptr<BasePart>> parts, bool worldMode) : parts(parts) {
-    if (parts.size() == 0) return;
+PartAssembly::PartAssembly(std::vector<std::shared_ptr<BasePart>> parts,
+                           bool worldMode)
+    : parts(parts) {
+    if (parts.size() == 0)
+        return;
     if (parts.size() == 1 && !worldMode) {
         _assemblyOrigin = parts[0]->cframe;
         _size = parts[0]->size;
@@ -35,18 +40,21 @@ PartAssembly::PartAssembly(std::vector<std::shared_ptr<BasePart>> parts, bool wo
     _size = _bounds = size;
 }
 
-PartAssembly PartAssembly::FromSelection(std::vector<std::shared_ptr<Instance>> newSelection) {
+PartAssembly PartAssembly::FromSelection(
+    std::vector<std::shared_ptr<Instance>> newSelection) {
     std::vector<std::shared_ptr<BasePart>> selection;
 
     for (std::shared_ptr<Instance> obj : newSelection) {
-        if (!obj->IsA<PVInstance>()) continue;
+        if (!obj->IsA<PVInstance>())
+            continue;
 
         if (obj->IsA<BasePart>())
             selection.push_back(obj->CastTo<BasePart>().expect());
 
         // Add object descendants
         for (auto&& it : obj->GetDescendants()) {
-            if (!it->IsA<BasePart>()) continue;
+            if (!it->IsA<BasePart>())
+                continue;
 
             selection.push_back(it->CastTo<BasePart>().expect());
         }
@@ -95,7 +103,9 @@ void PartAssembly::TransformBy(CFrame transform) {
 }
 
 void PartAssembly::Scale(Vector3 newSize, bool scaleUp) {
-    if (parts.size() == 1 && (!parts[0]->IsA<Part>() || parts[0]->CastTo<Part>().expect()->shape != PartType::Ball)) {
+    if (parts.size() == 1 &&
+        (!parts[0]->IsA<Part>() ||
+         parts[0]->CastTo<Part>().expect()->shape != PartType::Ball)) {
         parts[0]->size = newSize;
         parts[0]->UpdateProperty("Size");
         sendPropertyUpdatedSignal(parts[0], "Size", Variant(parts[0]->size));
@@ -103,7 +113,8 @@ void PartAssembly::Scale(Vector3 newSize, bool scaleUp) {
         return;
     }
 
-    float sx = newSize.X() / _bounds.X(), sy = newSize.Y() / _bounds.Y(), sz = newSize.Z() / _bounds.Z();
+    float sx = newSize.X() / _bounds.X(), sy = newSize.Y() / _bounds.Y(),
+          sz = newSize.Z() / _bounds.Z();
     float factor = scaleUp ? glm::max(sx, sy, sz) : glm::min(sx, sy, sz);
 
     for (auto part : parts) {

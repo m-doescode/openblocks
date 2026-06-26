@@ -25,9 +25,9 @@ enum class DEF_ENUM SurfaceType {
 };
 
 namespace EnumType {
-    extern const Enum NormalId;
-    extern const Enum SurfaceType;
-};
+extern const Enum NormalId;
+extern const Enum SurfaceType;
+}; // namespace EnumType
 
 DEF_ENUM_META(NormalId)
 DEF_ENUM_META(SurfaceType)

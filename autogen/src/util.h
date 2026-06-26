@@ -1,13 +1,15 @@
 #pragma once
 
-#include <clang-c/Index.h>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <optional>
 #include <string>
-#include <filesystem>
 
-typedef std::function<CXChildVisitResult(CXCursor cursor, CXCursor parent)> X_CXCursorVisitor;
+#include <clang-c/Index.h>
+
+typedef std::function<CXChildVisitResult(CXCursor cursor, CXCursor parent)>
+    X_CXCursorVisitor;
 
 unsigned x_clang_visitChildren(CXCursor parent, X_CXCursorVisitor visitor);
 
@@ -20,6 +22,7 @@ std::string x_clang_toString(CXString string);
 //  "name": "Hello!", "world": "Test", "read_only": ""
 std::map<std::string, std::string> parseAnnotationString(std::string src);
 
-std::optional<std::string> findAnnotation(CXCursor cur, std::string annotationName);
+std::optional<std::string> findAnnotation(CXCursor cur,
+                                          std::string annotationName);
 
 std::string string_of(std::filesystem::path path);

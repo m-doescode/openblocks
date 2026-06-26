@@ -1,7 +1,8 @@
+#include <lua.h>
+
 #include "enum/meta.h"
 #include "globals.h"
 #include "luaapis.h" // IWYU pragma: keep
-#include <lua.h>
 
 // Enums
 
@@ -11,11 +12,10 @@ int Enums_index(lua_State*);
 int Enums_tostring(lua_State*);
 
 static const luaL_Reg lib_Enums[] = {
-    { "__index", Enums_index },
-    { "__newindex", X_LUA_NOTMODIFIABLE("Enums") },
-    { "__tostring", Enums_tostring },
-    { NULL, NULL }
-};
+    {"__index", Enums_index},
+    {"__newindex", X_LUA_NOTMODIFIABLE("Enums")},
+    {"__tostring", Enums_tostring},
+    {NULL, NULL}};
 
 // Main
 
@@ -27,7 +27,8 @@ void push_enum_global(lua_State* L) {
 
     // Create the library's metatable
     bool notexists = luaL_newmetatable(L, "Enums");
-    if (notexists) luaL_register(L, NULL, lib_Enums);
+    if (notexists)
+        luaL_register(L, NULL, lib_Enums);
     lua_setmetatable(L, -2);
 
     lua_setfield(L, -2, "Enum");
@@ -43,7 +44,7 @@ int Enums_getEnums(lua_State* L) {
 
     for (auto& [key, enumObj] : ENUM_MAP) {
         enumObj->PushLuaValue(L);
-        lua_rawseti(L, 2, lua_objlen(L, 2)+1);
+        lua_rawseti(L, 2, lua_objlen(L, 2) + 1);
     }
 
     return 1;
@@ -61,7 +62,7 @@ int Enums_index(lua_State* L) {
     if (ENUM_MAP.count(key) == 0) {
         return luaL_error(L, "%s is not a valid EnumItem", key.c_str());
     }
-    
+
     const Enum* enumObj = ENUM_MAP[key];
     enumObj->PushLuaValue(L);
     return 1;

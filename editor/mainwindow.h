@@ -1,18 +1,20 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include <QLineEdit>
+#include <QMainWindow>
+#include <map>
+#include <memory>
+
+#include <qfiledialog.h>
+#include <qmdisubwindow.h>
+
 #include "logger.h"
 #include "placedocument.h"
 #include "qbasictimer.h"
 #include "qcoreevent.h"
 #include "script/scriptdocument.h"
 #include "undohistory.h"
-#include <QMainWindow>
-#include <QLineEdit>
-#include <map>
-#include <memory>
-#include <qfiledialog.h>
-#include <qmdisubwindow.h>
 
 enum SelectedTool {
     TOOL_SELECT,
@@ -45,16 +47,15 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);
+    MainWindow(QWidget* parent = nullptr);
     ~MainWindow();
 
     UndoHistory undoManager;
-    
+
     SelectedTool selectedTool;
     GridSnappingMode snappingMode;
     bool editSoundEffects = true;
@@ -64,8 +65,8 @@ public:
 
     void openFile(std::string path);
 
-    Ui::MainWindow *ui;
-    
+    Ui::MainWindow* ui;
+
     QMenu* recentsMenu = nullptr;
     QStringList recentFiles;
     void refreshRecentsMenu();
@@ -73,8 +74,9 @@ public:
 
     void loadState();
     void saveState();
-    
+
     friend PlaceDocument;
+
 private:
     PlaceDocument* placeDocument = nullptr;
 
@@ -83,7 +85,9 @@ private:
     void updateToolbars();
     void closeEvent(QCloseEvent* evt) override;
     ScriptDocument* findScriptWindow(std::shared_ptr<Script>);
-    
-    std::optional<std::string> openFileDialog(QString filter, QString defaultExtension, QFileDialog::AcceptMode acceptMode, QString title = "");
+
+    std::optional<std::string>
+    openFileDialog(QString filter, QString defaultExtension,
+                   QFileDialog::AcceptMode acceptMode, QString title = "");
 };
 #endif // MAINWINDOW_H

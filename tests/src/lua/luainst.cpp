@@ -13,20 +13,22 @@ TEST_CASE("Access instances") {
     SECTION("Basic access") {
         auto model = Model::New();
         m->AddChild(model);
-        
+
         REQUIRE(luaEvalOut(m, "print(game.Model ~= nil)") == "INFO: true\n");
-        REQUIRE(luaEvalOut(m, "print(workspace.Parent.Model ~= nil)") == "INFO: true\n");
-        REQUIRE(luaEvalOut(m, "print(game.Model.Parent.Model ~= nil)") == "INFO: true\n");
+        REQUIRE(luaEvalOut(m, "print(workspace.Parent.Model ~= nil)") ==
+                "INFO: true\n");
+        REQUIRE(luaEvalOut(m, "print(game.Model.Parent.Model ~= nil)") ==
+                "INFO: true\n");
     }
-    
+
     SECTION("Property comes first") {
         auto model = Model::New();
         model->name = "Parent";
         m->AddChild(model);
-        
+
         REQUIRE(luaEvalOut(m, "print(game.Parent == nil)") == "INFO: true\n");
     }
-    
+
     SECTION("Reading properties") {
         auto part = Part::New();
         part->transparency = 2.f;
@@ -34,18 +36,20 @@ TEST_CASE("Access instances") {
         part->cframe = CFrame() + Vector3(-2, 5, 3);
         part->UpdateProperty("CFrame");
         m->AddChild(part);
-        
-        REQUIRE(luaEvalOut(m, "print(game.Part)") == "INFO: Part\n"); // tostring
+
+        REQUIRE(luaEvalOut(m, "print(game.Part)") ==
+                "INFO: Part\n"); // tostring
         REQUIRE(luaEvalOut(m, "print(game.Part.Name)") == "INFO: Part\n");
         REQUIRE(luaEvalOut(m, "print(game.Part.Transparency)") == "INFO: 2\n");
         REQUIRE(luaEvalOut(m, "print(game.Part.Anchored)") == "INFO: true\n");
-        REQUIRE(luaEvalOut(m, "print(game.Part.Position)") == "INFO: -2, 5, 3\n");
+        REQUIRE(luaEvalOut(m, "print(game.Part.Position)") ==
+                "INFO: -2, 5, 3\n");
     }
-    
+
     SECTION("Writing properties") {
         auto part = Part::New();
         m->AddChild(part);
-        
+
         std::string out = luaEvalOut(m, R"(
 local part = game.Part
 part.Name = "Some name"

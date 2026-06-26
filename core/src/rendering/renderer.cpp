@@ -1,3 +1,7 @@
+#include <memory>
+#include <utility>
+#include <vector>
+
 #include <glad/gl.h>
 #include <glm/ext.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
@@ -9,36 +13,32 @@
 #include <glm/gtc/quaternion.hpp>
 #include <glm/matrix.hpp>
 #include <glm/trigonometric.hpp>
-#include <memory>
-#include <utility>
-#include <vector>
 
+#include "common.h"
 #include "datatypes/cframe.h"
 #include "datatypes/color3.h"
 #include "datatypes/vector.h"
+#include "defaultmeshes.h"
 #include "enum/part.h"
+#include "enum/surface.h"
 #include "handles.h"
 #include "math_helper.h"
+#include "mesh.h"
 #include "objects/hint.h"
 #include "objects/message.h"
+#include "objects/part/part.h"
 #include "objects/part/wedgepart.h"
 #include "objects/service/selection.h"
 #include "partassembly.h"
+#include "renderer.h"
 #include "rendering/font.h"
 #include "rendering/mesh2d.h"
 #include "rendering/texture.h"
 #include "rendering/torus.h"
 #include "shader.h"
-#include "mesh.h"
-#include "defaultmeshes.h"
-#include "common.h"
-#include "objects/part/part.h"
 #include "skybox.h"
-#include "enum/surface.h"
 #include "texture3d.h"
 #include "timeutil.h"
-
-#include "renderer.h"
 
 Shader* shader = NULL;
 Shader* skyboxShader = NULL;
@@ -63,7 +63,9 @@ int viewportWidth, viewportHeight;
 
 void renderDebugInfo();
 void drawRect(int x, int y, int width, int height, glm::vec4 color);
-inline void drawRect(int x, int y, int width, int height, glm::vec3 color) { return drawRect(x, y, width, height, glm::vec4(color, 1)); };
+inline void drawRect(int x, int y, int width, int height, glm::vec3 color) {
+    return drawRect(x, y, width, height, glm::vec4(color, 1));
+};
 
 void renderInit(int width, int height) {
     viewportWidth = width, viewportHeight = height;
@@ -78,37 +80,44 @@ void renderInit(int width, int height) {
 
     debugFontTexture = new Texture("assets/textures/debugfnt.bmp", GL_RGB);
 
-    skyboxTexture = new Skybox({
-        "assets/textures/skybox/null_plainsky512_lf.jpg",
-        "assets/textures/skybox/null_plainsky512_rt.jpg",
-        "assets/textures/skybox/null_plainsky512_up.jpg",
-        "assets/textures/skybox/null_plainsky512_dn.jpg",
-        "assets/textures/skybox/null_plainsky512_ft.jpg",
-        "assets/textures/skybox/null_plainsky512_bk.jpg",
-        }, GL_RGB);
+    skyboxTexture = new Skybox(
+        {
+            "assets/textures/skybox/null_plainsky512_lf.jpg",
+            "assets/textures/skybox/null_plainsky512_rt.jpg",
+            "assets/textures/skybox/null_plainsky512_up.jpg",
+            "assets/textures/skybox/null_plainsky512_dn.jpg",
+            "assets/textures/skybox/null_plainsky512_ft.jpg",
+            "assets/textures/skybox/null_plainsky512_bk.jpg",
+        },
+        GL_RGB);
 
-    studsTexture = new Texture3D("assets/textures/studs.png", 128, 128, 6, GL_RGBA);
+    studsTexture =
+        new Texture3D("assets/textures/studs.png", 128, 128, 6, GL_RGBA);
 
     // Compile shaders
     shader = new Shader("assets/shaders/phong.vs", "assets/shaders/phong.fs");
-    skyboxShader = new Shader("assets/shaders/skybox.vs", "assets/shaders/skybox.fs");
-    handleShader = new Shader("assets/shaders/handle.vs", "assets/shaders/handle.fs");
-    identityShader = new Shader("assets/shaders/identity.vs", "assets/shaders/identity.fs");
-    ghostShader = new Shader("assets/shaders/ghost.vs", "assets/shaders/ghost.fs");
-    wireframeShader = new Shader("assets/shaders/wireframe.vs", "assets/shaders/wireframe.fs");
-    outlineShader = new Shader("assets/shaders/outline.vs", "assets/shaders/outline.fs");
-    debugFontShader = new Shader("assets/shaders/debug/debugfont.vs", "assets/shaders/debug/debugfont.fs");
-    generic2dShader = new Shader("assets/shaders/generic2d.vs", "assets/shaders/generic2d.fs");
+    skyboxShader =
+        new Shader("assets/shaders/skybox.vs", "assets/shaders/skybox.fs");
+    handleShader =
+        new Shader("assets/shaders/handle.vs", "assets/shaders/handle.fs");
+    identityShader =
+        new Shader("assets/shaders/identity.vs", "assets/shaders/identity.fs");
+    ghostShader =
+        new Shader("assets/shaders/ghost.vs", "assets/shaders/ghost.fs");
+    wireframeShader = new Shader("assets/shaders/wireframe.vs",
+                                 "assets/shaders/wireframe.fs");
+    outlineShader =
+        new Shader("assets/shaders/outline.vs", "assets/shaders/outline.fs");
+    debugFontShader = new Shader("assets/shaders/debug/debugfont.vs",
+                                 "assets/shaders/debug/debugfont.fs");
+    generic2dShader = new Shader("assets/shaders/generic2d.vs",
+                                 "assets/shaders/generic2d.fs");
 
     // Create mesh for 2d rectangle
     float rectVerts[] = {
-        0.0, 0.0,    0.0, 0.0,
-        1.0, 0.0,    1.0, 0.0,
-        1.0, 1.0,    1.0, 1.0,
+        0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0,
 
-        1.0, 1.0,    1.0, 1.0,
-        0.0, 1.0,    0.0, 1.0,
-        0.0, 0.0,    0.0, 0.0,
+        1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0,
     };
 
     rect2DMesh = new Mesh2D(6, rectVerts);
@@ -127,7 +136,8 @@ inline glm::vec3 getCameraPos() {
 }
 
 inline glm::mat4 getCameraPerspective() {
-    return gWorkspace()->GetCamera()->GetCameraPerspective(viewportWidth, viewportHeight);
+    return gWorkspace()->GetCamera()->GetCameraPerspective(viewportWidth,
+                                                           viewportHeight);
 }
 
 static void renderPart(std::shared_ptr<BasePart> part) {
@@ -135,25 +145,32 @@ static void renderPart(std::shared_ptr<BasePart> part) {
     Vector3 size = part->GetEffectiveSize();
     model = glm::scale(model, (glm::vec3)size);
     shader->set("model", model);
-    shader->set("material", Material {
-        .diffuse = part->color,
-        .specular = glm::vec3(0.5f, 0.5f, 0.5f),
-        .shininess = 16.0f,
-    });
+    shader->set("material", Material{
+                                .diffuse = part->color,
+                                .specular = glm::vec3(0.5f, 0.5f, 0.5f),
+                                .shininess = 16.0f,
+                            });
     glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(model)));
     shader->set("normalMatrix", normalMatrix);
     shader->set("texScale", size);
     shader->set("transparency", part->transparency);
     shader->set("reflectance", part->reflectance);
 
-    shader->set("surfaces[" + std::to_string(NormalId::Right) + "]", (int)part->rightSurface);
-    shader->set("surfaces[" + std::to_string(NormalId::Top) + "]", (int)part->topSurface);
-    shader->set("surfaces[" + std::to_string(NormalId::Back) + "]", (int)part->backSurface);
-    shader->set("surfaces[" + std::to_string(NormalId::Left) + "]", (int)part->leftSurface);
-    shader->set("surfaces[" + std::to_string(NormalId::Bottom) + "]", (int)part->bottomSurface);
-    shader->set("surfaces[" + std::to_string(NormalId::Front) + "]", (int)part->frontSurface);
+    shader->set("surfaces[" + std::to_string(NormalId::Right) + "]",
+                (int)part->rightSurface);
+    shader->set("surfaces[" + std::to_string(NormalId::Top) + "]",
+                (int)part->topSurface);
+    shader->set("surfaces[" + std::to_string(NormalId::Back) + "]",
+                (int)part->backSurface);
+    shader->set("surfaces[" + std::to_string(NormalId::Left) + "]",
+                (int)part->leftSurface);
+    shader->set("surfaces[" + std::to_string(NormalId::Bottom) + "]",
+                (int)part->bottomSurface);
+    shader->set("surfaces[" + std::to_string(NormalId::Front) + "]",
+                (int)part->frontSurface);
 
-    PartType shape = part->IsA<Part>() ? part->CastTo<Part>().expect()->shape : PartType::Block;
+    PartType shape = part->IsA<Part>() ? part->CastTo<Part>().expect()->shape
+                                       : PartType::Block;
     if (part->IsA<WedgePart>()) {
         WEDGE_MESH->bind();
         glDrawArrays(GL_TRIANGLES, 0, WEDGE_MESH->vertexCount);
@@ -186,12 +203,12 @@ void renderParts() {
     glm::mat4 view = getCameraLookAt();
     shader->set("projection", projection);
     shader->set("view", view);
-    shader->set("sunLight", DirLight {
-        .direction = glm::vec3(-0.2f, -1.0f, -0.3f),
-        .ambient = glm::vec3(0.2f, 0.2f, 0.2f),
-        .diffuse = glm::vec3(0.5f, 0.5f, 0.5f),
-        .specular = glm::vec3(1.0f, 1.0f, 1.0f),
-    });
+    shader->set("sunLight", DirLight{
+                                .direction = glm::vec3(-0.2f, -1.0f, -0.3f),
+                                .ambient = glm::vec3(0.2f, 0.2f, 0.2f),
+                                .diffuse = glm::vec3(0.5f, 0.5f, 0.5f),
+                                .specular = glm::vec3(1.0f, 1.0f, 1.0f),
+                            });
     shader->set("numPointLights", 0);
     studsTexture->activate(0);
     shader->set("studs", 0);
@@ -202,16 +219,18 @@ void renderParts() {
 
     // Pass in the camera position
     shader->set("viewPos", getCameraPos());
-    
 
     // Sort by nearest
     std::map<float, std::shared_ptr<BasePart>> sorted;
     for (auto&& it : gWorkspace()->GetDescendants()) {
-        if (!it->IsA<BasePart>()) continue;
-        std::shared_ptr<BasePart> part = std::dynamic_pointer_cast<BasePart>(it);
+        if (!it->IsA<BasePart>())
+            continue;
+        std::shared_ptr<BasePart> part =
+            std::dynamic_pointer_cast<BasePart>(it);
 
         if (part->transparency > 0.00001) {
-            float distance = glm::length(glm::vec3(Vector3(getCameraPos()) - part->position()));
+            float distance = glm::length(
+                glm::vec3(Vector3(getCameraPos()) - part->position()));
             sorted[distance] = part;
         } else {
             renderPart(part);
@@ -220,19 +239,16 @@ void renderParts() {
 
     // TODO: Same as todo in src/physics/simulation.cpp
     // According to LearnOpenGL, std::map automatically sorts its contents.
-    for (std::map<float, std::shared_ptr<BasePart>>::reverse_iterator it = sorted.rbegin(); it != sorted.rend(); it++) {
+    for (std::map<float, std::shared_ptr<BasePart>>::reverse_iterator it =
+             sorted.rbegin();
+         it != sorted.rend(); it++) {
         std::shared_ptr<BasePart> part = it->second;
         renderPart(part);
     }
 }
 
 static Vector3 FACES[6] = {
-    {1, 0, 0},
-    {0, 1, 0},
-    {0, 0, 1},
-    {-1, 0, 0},
-    {0, -1, 0},
-    {0, 0, -1},
+    {1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {-1, 0, 0}, {0, -1, 0}, {0, 0, -1},
 };
 
 void renderSurfaceExtras() {
@@ -256,19 +272,24 @@ void renderSurfaceExtras() {
     ghostShader->set("viewPos", getCameraPos());
 
     for (auto&& inst : gWorkspace()->GetDescendants()) {
-        if (!inst->IsA("Part")) continue;
-        std::shared_ptr<BasePart> part = std::dynamic_pointer_cast<BasePart>(inst);
+        if (!inst->IsA("Part"))
+            continue;
+        std::shared_ptr<BasePart> part =
+            std::dynamic_pointer_cast<BasePart>(inst);
         for (int i = 0; i < 6; i++) {
             NormalId face = (NormalId)i;
             SurfaceType type = part->GetSurfaceFromFace(face);
-            if (type <= SurfaceType::Universal) continue;
+            if (type <= SurfaceType::Universal)
+                continue;
 
-            Vector3 surfaceCenter = part->cframe * (normalFromFace(face) * part->size / 2.f);
+            Vector3 surfaceCenter =
+                part->cframe * (normalFromFace(face) * part->size / 2.f);
 
-            glm::mat4 model = CFrame::pointToward(surfaceCenter, part->cframe.Rotation() * normalFromFace(face));
-            model = glm::scale(model, glm::vec3(0.4,0.4,0.4));
+            glm::mat4 model = CFrame::pointToward(
+                surfaceCenter, part->cframe.Rotation() * normalFromFace(face));
+            model = glm::scale(model, glm::vec3(0.4, 0.4, 0.4));
             ghostShader->set("model", model);
-    
+
             CYLINDER_CHEAP_MESH->bind();
             glDrawArrays(GL_TRIANGLES, 0, CYLINDER_CHEAP_MESH->vertexCount);
         }
@@ -294,17 +315,21 @@ void renderSkyBox() {
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
-static CFrame XYZToZXY(glm::vec3(0, 0, 0), -glm::vec3(1, 0, 0), glm::vec3(0, 0, 1));
+static CFrame XYZToZXY(glm::vec3(0, 0, 0), -glm::vec3(1, 0, 0),
+                       glm::vec3(0, 0, 1));
 
 void renderHandles() {
-    if (!editorToolHandles.active) return;
+    if (!editorToolHandles.active)
+        return;
 
-    auto assembly = PartAssembly::FromSelection(gDataModel->GetService<Selection>());
-    if (assembly.size() == Vector3::ZERO) return;
+    auto assembly =
+        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    if (assembly.size() == Vector3::ZERO)
+        return;
 
     glDepthMask(GL_TRUE);
     glCullFace(GL_BACK);
-    
+
     // Use shader
     handleShader->use();
 
@@ -313,12 +338,13 @@ void renderHandles() {
     glm::mat4 view = getCameraLookAt();
     handleShader->set("projection", projection);
     handleShader->set("view", view);
-    handleShader->set("sunLight", DirLight {
-        .direction = glm::vec3(-0.2f, -1.0f, -0.3f),
-        .ambient = glm::vec3(0.2f, 0.2f, 0.2f),
-        .diffuse = glm::vec3(0.5f, 0.5f, 0.5f),
-        .specular = glm::vec3(1.0f, 1.0f, 1.0f),
-    });
+    handleShader->set("sunLight",
+                      DirLight{
+                          .direction = glm::vec3(-0.2f, -1.0f, -0.3f),
+                          .ambient = glm::vec3(0.2f, 0.2f, 0.2f),
+                          .diffuse = glm::vec3(0.5f, 0.5f, 0.5f),
+                          .specular = glm::vec3(1.0f, 1.0f, 1.0f),
+                      });
     handleShader->set("numPointLights", 0);
 
     // Pass in the camera position
@@ -328,11 +354,16 @@ void renderHandles() {
         glm::mat4 model = getHandleCFrame(face);
         model = glm::scale(model, (glm::vec3)handleSize(face));
         handleShader->set("model", model);
-        handleShader->set("material", Material {
-            .diffuse = editorToolHandles.handlesType == HandlesType::RotateHandles ? (glm::vec3)(XYZToZXY * glm::abs(face.normal)) : glm::abs(face.normal),
-            .specular = glm::vec3(0.5f, 0.5f, 0.5f),
-            .shininess = 16.0f,
-        });
+        handleShader->set(
+            "material",
+            Material{
+                .diffuse =
+                    editorToolHandles.handlesType == HandlesType::RotateHandles
+                        ? (glm::vec3)(XYZToZXY * glm::abs(face.normal))
+                        : glm::abs(face.normal),
+                .specular = glm::vec3(0.5f, 0.5f, 0.5f),
+                .shininess = 16.0f,
+            });
         glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(model)));
         handleShader->set("normalMatrix", normalMatrix);
 
@@ -349,10 +380,14 @@ void renderHandles() {
     for (auto face : HandleFace::Faces) {
         CFrame cframe = getHandleCFrame(face);
 
-        glm::vec4 screenPos = projection * view * glm::vec4((glm::vec3)cframe.Position(), 1.0f);
+        glm::vec4 screenPos =
+            projection * view * glm::vec4((glm::vec3)cframe.Position(), 1.0f);
         screenPos /= screenPos.w;
-        screenPos += 1; screenPos /= 2; screenPos.y = 1 - screenPos.y; screenPos *= glm::vec4(glm::vec2(viewportWidth, viewportHeight), 1, 1);
-        
+        screenPos += 1;
+        screenPos /= 2;
+        screenPos.y = 1 - screenPos.y;
+        screenPos *= glm::vec4(glm::vec2(viewportWidth, viewportHeight), 1, 1);
+
         drawRect(screenPos.x - 3, screenPos.y - 3, 6, 6, glm::vec3(0, 1, 1));
     }
 }
@@ -382,10 +417,13 @@ void renderAABB() {
 
     // Sort by nearest
     for (std::shared_ptr<Instance> inst : gWorkspace()->GetChildren()) {
-        if (inst->GetType().className != "Part") continue;
-        std::shared_ptr<BasePart> part = std::dynamic_pointer_cast<BasePart>(inst);
+        if (inst->GetType().className != "Part")
+            continue;
+        std::shared_ptr<BasePart> part =
+            std::dynamic_pointer_cast<BasePart>(inst);
         glm::mat4 model = CFrame::IDENTITY + part->cframe.Position();
-        printf("AABB is supposedly (%f, %f, %f)\n", part->GetAABB().X(), part->GetAABB().Y(), part->GetAABB().Z());
+        printf("AABB is supposedly (%f, %f, %f)\n", part->GetAABB().X(),
+               part->GetAABB().Y(), part->GetAABB().Z());
         model = glm::scale(model, (glm::vec3)part->GetAABB());
         ghostShader->set("model", model);
         glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(model)));
@@ -403,13 +441,15 @@ void renderWireframe() {
     glFrontFace(GL_CW);
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    glPolygonMode( GL_FRONT_AND_BACK, GL_LINE );
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     // Use shader
     wireframeShader->use();
 
     // view/projection transformations
-    glm::mat4 projection = glm::perspective(glm::radians(45.f), (float)viewportWidth / (float)viewportHeight, 0.1f, 1000.0f);
+    glm::mat4 projection = glm::perspective(
+        glm::radians(45.f), (float)viewportWidth / (float)viewportHeight, 0.1f,
+        1000.0f);
     glm::mat4 view = getCameraLookAt();
     wireframeShader->set("projection", projection);
     wireframeShader->set("view", view);
@@ -422,8 +462,10 @@ void renderWireframe() {
 
     // Sort by nearest
     for (std::shared_ptr<Instance> inst : gWorkspace()->GetChildren()) {
-        if (inst->GetType().className != "Part") continue;
-        std::shared_ptr<BasePart> part = std::dynamic_pointer_cast<BasePart>(inst);
+        if (inst->GetType().className != "Part")
+            continue;
+        std::shared_ptr<BasePart> part =
+            std::dynamic_pointer_cast<BasePart>(inst);
         glm::mat4 model = part->cframe;
         model = glm::scale(model, (glm::vec3)part->size);
         wireframeShader->set("model", model);
@@ -434,7 +476,7 @@ void renderWireframe() {
         glDrawArrays(GL_TRIANGLES, 0, CUBE_MESH->vertexCount);
     }
 
-    glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
 void renderOutlines() {
@@ -464,8 +506,10 @@ void renderOutlines() {
 
     std::shared_ptr<Selection> selection = gDataModel->GetService<Selection>();
     for (auto inst : selection->Get()) {
-        if (inst->GetType() != BasePart::Type()) continue;
-        std::shared_ptr<BasePart> part = std::dynamic_pointer_cast<BasePart>(inst);
+        if (inst->GetType() != BasePart::Type())
+            continue;
+        std::shared_ptr<BasePart> part =
+            std::dynamic_pointer_cast<BasePart>(inst);
 
         if (first)
             min = part->position(), max = part->position();
@@ -485,8 +529,10 @@ void renderOutlines() {
     }
 
     // Render AABB of selected parts
-    PartAssembly selectionAssembly = PartAssembly::FromSelection(gDataModel->GetService<Selection>());
-    if (selectionAssembly.size() == Vector3()) return;
+    PartAssembly selectionAssembly =
+        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    if (selectionAssembly.size() == Vector3())
+        return;
     glm::vec3 outlineSize = selectionAssembly.bounds();
     glm::vec3 outlinePos = selectionAssembly.assemblyOrigin().Position();
 
@@ -507,7 +553,8 @@ void renderSelectionAssembly() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-    PartAssembly selectionAssembly = PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    PartAssembly selectionAssembly =
+        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
 
     // Use shader
     outlineShader->use();
@@ -525,9 +572,11 @@ void renderSelectionAssembly() {
     outlineShader->set("color", glm::vec3(1.f, 0.f, 0.f));
 
     glm::mat4 model = selectionAssembly.assemblyOrigin();
-    model = glm::scale(model, (glm::vec3)selectionAssembly.size() + glm::vec3(0.1));
+    model =
+        glm::scale(model, (glm::vec3)selectionAssembly.size() + glm::vec3(0.1));
     outlineShader->set("model", model);
-    outlineShader->set("scale", (glm::vec3)selectionAssembly.size() + glm::vec3(0.05));
+    outlineShader->set("scale",
+                       (glm::vec3)selectionAssembly.size() + glm::vec3(0.05));
     outlineShader->set("thickness", 0.2f);
 
     OUTLINE_MESH->bind();
@@ -535,7 +584,9 @@ void renderSelectionAssembly() {
 }
 
 void renderRotationArcs() {
-    if (!editorToolHandles.active || editorToolHandles.handlesType != HandlesType::RotateHandles) return;
+    if (!editorToolHandles.active ||
+        editorToolHandles.handlesType != HandlesType::RotateHandles)
+        return;
 
     glDepthMask(GL_TRUE);
     glEnable(GL_CULL_FACE);
@@ -548,12 +599,13 @@ void renderRotationArcs() {
     // Use shader
     handleShader->use();
 
-    handleShader->set("sunLight", DirLight {
-        .direction = glm::vec3(-0.2f, -1.0f, -0.3f),
-        .ambient = glm::vec3(0.2f, 0.2f, 0.2f),
-        .diffuse = glm::vec3(0.5f, 0.5f, 0.5f),
-        .specular = glm::vec3(1.0f, 1.0f, 1.0f),
-    });
+    handleShader->set("sunLight",
+                      DirLight{
+                          .direction = glm::vec3(-0.2f, -1.0f, -0.3f),
+                          .ambient = glm::vec3(0.2f, 0.2f, 0.2f),
+                          .diffuse = glm::vec3(0.5f, 0.5f, 0.5f),
+                          .specular = glm::vec3(1.0f, 1.0f, 1.0f),
+                      });
 
     // view/projection transformations
     glm::mat4 projection = getCameraPerspective();
@@ -564,21 +616,30 @@ void renderRotationArcs() {
     // Pass in the camera position
     handleShader->set("viewPos", getCameraPos());
 
-    PartAssembly assembly = PartAssembly::FromSelection(gDataModel->GetService<Selection>());
-    if (assembly.size() == Vector3::ZERO) return; // No parts are selected
+    PartAssembly assembly =
+        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    if (assembly.size() == Vector3::ZERO)
+        return; // No parts are selected
 
     for (HandleFace face : HandleFace::Faces) {
-        if (glm::any(glm::lessThan(face.normal, glm::vec3(0)))) continue;
-        glm::mat4 model = assembly.assemblyOrigin() * CFrame(glm::vec3(0), face.normal, glm::vec3(0, 1.01, 0.1));
+        if (glm::any(glm::lessThan(face.normal, glm::vec3(0))))
+            continue;
+        glm::mat4 model =
+            assembly.assemblyOrigin() *
+            CFrame(glm::vec3(0), face.normal, glm::vec3(0, 1.01, 0.1));
         handleShader->set("model", model);
 
-        float radius = glm::max(assembly.size().X(), assembly.size().Y(), assembly.size().Z()) / 2.f + 2.f;
+        float radius = glm::max(assembly.size().X(), assembly.size().Y(),
+                                assembly.size().Z()) /
+                           2.f +
+                       2.f;
 
-        handleShader->set("material", Material {
-            .diffuse = glm::abs(face.normal),
-            .specular = glm::vec3(0.5f, 0.5f, 0.5f),
-            .shininess = 16.0f,
-        });
+        handleShader->set("material",
+                          Material{
+                              .diffuse = glm::abs(face.normal),
+                              .specular = glm::vec3(0.5f, 0.5f, 0.5f),
+                              .shininess = 16.0f,
+                          });
         glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(model)));
         handleShader->set("normalMatrix", normalMatrix);
 
@@ -591,7 +652,7 @@ std::vector<std::pair<CFrame, Color3>> DEBUG_CFRAMES;
 void renderDebugCFrames() {
     glDepthMask(GL_TRUE);
     glCullFace(GL_BACK);
-    
+
     // Use shader
     handleShader->use();
 
@@ -600,12 +661,13 @@ void renderDebugCFrames() {
     glm::mat4 view = getCameraLookAt();
     handleShader->set("projection", projection);
     handleShader->set("view", view);
-    handleShader->set("sunLight", DirLight {
-        .direction = glm::vec3(-0.2f, -1.0f, -0.3f),
-        .ambient = glm::vec3(0.2f, 0.2f, 0.2f),
-        .diffuse = glm::vec3(0.5f, 0.5f, 0.5f),
-        .specular = glm::vec3(1.0f, 1.0f, 1.0f),
-    });
+    handleShader->set("sunLight",
+                      DirLight{
+                          .direction = glm::vec3(-0.2f, -1.0f, -0.3f),
+                          .ambient = glm::vec3(0.2f, 0.2f, 0.2f),
+                          .diffuse = glm::vec3(0.5f, 0.5f, 0.5f),
+                          .specular = glm::vec3(1.0f, 1.0f, 1.0f),
+                      });
     handleShader->set("numPointLights", 0);
 
     // Pass in the camera position
@@ -615,11 +677,12 @@ void renderDebugCFrames() {
         glm::mat4 model = frame;
         model = glm::scale(model, glm::vec3(0.5, 0.5, 1.5));
         handleShader->set("model", model);
-        handleShader->set("material", Material {
-            .diffuse = color,
-            .specular = glm::vec3(0.5f, 0.5f, 0.5f),
-            .shininess = 16.0f,
-        });
+        handleShader->set("material",
+                          Material{
+                              .diffuse = color,
+                              .specular = glm::vec3(0.5f, 0.5f, 0.5f),
+                              .shininess = 16.0f,
+                          });
         glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(model)));
         handleShader->set("normalMatrix", normalMatrix);
 
@@ -643,23 +706,34 @@ void renderMessages() {
     // glEnable(GL_BLEND);
 
     for (auto&& it : gWorkspace()->GetDescendants()) {
-        if (!it->IsA<Message>()) continue;
+        if (!it->IsA<Message>())
+            continue;
         std::shared_ptr<Message> message = it->CastTo<Message>().expect();
 
         float textWidth = calcTextWidth(sansSerif, message->text);
 
         // Render hint
         if (message->GetType() == Hint::Type()) {
-            drawRect(0, 0, viewportWidth, 20, glm::vec4(0,0,0,1));
-            drawText(sansSerif, message->text, (viewportWidth - textWidth) / 2, 0);
+            drawRect(0, 0, viewportWidth, 20, glm::vec4(0, 0, 0, 1));
+            drawText(sansSerif, message->text, (viewportWidth - textWidth) / 2,
+                     0);
         } else {
             // Don't draw if text is empty
-            if (message->text == "") continue;
+            if (message->text == "")
+                continue;
 
-            float strokedTextWidth = calcTextWidth(sansSerif, message->text, true);
-            drawRect(0, 0, viewportWidth, viewportHeight, glm::vec4(0.5, 0.5, 0.5, 0.5));
-            drawText(sansSerif, message->text, ((float)viewportWidth - textWidth) / 2, ((float)viewportHeight - sansSerif->height) / 2, 1.f, glm::vec3(0), true);
-            drawText(sansSerif, message->text, ((float)viewportWidth - strokedTextWidth) / 2, ((float)viewportHeight - sansSerif->height) / 2, 1.f, glm::vec3(1), false);
+            float strokedTextWidth =
+                calcTextWidth(sansSerif, message->text, true);
+            drawRect(0, 0, viewportWidth, viewportHeight,
+                     glm::vec4(0.5, 0.5, 0.5, 0.5));
+            drawText(sansSerif, message->text,
+                     ((float)viewportWidth - textWidth) / 2,
+                     ((float)viewportHeight - sansSerif->height) / 2, 1.f,
+                     glm::vec3(0), true);
+            drawText(sansSerif, message->text,
+                     ((float)viewportWidth - strokedTextWidth) / 2,
+                     ((float)viewportHeight - sansSerif->height) / 2, 1.f,
+                     glm::vec3(1), false);
         }
     }
 }
@@ -692,15 +766,16 @@ void render() {
     renderTime = tu_clock_micros() - startTime;
 
     identityShader->use();
-    identityShader->set("aColor", glm::vec4(1,0,0,1));
+    identityShader->set("aColor", glm::vec4(1, 0, 0, 1));
     // Unbinding both is important or else it will mess up QPainter
     // https://stackoverflow.com/a/47417780/16255372
     glBindVertexArray(0);
-    glBindBuffer(GL_ARRAY_BUFFER,0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
 void drawRect(int x, int y, int width, int height, glm::vec4 color) {
-    // GL_CULL_FACE has to be disabled as we are flipping the order of the vertices here, besides we don't really care about it
+    // GL_CULL_FACE has to be disabled as we are flipping the order of the
+    // vertices here, besides we don't really care about it
     glDisable(GL_CULL_FACE);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -710,8 +785,10 @@ void drawRect(int x, int y, int width, int height, glm::vec4 color) {
     color.a = a;
 
     glm::mat4 model(1.0f); // Same applies to this VV
-    // Make sure to cast these to floats, as mat4<i> is a different type that is not compatible
-    glm::mat4 proj = glm::ortho(0.f, (float)viewportWidth, (float)viewportHeight, 0.f, -1.f, 1.f);
+    // Make sure to cast these to floats, as mat4<i> is a different type that is
+    // not compatible
+    glm::mat4 proj = glm::ortho(0.f, (float)viewportWidth,
+                                (float)viewportHeight, 0.f, -1.f, 1.f);
     model = glm::translate(model, glm::vec3(x, y, 0.0f));
     model = glm::scale(model, glm::vec3(width, height, 1.0f));
     generic2dShader->use();
@@ -726,6 +803,4 @@ void setViewport(int width, int height) {
     viewportWidth = width, viewportHeight = height;
 }
 
-void setDebugRendererEnabled(bool enabled) {
-    debugRendererEnabled = enabled;
-}
+void setDebugRendererEnabled(bool enabled) { debugRendererEnabled = enabled; }

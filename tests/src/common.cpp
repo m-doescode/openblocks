@@ -20,23 +20,24 @@ public:
         physicsInit();
         Logger::initTest(&testLogOutput);
     }
-    
+
     void testRunEnded(Catch::TestRunStats const&) override {
         gTestModel = nullptr;
         physicsDeinit();
         Logger::initTest(nullptr);
     }
-    
-    void testCasePartialStarting(const Catch::TestCaseInfo &testInfo, uint64_t partNumber) override {
+
+    void testCasePartialStarting(const Catch::TestCaseInfo& testInfo,
+                                 uint64_t partNumber) override {
         // Clear the log output prior to each test
         testLogOutput.str("");
-        
+
         gTestModel = DataModel::New();
         gTestModel->Init(true);
     }
 
-    void testCasePartialEnded(const Catch::TestCaseStats &testCaseStats, uint64_t partNumber) override {
-    }
+    void testCasePartialEnded(const Catch::TestCaseStats& testCaseStats,
+                              uint64_t partNumber) override {}
 };
 
 CATCH_REGISTER_LISTENER(commonTestListener)

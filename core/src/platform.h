@@ -6,7 +6,7 @@
 
 // Gets the local data directory under the user's home directory
 // Windows: %localappdata%/openblocks
-// Linux: ~/.local/share/openblocks 
+// Linux: ~/.local/share/openblocks
 std::string getProgramDataDir();
 
 // Gets the local logs directory under the program's data directory
