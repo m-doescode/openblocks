@@ -8,7 +8,7 @@ CPMAddPackage("gh:g-truc/glm#1.0.3")
 CPMAddPackage("gh:nothings/stb#31c1ad37456438565541f4919958214b6e762fb4")
 CPMAddPackage("gh:TartanLlama/expected@1.3.1")
 CPMAddPackage("gh:catchorg/Catch2@3.15.1")
-CPMAddPackage("gh:glfw/glfw#4.3")
+CPMAddPackage("gh:glfw/glfw#3.4")
 CPMAddPackage("gh:zeux/pugixml@1.15")
 CPMAddPackage("gh:nothings/stb#8cfb1605c02aee9fb6eb5d8ea559017745bd9a16") # 2.14
 CPMAddPackage("gh:WohlSoft/LuaJIT#a5da8f4a31972b74254f00969111b8b7a07cf584") # v2.1
