@@ -44,5 +44,5 @@ Texture3D::~Texture3D() { glDeleteTextures(1, &this->ID); }
 
 void Texture3D::activate(unsigned int textureIdx) {
     glActiveTexture(GL_TEXTURE0 + textureIdx);
-    glBindTexture(GL_TEXTURE_2D, this->ID);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, this->ID);
 }
