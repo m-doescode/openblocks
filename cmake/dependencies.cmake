@@ -54,8 +54,8 @@ add_subdirectory(external/glad)
 
 if(OPENBLOCKS_BUILD_EDITOR)
     set(QT_VERSION_MAJOR 6)
-    CPMAddPackage("gh:m-doescode/qcursorconstraints#763184248eb7f1edec77b6c9a5845efc7d1e1512")
+    # CPMAddPackage("gh:m-doescode/qcursorconstraints#763184248eb7f1edec77b6c9a5845efc7d1e1512")
     
     find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets REQUIRED)
-    find_package(QScintilla6 REQUIRED)
+    add_subdirectory(external/qscintilla)
 endif()

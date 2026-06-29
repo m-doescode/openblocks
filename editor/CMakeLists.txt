@@ -1,7 +1,7 @@
 qt_standard_project_setup()
 
 qt_add_executable(openblocks-editor)
-target_link_libraries(openblocks-editor PRIVATE openblocks::core Qt6::Widgets Qt6::OpenGLWidgets ${QSCINTILLA_LIBRARY} miniaudio QCursorConstraints)
+target_link_libraries(openblocks-editor PRIVATE openblocks::core Qt6::Widgets Qt6::OpenGLWidgets qscintilla::qscintilla miniaudio QCursorConstraints)
 target_include_directories(openblocks-editor PRIVATE src)
 
 target_sources(openblocks-editor PRIVATE

@@ -1,7 +1,6 @@
-/bin/
-/lib/
 /build/
-/build-rel
+/build-rel/
+/build-mingw/
 
 # Qt
 /*.pro.user*

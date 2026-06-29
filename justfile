@@ -7,10 +7,6 @@ cfg:
 softcfg:
     [ -d "build" ] || just cfg
 
-[group('rel')]
-configure-mingw:
-    cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=$PWD/cmake/toolchain/mingw64.cmake .
-
 # Does not re-configure if there already is a build directory, CMake will decide
 # whether to re-run the configuration step on its own
 # Just run configure manually if you've made any changes and need to re-configure manually
@@ -37,6 +33,33 @@ test-v: build
     
 test-dbg: build
     gdb -q ./build/bin/obtest
+
+# See cmake/mingw-w64-x86_64.cmake
+# This is necessary so Wine can find the standard library DLLs when compiling tests
+export WINEPATH := "${PATH};/usr/x86_64-w64-mingw32/bin/"
+export WINEPREFIX := `pwd` / "build-mingw/winepfx"
+
+# Windows
+cfg-win:
+    cmake -Bbuild-mingw -DCMAKE_TOOLCHAIN_FILE=${PWD}/cmake/toolchain/mingw-w64-x86_64.cmake -DCMAKE_BUILD_TYPE=debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DOPENBLOCKS_BUILD_TESTS=ON .
+
+softcfg-win:
+    [ -d "build-mingw" ] || just cfg-win
+
+build-win: softcfg-win
+    cmake --build build-mingw --parallel
+
+client-win: build-win
+    ./build-mingw/bin/openblocks-client.exe
+
+client-dbg-win: build-win
+    winedbg --gdb ./build-mingw/bin/openblocks-client.exe
+
+test-win: build-win
+    ctest --test-dir build-mingw
+
+test-dbg-win: build-win
+    winedbg --gdb ./build-mingw/bin/openblocks-test.exe
 
 # Formats staged files
 fmts:

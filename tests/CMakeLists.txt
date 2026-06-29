@@ -21,7 +21,7 @@ target_sources(openblocks-test PRIVATE
     src/objectmodelv2/inheritance.cpp
 )
 
-target_link_libraries(openblocks-test PRIVATE openblocks::core Catch2::Catch2WithMain mbt::mbt)
+target_link_libraries(openblocks-test PRIVATE openblocks::core Catch2::Catch2WithMain)
 target_include_directories(openblocks-test PRIVATE src)
 target_compile_definitions(openblocks-test PRIVATE ${OPENBLOCKS_PLATFORM_DEFINITIONS})
 catch_discover_tests(openblocks-test)
