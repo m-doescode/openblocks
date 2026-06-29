@@ -24,7 +24,7 @@ if (NOT GIT_STATE_WITHIN)
         -DORIG_CURRENT_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}
         -DORIG_SOURCE_DIR=${CMAKE_SOURCE_DIR}
         -DORIG_CURRENT_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
-        -P ${CMAKE_MODULE_PATH}/gitversion.cmake
+        -P ${CMAKE_SOURCE_DIR}/cmake/gitversion.cmake
         BYPRODUCTS ${CMAKE_CURRENT_BINARY_DIR}/src/version.cpp
     )
 else ()

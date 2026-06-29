@@ -31,16 +31,17 @@ void drawChar(char c, int x, int y, float scale = 1.f) {
     x0 *= 2, y0 *= 2, x1 *= 2, y1 *= 2;
     x0 -= 1, y0 -= 1, x1 -= 1, y1 -= 1;
 
-    glBegin(GL_QUADS);
-    glVertex3f(x0, y0, 0);
-    glVertexAttrib2f(tex, 1, 1);
-    glVertex3f(x1, y0, 0);
-    glVertexAttrib2f(tex, 1, 0);
-    glVertex3f(x1, y1, 0);
-    glVertexAttrib2f(tex, 0, 0);
-    glVertex3f(x0, y1, 0);
-    glVertexAttrib2f(tex, 0, 1);
-    glEnd();
+    // TODO: Make this GL3+
+    // glBegin(GL_QUADS);
+    // glVertex3f(x0, y0, 0);
+    // glVertexAttrib2f(tex, 1, 1);
+    // glVertex3f(x1, y0, 0);
+    // glVertexAttrib2f(tex, 1, 0);
+    // glVertex3f(x1, y1, 0);
+    // glVertexAttrib2f(tex, 0, 0);
+    // glVertex3f(x0, y1, 0);
+    // glVertexAttrib2f(tex, 0, 1);
+    // glEnd();
 }
 
 void drawString(std::string str, int x, int y, float scale = 1.f) {

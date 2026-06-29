@@ -17,11 +17,17 @@ configure-mingw:
 build: softcfg
     cmake --build build --parallel
 
+client: build
+    ./build/client/openblocks-client
+
+client-dbg: build
+    gdb -q ./build/client/openblocks-client
+
 editor: build
-    ./build/bin/editor
+    ./build/editor/openblocks-editor
 
 editor-dbg: build
-    gdb -q ./build/bin/editor
+    gdb -q ./build/editor/openblocks-editor
     
 test: build
     ctest --test-dir=build

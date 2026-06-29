@@ -1,6 +1,10 @@
-include(${CMAKE_CURRENT_SOURCE_DIR}/deps.cmake)
+enable_testing()
+include(CTest)
+include(Catch)
 
-add_executable(obtest
+add_executable(openblocks-test)
+
+target_sources(openblocks-test PRIVATE
     src/common.cpp
     src/lua/luaenum.cpp
     src/lua/luageneric.cpp
@@ -16,6 +20,8 @@ add_executable(obtest
     src/objectmodelv2/categories.cpp
     src/objectmodelv2/inheritance.cpp
 )
-target_link_libraries(obtest PRIVATE openblocks Catch2::Catch2WithMain)
-target_include_directories(obtest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-catch_discover_tests(obtest)
+
+target_link_libraries(openblocks-test PRIVATE openblocks::core Catch2::Catch2WithMain mbt::mbt)
+target_include_directories(openblocks-test PRIVATE src)
+target_compile_definitions(openblocks-test PRIVATE ${OPENBLOCKS_PLATFORM_DEFINITIONS})
+catch_discover_tests(openblocks-test)

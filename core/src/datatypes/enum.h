@@ -24,8 +24,8 @@ public:
     virtual ~Enum() = default;
 
     static const TypeDesc TYPE;
-
     inline _EnumData* InternalType() const { return this->data; };
+
     std::vector<EnumItem> GetEnumItems() const;
     std::optional<EnumItem> FromName(std::string) const;
     std::optional<EnumItem> FromValue(int) const;

@@ -1,26 +1,24 @@
-cmake_minimum_required(VERSION 3.30.0)
+cmake_minimum_required(VERSION 4.3)
+project(openblocks VERSION 0.4.0 LANGUAGES CXX)
+
 set(CMAKE_CXX_STANDARD 20)
-project(openblocks VERSION 0.1.0)
-set(OpenGL_GL_PREFERENCE "GLVND")
 
-if (MSVC)
-    add_compile_options(/W4)
-else()
-    add_compile_options(-Wall -Wextra -pedantic -Wno-unused-parameter)
-endif()
+option(BUILD_SHARED_LIBS "Build shared libraries instead of statically linking them" ON)
+option(OPENBLOCKS_BUILD_TESTS "Build tests for openblocks" OFF)
 
-set( CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake" )
-set(USE_CCACHE ON)
+# Include dependencies
+list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake)
+include(dependencies)
 
-set( CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin )
-set( CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib )
-set( CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib )
+# Set platform macros
+# include(detect_platform)
 
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
+# Modules
 add_subdirectory(core)
 add_subdirectory(client)
-add_subdirectory(editor)
 
-enable_testing()
-add_subdirectory(tests)
+# Testing
+if(OPENBLOCKS_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
