@@ -356,6 +356,7 @@ list(TRANSFORM QSCINTILLA_SOURCES PREPEND ${qscintilla_SOURCE_DIR}/)
 
 target_sources(qscintilla PRIVATE ${QSCINTILLA_SOURCES})
 target_link_libraries(qscintilla PRIVATE Qt6::Widgets)
+target_compile_definitions(qscintilla PRIVATE SCINTILLA_QT SCI_LEXER INCLUDE_DEPRECATED_FEATURES)
 target_include_directories(qscintilla PUBLIC ${qscintilla_SOURCE_DIR}/src)
 target_include_directories(qscintilla PRIVATE
      ${qscintilla_SOURCE_DIR}/scintilla/src
