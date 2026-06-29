@@ -35,6 +35,7 @@
 #include "rendering/mesh2d.h"
 #include "rendering/texture.h"
 #include "rendering/torus.h"
+#include "debugrenderer.h"
 #include "shader.h"
 #include "skybox.h"
 #include "texture3d.h"
@@ -61,7 +62,6 @@ bool wireframeRendering = false;
 
 int viewportWidth, viewportHeight;
 
-void renderDebugInfo();
 void drawRect(int x, int y, int width, int height, glm::vec4 color);
 inline void drawRect(int x, int y, int width, int height, glm::vec3 color) {
     return drawRect(x, y, width, height, glm::vec4(color, 1));
@@ -71,6 +71,7 @@ void renderInit(int width, int height) {
     viewportWidth = width, viewportHeight = height;
     glViewport(0, 0, width, height);
 
+    debugRenderInit();
     initMeshes();
 
     glEnable(GL_DEPTH_TEST);

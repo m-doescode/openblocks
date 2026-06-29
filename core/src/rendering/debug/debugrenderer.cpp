@@ -11,6 +11,7 @@ extern int viewportWidth, viewportHeight;
 extern Texture* debugFontTexture;
 extern Shader* debugFontShader;
 extern Shader* identityShader;
+static unsigned int textVBO;
 
 void drawRect(int x, int y, int width, int height, glm::vec4 color);
 
@@ -31,17 +32,29 @@ void drawChar(char c, int x, int y, float scale = 1.f) {
     x0 *= 2, y0 *= 2, x1 *= 2, y1 *= 2;
     x0 -= 1, y0 -= 1, x1 -= 1, y1 -= 1;
 
-    // TODO: Make this GL3+
-    // glBegin(GL_QUADS);
-    // glVertex3f(x0, y0, 0);
-    // glVertexAttrib2f(tex, 1, 1);
-    // glVertex3f(x1, y0, 0);
-    // glVertexAttrib2f(tex, 1, 0);
-    // glVertex3f(x1, y1, 0);
-    // glVertexAttrib2f(tex, 0, 0);
-    // glVertex3f(x0, y1, 0);
-    // glVertexAttrib2f(tex, 0, 1);
-    // glEnd();
+    float verts[] = {
+        x0, y0, 0, 0, 1,
+        x1, y0, 0, 1, 1,
+        x1, y1, 0, 1, 0,
+
+        x1, y1, 0, 1, 0,
+        x0, y1, 0, 0, 0,
+        x0, y0, 0, 0, 1,
+    };
+
+    glBindBuffer(GL_ARRAY_BUFFER, textVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(verts), verts, GL_DYNAMIC_DRAW);
+
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
+                          (void*)(0 * sizeof(float)));
+    glEnableVertexAttribArray(0);
+
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
+                          (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    glDrawArrays(GL_TRIANGLES, 0, 6);
 }
 
 void drawString(std::string str, int x, int y, float scale = 1.f) {
@@ -55,6 +68,11 @@ static tu_time_t lastTime;
 extern tu_time_t renderTime;
 extern tu_time_t physTime;
 extern tu_time_t schedTime;
+
+void debugRenderInit() {
+    // Ideally, we'd clean this up, but since I'm going to be rewriting all this soon enough anyway, I won't bother
+    glGenBuffers(1, &textVBO);
+}
 
 // Draws debug info window
 // Including info about framerates, etc.
