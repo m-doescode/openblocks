@@ -3,13 +3,11 @@ include(CPM)
 # tl::expected conflicts with catch2
 set(EXPECTED_BUILD_TESTS OFF)
 
-set(QT_VERSION_MAJOR 6)
 CPMAddPackage("gh:libsdl-org/SDL#release-3.4.10")
 CPMAddPackage("gh:g-truc/glm#1.0.3")
 CPMAddPackage("gh:nothings/stb#31c1ad37456438565541f4919958214b6e762fb4")
 CPMAddPackage("gh:TartanLlama/expected@1.3.1")
 CPMAddPackage("gh:catchorg/Catch2@3.15.1")
-CPMAddPackage("gh:m-doescode/qcursorconstraints#763184248eb7f1edec77b6c9a5845efc7d1e1512")
 CPMAddPackage("gh:glfw/glfw#4.3")
 CPMAddPackage("gh:zeux/pugixml@1.15")
 CPMAddPackage("gh:nothings/stb#8cfb1605c02aee9fb6eb5d8ea559017745bd9a16") # 2.14
@@ -52,4 +50,12 @@ target_include_directories(stb INTERFACE ${stb_SOURCE_DIR})
 # Glad
 add_subdirectory(external/glad)
 
-# LuaJIT
+# Editor/Qt
+
+if(OPENBLOCKS_BUILD_EDITOR)
+    set(QT_VERSION_MAJOR 6)
+    CPMAddPackage("gh:m-doescode/qcursorconstraints#763184248eb7f1edec77b6c9a5845efc7d1e1512")
+    
+    find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets REQUIRED)
+    find_package(QScintilla6 REQUIRED)
+endif()
