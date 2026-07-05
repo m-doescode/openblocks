@@ -132,7 +132,7 @@ void InstanceRef::PushLuaValue(lua_State* L) const {
 
 result<Value, LuaCastError> InstanceRef::FromLuaValue(lua_State* L, int idx) {
     if (lua_isnil(L, idx))
-        return Value(InstanceRef());
+        return Value(nullptr);
     if (!lua_isuserdata(L, idx))
         return LuaCastError(lua_typename(L, idx), "Instance");
     // TODO: overhaul this to support other types
@@ -143,12 +143,12 @@ result<Value, LuaCastError> InstanceRef::FromLuaValue(lua_State* L, int idx) {
         lua_getfield(L, LUA_REGISTRYINDEX, "dataModel");
         Instance* inst = (Instance*)lua_touserdata(L, -1);
         lua_pop(L, 1);
-        return Value(InstanceRef(inst->shared_from_this()));
+        return Value::from(inst->shared_from_this());
     }
 
     // Extract shared pointer from within
     auto data = (std::shared_ptr<Instance>*)lua_touserdata(L, idx);
-    return Value(InstanceRef(*data));
+    return Value::from(*data);
 }
 
 static int inst_gc(lua_State* L) {
@@ -171,7 +171,7 @@ static std::shared_ptr<Instance> fromLua(lua_State* L, int idx) {
     if (result.isError()) {
         luaL_error(L, "%s", result.errorMessage().value().c_str());
     }
-    return result.expect().get<InstanceRef>();
+    return result.expect().to<std::shared_ptr<Instance>>();
 }
 
 static std::shared_ptr<Instance> fromLuaFallible(lua_State* L, int idx) {
@@ -179,7 +179,7 @@ static std::shared_ptr<Instance> fromLuaFallible(lua_State* L, int idx) {
     if (result.isError()) {
         return nullptr;
     }
-    return result.expect().get<InstanceRef>();
+    return result.expect().to<std::shared_ptr<Instance>>();
 }
 
 // __index(t,k)

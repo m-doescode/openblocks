@@ -46,11 +46,11 @@ InstanceProperty def_property(std::string name, T C::* ref,
 
             [ref](std::shared_ptr<Instance> instance) {
                 auto obj = std::dynamic_pointer_cast<C>(instance);
-                return obj.get()->*ref;
+                return Value::from(obj.get()->*ref);
             },
             [ref](std::shared_ptr<Instance> instance, Value value) {
                 auto obj = std::dynamic_pointer_cast<C>(instance);
-                obj.get()->*ref = value.get<T>();
+                obj.get()->*ref = value.to<T>();
             },
             listener};
 }

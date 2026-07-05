@@ -17,6 +17,7 @@
 #include "panic.h"
 #include "types/value.h"
 #include "version.h"
+#include "types/ref.h"
 
 INSTANCE_IMPL(DataModel)
 
@@ -178,7 +179,7 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
         // Update std::shared_ptr<Instance> properties using map above
         if (meta.type.descriptor == &InstanceRef::TYPE) {
             std::weak_ptr<Instance> refWeak =
-                GetProperty(property).expect().get<InstanceRef>();
+                GetProperty(property).expect().to<std::shared_ptr<Instance>>();
             if (refWeak.expired())
                 continue;
 
@@ -189,7 +190,7 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
 
             if (remappedRef) {
                 // If the instance has already been remapped, set the new value
-                newModel->SetProperty(property, InstanceRef(remappedRef))
+                newModel->SetProperty(property, remappedRef)
                     .expect();
             } else {
                 // Otheriise, queue this property to be updated later, and keep
@@ -198,7 +199,7 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
                 refs.push_back(std::make_pair(newModel, property));
                 state->refsAwaitingRemap[ref] = refs;
 
-                newModel->SetProperty(property, InstanceRef(ref)).expect();
+                newModel->SetProperty(property, ref).expect();
             }
         } else {
             Value value = GetProperty(property).expect();
@@ -212,7 +213,7 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
     // Remap queued properties
     for (std::pair<std::shared_ptr<Instance>, std::string> ref :
          state->refsAwaitingRemap[shared_from_this()]) {
-        ref.first->SetProperty(ref.second, InstanceRef(newModel)).expect();
+        ref.first->SetProperty(ref.second, Value::from(newModel)).expect();
     }
 
     // Clone services

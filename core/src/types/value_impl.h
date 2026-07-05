@@ -5,6 +5,8 @@
 #include "value.h"
 /* clang-format on */
 
+#include <algorithm>
+
 #include "ref.h"
 #include "typehelpers/specialized.h"
 #include "types/enummeta.h"
@@ -74,9 +76,9 @@ template <typename _Type> Value Value::from(const _Type& inVal) {
             (std::shared_ptr<Instance>)const_cast<InstanceRef&>(inVal));
     } else
 
-        if constexpr (std::is_constructible_v<ValueVariantType,
-                                              _Type>) { // Try converting
-                                                        // directly
+        if constexpr (VariantContainsType<
+                          _Type, ValueVariantType>::value) { // Try converting
+                                                             // directly
         return Value(inVal);
 
     } else if constexpr (is_specialized<std::shared_ptr, _Type>) { // Instances
@@ -117,8 +119,8 @@ template <typename _Type> Value Value::from(const _Type& inVal) {
 }
 
 template <typename _Type> bool Value::is() {
-    if constexpr (std::is_constructible_v<ValueVariantType,
-                                          _Type>) { // Try converting directly
+    if constexpr (VariantContainsType<_Type, ValueVariantType>::
+                      value) { // Try converting directly
         return is_direct<_Type>();
 
     } else if constexpr (is_specialized<std::shared_ptr, _Type> ||
@@ -162,45 +164,4 @@ template <typename _Type> bool Value::is() {
     } else {
         static_assert(false, "No known conversion to this type");
     }
-}
-
-// TEMPOORARY!!!
-// TODO: Remove
-#include "types/typeid.h"
-
-template <typename T, typename R, typename... Args>
-std::function<R(Value, Args...)> toVariantFunction(R (T::*f)(Args...)) {
-    return [f](Value var, Args... args) { return (var.to<T>().*f)(args...); };
-}
-
-template <typename T, typename R, typename... Args>
-std::function<R(Value, Args...)> toVariantFunction(R (T::*f)(Args...) const) {
-    return [f](Value var, Args... args) { return (var.to<T>().*f)(args...); };
-}
-
-template <typename T, typename... Args>
-std::function<Value(Args...)> toVariantGenerator(T(f)(Args...)) {
-    return [f](Args... args) { return (Value)f(args...); };
-}
-
-template <typename T, typename... Args, typename... E>
-std::function<result<Value, E...>(Args...)>
-toVariantGenerator(result<T, E...>(f)(Args...)) {
-    return [f](Args... args) -> result<Value, E...> {
-        auto result = f(args...);
-        if (result.isSuccess())
-            return Value::from(result.success().value());
-        return result.error().value();
-    };
-}
-
-template <typename T, typename... Args, typename... E>
-std::function<result<Value, E...>(Args..., const TypeId)>
-toVariantGeneratorNoMeta(result<T, E...>(f)(Args...)) {
-    return [f](Args... args, const TypeId) -> result<Value, E...> {
-        auto result = f(args...);
-        if (result.isSuccess())
-            return Value::from(result.success().value());
-        return result.error().value();
-    };
 }

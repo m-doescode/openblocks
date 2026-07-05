@@ -33,17 +33,17 @@ InstanceMethod def_method(std::string name, T (C::*func)(Args...)) {
                 auto obj = std::dynamic_pointer_cast<C>(instance);
 
                 if (args.size() < sizeof...(Args))
-                    return std::monostate(); // TODO: Throw error
+                    return Value(); // TODO: Throw error
 
                 int i = 0;
                 std::tuple<C*, Args...> targs = {obj.get(),
-                                                 args.at(i++).get<Args>()...};
+                                                 args.at(i++).to<Args>()...};
 
                 if constexpr (std::is_void_v<T>) {
                     std::apply(func, targs);
-                    return std::monostate();
+                    return Value();
                 } else {
-                    return GenericResult(std::apply(func, targs));
+                    return GenericResult(Value::from(std::apply(func, targs)));
                 }
             },
             type_meta_of<T>(),

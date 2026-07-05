@@ -4,12 +4,12 @@
 
 template <typename T, typename R, typename... Args>
 std::function<R(Value, Args...)> toVariantFunction(R (T::*f)(Args...)) {
-    return [f](Value var, Args... args) { return (var.get<T>().*f)(args...); };
+    return [f](Value var, Args... args) { return (var.to<T>().*f)(args...); };
 }
 
 template <typename T, typename R, typename... Args>
 std::function<R(Value, Args...)> toVariantFunction(R (T::*f)(Args...) const) {
-    return [f](Value var, Args... args) { return (var.get<T>().*f)(args...); };
+    return [f](Value var, Args... args) { return (var.to<T>().*f)(args...); };
 }
 
 template <typename T, typename... Args>
@@ -34,7 +34,7 @@ toVariantGeneratorNoMeta(result<T, E...>(f)(Args...)) {
     return [f](Args... args, const TypeMeta) -> result<Value, E...> {
         auto result = f(args...);
         if (result.isSuccess())
-            return (Value)(result.success().value());
+            return Value::from(result.success().value());
         return result.error().value();
     };
 }

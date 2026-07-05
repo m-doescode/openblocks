@@ -5,10 +5,13 @@
 #include <string>
 #include <variant>
 
+#include <type_traits>
+
 #include "cframe.h"
 #include "color3.h"
 #include "enum.h"
 #include "signal.h"
+#include "utils.h"
 #include "vector.h"
 
 class Instance;
@@ -34,15 +37,32 @@ using ValueVariantType = std::variant<
 >;
 /* clang-format on */
 
+template <typename _Type, typename _Variant>
+struct VariantContainsType : std::false_type {};
+
+template <typename _Type, typename... _Types>
+struct VariantContainsType<_Type, std::variant<_Types...>>
+    : std::bool_constant<(std::disjunction_v<std::is_same<_Type, _Types>...>)> {
+};
+
 struct Value : ValueVariantType {
     inline Value() : variant(nullptr) {}
-    template <typename _Type> Value(const _Type& value) : variant(value) {}
+    // TODO: Make passing a null shared_ptr here an error
+    template <typename _Type>
+    Value(const _Type& value)
+        requires(VariantContainsType<_Type, ValueVariantType>::value)
+        : variant(value) {}
 
     // Direct methods (act on real values stored within variant)
     template <typename _Type> bool is_direct() {
         return std::holds_alternative<_Type>(*this);
     }
-    template <typename _Type> _Type& get() { return std::get<_Type>(*this); }
+    template <typename _Type>
+    _Type& get()
+        requires VariantContainsType<_Type, ValueVariantType>::value
+    {
+        return std::get<_Type>(*this);
+    }
     template <typename _Type> std::optional<_Type> try_get() {
         return is_direct<_Type>() ? std::make_optional(get<_Type>())
                                   : std::nullopt;
@@ -54,3 +74,5 @@ struct Value : ValueVariantType {
     template <typename _Type> std::optional<_Type> try_to();
     template <typename _Type> static Value from(const _Type& value);
 };
+
+#include "value_impl.h"

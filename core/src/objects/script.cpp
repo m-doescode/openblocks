@@ -106,7 +106,7 @@ static std::shared_ptr<Script> getfsource(lua_State* L, lua_Debug* dbg) {
 
     lua_settop(L, top);
 
-    std::shared_ptr<Instance> ref = result.expect().get<InstanceRef>();
+    std::shared_ptr<Instance> ref = result.expect().to<std::shared_ptr<Instance>>();
     if (!ref->IsA<Script>())
         return nullptr;
 

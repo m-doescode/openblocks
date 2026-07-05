@@ -38,20 +38,20 @@ void Null_Serialize(Value self, pugi::xml_node node) {
 
 result<Value, DataParseError> Null_Deserialize(pugi::xml_node node,
                                                  const TypeMeta) {
-    return std::monostate();
+    return nullptr;
 }
 
 const std::string Null_ToString(Value self) { return "null"; }
 
 result<Value, DataParseError> Null_FromString(std::string string,
                                                 const TypeMeta) {
-    return std::monostate();
+    return nullptr;
 }
 
 void Null_PushLuaValue(Value self, lua_State* L) { lua_pushnil(L); }
 
 result<Value, LuaCastError> Null_FromLuaValue(lua_State* L, int idx) {
-    return Value(std::monostate());
+    return Value(nullptr);
 }
 
 const TypeDesc NULL_TYPE{
@@ -191,7 +191,7 @@ void String_Serialize(Value self, pugi::xml_node node) {
 
 result<Value, DataParseError> String_Deserialize(pugi::xml_node node,
                                                    const TypeMeta) {
-    return node.text().as_string();
+    return std::string(node.text().as_string());
 }
 
 const std::string String_ToString(Value self) {
@@ -210,7 +210,7 @@ void String_PushLuaValue(Value self, lua_State* L) {
 result<Value, LuaCastError> String_FromLuaValue(lua_State* L, int idx) {
     if (!lua_tostring(L, idx))
         return LuaCastError(lua_typename(L, lua_type(L, idx)), "string");
-    return Value(lua_tostring(L, idx));
+    return std::string(lua_tostring(L, idx));
 }
 
 const TypeDesc STRING_TYPE{
