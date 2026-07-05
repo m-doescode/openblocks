@@ -1,9 +1,9 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include "datatypes/meta.h"
-#include "datatypes/ref.h"
 #include "enum/part.h"
 #include "objects/part/part.h"
+#include "types/meta.h"
+#include "types/ref.h"
 
 // Tests for interim class
 

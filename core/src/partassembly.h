@@ -3,7 +3,7 @@
 #include <memory>
 #include <vector>
 
-#include "datatypes/cframe.h"
+#include "types/cframe.h"
 
 class BasePart;
 class Instance;

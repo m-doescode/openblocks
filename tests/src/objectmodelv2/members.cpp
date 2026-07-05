@@ -2,12 +2,12 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "datatypes/primitives.h"
 #include "objectmodel/macro.h"
 #include "objectmodel/property.h"
 #include "objectmodel/type.h"
 #include "objects/base/instance.h"
 #include "objects/base/member.h"
+#include "types/primitives.h"
 
 class TestInstance : public Instance {
 public:

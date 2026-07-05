@@ -2,8 +2,8 @@
 
 #include <pugixml.hpp>
 
-#include "datatypes/base.h"
-#include "datatypes/enum.h"
+#include "types/base.h"
+#include "types/enum.h"
 #include "error/data.h"
 #include "logger.h"
 #include "luaapis.h" // IWYU pragma: keep

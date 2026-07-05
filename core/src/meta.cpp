@@ -6,12 +6,12 @@
 #include <typeindex>
 #include <vector>
 
-#include "datatypes/enum.h"
-#include "datatypes/meta.h"
-#include "datatypes/primitives.h"
 #include "enum/part.h"
 #include "enum/surface.h"
 #include "objects/meta.h"
+#include "types/enum.h"
+#include "types/meta.h"
+#include "types/primitives.h"
 
 #define DECLINST(className)                                                    \
     class className {                                                          \

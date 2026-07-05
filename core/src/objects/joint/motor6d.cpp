@@ -1,9 +1,9 @@
-#include "datatypes/vector.h"
 #include "motor6d.h"
 #include "objectmodel/property.h"
 #include "objects/part/basepart.h" // IWYU pragma: keep
 #include "objects/service/workspace.h"
 #include "rendering/renderer.h"
+#include "types/vector.h"
 
 INSTANCE_IMPL(Motor6D)
 

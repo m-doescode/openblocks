@@ -6,7 +6,7 @@
 #include <memory>
 #include <vector>
 
-#include "datatypes/base.h"
+#include "types/base.h"
 class Instance;
 
 template <typename T, typename U, typename K> struct __RefState {

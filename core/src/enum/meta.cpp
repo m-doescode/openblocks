@@ -1,9 +1,9 @@
 #include <map>
 
-#include "datatypes/enummeta.h"
 #include "enum/part.h"
 #include "enum/surface.h"
 #include "meta.h"
+#include "types/enummeta.h"
 #include "utils.h"
 
 template <typename... E> std::map<std::string, const Enum*> make_enum_map() {

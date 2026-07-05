@@ -1,7 +1,7 @@
 #include <glm/ext/matrix_clip_space.hpp>
 
-#include "datatypes/vector.h"
 #include "frustum.h"
+#include "types/vector.h"
 
 // https://learnopengl.com/Guest-Articles/2021/Scene/Frustum-Culling
 

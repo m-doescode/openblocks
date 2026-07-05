@@ -1,11 +1,11 @@
 
 #include "cameracontroller.h"
-#include "datatypes/vector.h"
 #include "math_helper.h"
 #include "objectmodel/type.h"
 #include "objects/datamodel.h"
 #include "objects/part/basepart.h"
 #include "objects/service/workspace.h"
+#include "types/vector.h"
 
 INSTANCE_IMPL(CameraController)
 

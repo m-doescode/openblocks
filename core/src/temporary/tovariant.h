@@ -1,17 +1,15 @@
 #pragma once
 
-#include "datatypes/value.h"
+#include "types/value.h"
 
 template <typename T, typename R, typename... Args>
 std::function<R(Value, Args...)> toVariantFunction(R (T::*f)(Args...)) {
-    return
-        [f](Value var, Args... args) { return (var.get<T>().*f)(args...); };
+    return [f](Value var, Args... args) { return (var.get<T>().*f)(args...); };
 }
 
 template <typename T, typename R, typename... Args>
 std::function<R(Value, Args...)> toVariantFunction(R (T::*f)(Args...) const) {
-    return
-        [f](Value var, Args... args) { return (var.get<T>().*f)(args...); };
+    return [f](Value var, Args... args) { return (var.get<T>().*f)(args...); };
 }
 
 template <typename T, typename... Args>

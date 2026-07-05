@@ -3,8 +3,8 @@
 #include <memory>
 
 #include "common.h"
-#include "datatypes/value.h"
 #include "objects/datamodel.h"
+#include "types/value.h"
 
 // std::vector<Part> parts;
 std::shared_ptr<DataModel> gDataModel = DataModel::New();

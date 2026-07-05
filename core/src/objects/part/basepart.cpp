@@ -4,10 +4,6 @@
 
 #include "basepart.h"
 #include "common.h"
-#include "datatypes/base.h"
-#include "datatypes/cframe.h"
-#include "datatypes/color3.h"
-#include "datatypes/vector.h"
 #include "enum/surface.h"
 #include "objectmodel/property.h"
 #include "objectmodel/type.h"
@@ -20,6 +16,10 @@
 #include "objects/joint/weld.h"
 #include "objects/service/jointsservice.h"
 #include "rendering/renderer.h"
+#include "types/base.h"
+#include "types/cframe.h"
+#include "types/color3.h"
+#include "types/vector.h"
 
 INSTANCE_IMPL(BasePart)
 

@@ -9,11 +9,11 @@
 
 #include "base.h"
 #include "cframe.h"
-#include "datatypes/color3.h"
-#include "datatypes/enum.h"
-#include "datatypes/enummeta.h"
-#include "datatypes/ref.h"
-#include "datatypes/signal.h"
+#include "types/color3.h"
+#include "types/enum.h"
+#include "types/enummeta.h"
+#include "types/ref.h"
+#include "types/signal.h"
 #include "error/data.h"
 #include "vector.h"
 

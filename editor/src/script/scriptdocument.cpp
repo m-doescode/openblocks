@@ -17,11 +17,11 @@
 #include <qlayout.h>
 #include <qtextformat.h>
 
-#include "datatypes/value.h"
 #include "editorcommon.h"
 #include "mainwindow.h"
 #include "objects/script.h"
 #include "scriptdocument.h"
+#include "types/value.h"
 
 QsciAPIs* makeApis(QsciLexer*);
 

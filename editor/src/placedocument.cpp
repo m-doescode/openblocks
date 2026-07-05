@@ -17,13 +17,13 @@
 
 #include "../ui_mainwindow.h"
 #include "common.h"
-#include "datatypes/value.h"
 #include "mainglwidget.h"
 #include "mainwindow.h"
 #include "objects/service/script/scriptcontext.h"
 #include "objects/service/selection.h"
 #include "placedocument.h"
 #include "timeutil.h"
+#include "types/value.h"
 
 PlaceDocument::PlaceDocument(QWidget* parent) : QMdiSubWindow(parent) {
     placeWidget = new MainGLWidget;

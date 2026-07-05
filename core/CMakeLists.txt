@@ -7,14 +7,14 @@ target_sources(openblocks-core PRIVATE
 
     # Data
     src/enum/surface.cpp
-    src/datatypes/vector.cpp
-    src/datatypes/cframe.cpp
-    src/datatypes/signal.cpp
-    src/datatypes/enum.cpp
-    src/datatypes/value.cpp
-    src/datatypes/color3.cpp
-    src/datatypes/primitives.cpp
-    src/datatypes/ref.cpp
+    src/types/vector.cpp
+    src/types/cframe.cpp
+    src/types/signal.cpp
+    src/types/enum.cpp
+    src/types/value.cpp
+    src/types/color3.cpp
+    src/types/primitives.cpp
+    src/types/ref.cpp
 
     # Misc
     src/common.cpp

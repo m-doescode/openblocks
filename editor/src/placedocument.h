@@ -11,8 +11,8 @@
 #include <qwaitcondition.h>
 #include <type_traits>
 
-#include "datatypes/signal.h"
 #include "mainglwidget.h"
+#include "types/signal.h"
 
 class Selection;
 

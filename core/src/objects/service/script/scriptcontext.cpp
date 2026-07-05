@@ -2,10 +2,6 @@
 #include <ctime>
 #include <string>
 
-#include "datatypes/cframe.h"
-#include "datatypes/color3.h"
-#include "datatypes/ref.h"
-#include "datatypes/vector.h"
 #include "logger.h"
 #include "lua/globals.h"
 #include "luaapis.h" // IWYU pragma: keep
@@ -13,6 +9,10 @@
 #include "objects/service/workspace.h"
 #include "scriptcontext.h"
 #include "timeutil.h"
+#include "types/cframe.h"
+#include "types/color3.h"
+#include "types/ref.h"
+#include "types/vector.h"
 
 INSTANCE_IMPL(ScriptContext)
 

@@ -5,7 +5,7 @@
 #include <glm/matrix.hpp>
 
 #include "base.h"
-#include "datatypes/vector.h"
+#include "types/vector.h"
 #include "error/data.h"
 
 class CFrame {

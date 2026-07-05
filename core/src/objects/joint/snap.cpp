@@ -1,12 +1,12 @@
 #include <memory>
 
-#include "datatypes/cframe.h"
 #include "objects/datamodel.h"
 #include "objects/joint/jointinstance.h"
 #include "objects/part/basepart.h" // IWYU pragma: keep
 #include "objects/service/workspace.h"
 #include "physics/world.h"
 #include "snap.h"
+#include "types/cframe.h"
 
 INSTANCE_IMPL(Snap)
 

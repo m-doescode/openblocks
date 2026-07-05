@@ -3,8 +3,8 @@
 #include <glm/ext.hpp>
 #include <glm/ext/vector_float3.hpp>
 
-#include "datatypes/cframe.h"
-#include "datatypes/vector.h"
+#include "types/cframe.h"
+#include "types/vector.h"
 
 template <typename T, typename F> T convert(F vec) = delete;
 

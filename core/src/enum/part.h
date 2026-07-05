@@ -1,7 +1,7 @@
 #pragma once
 
-#include "datatypes/enum.h"
-#include "datatypes/enummeta.h"
+#include "types/enum.h"
+#include "types/enummeta.h"
 
 enum class PartType {
     Ball = 0,

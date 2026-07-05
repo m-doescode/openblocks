@@ -6,7 +6,6 @@
 #include <pugixml.hpp>
 
 #include "datamodel.h"
-#include "datatypes/value.h"
 #include "logger.h"
 #include "objectmodel/type.h"
 #include "objects/base/instance.h"
@@ -16,6 +15,7 @@
 #include "objects/service/script/serverscriptservice.h"
 #include "objects/service/workspace.h"
 #include "panic.h"
+#include "types/value.h"
 #include "version.h"
 
 INSTANCE_IMPL(DataModel)

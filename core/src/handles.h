@@ -3,8 +3,8 @@
 #include <array>
 #include <memory>
 
-#include "datatypes/cframe.h"
 #include "objects/part/part.h"
+#include "types/cframe.h"
 
 class HandleFace {
     HandleFace(int index, glm::vec3 normal) : index(index), normal(normal) {}

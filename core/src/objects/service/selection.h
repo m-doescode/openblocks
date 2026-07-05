@@ -3,9 +3,9 @@
 #include <memory>
 #include <vector>
 
-#include "datatypes/signal.h"
 #include "objectmodel/macro.h"
 #include "objects/base/service.h"
+#include "types/signal.h"
 
 class Selection : public Service {
     INSTANCE_HEADER

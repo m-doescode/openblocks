@@ -15,9 +15,7 @@
 #include <glm/trigonometric.hpp>
 
 #include "common.h"
-#include "datatypes/cframe.h"
-#include "datatypes/color3.h"
-#include "datatypes/vector.h"
+#include "debugrenderer.h"
 #include "defaultmeshes.h"
 #include "enum/part.h"
 #include "enum/surface.h"
@@ -35,11 +33,13 @@
 #include "rendering/mesh2d.h"
 #include "rendering/texture.h"
 #include "rendering/torus.h"
-#include "debugrenderer.h"
 #include "shader.h"
 #include "skybox.h"
 #include "texture3d.h"
 #include "timeutil.h"
+#include "types/cframe.h"
+#include "types/color3.h"
+#include "types/vector.h"
 
 Shader* shader = NULL;
 Shader* skyboxShader = NULL;

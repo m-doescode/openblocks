@@ -4,9 +4,9 @@
 #include <memory>
 #include <stack>
 
-#include "datatypes/signal.h"
-#include "datatypes/value.h"
 #include "objects/base/instance.h"
+#include "types/signal.h"
+#include "types/value.h"
 #include "utils.h"
 
 struct UndoStatePropertyChanged {

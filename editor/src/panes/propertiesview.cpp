@@ -17,13 +17,13 @@
 #include <qtreewidget.h>
 
 #include "common.h"
-#include "datatypes/base.h"
-#include "datatypes/primitives.h"
-#include "datatypes/value.h"
 #include "error/data.h"
 #include "mainwindow.h"
 #include "objects/base/member.h"
 #include "panes/propertiesview.h"
+#include "types/base.h"
+#include "types/primitives.h"
+#include "types/value.h"
 #include "undohistory.h"
 
 QDoubleSpinBox* makeDoubleSpinBox(QWidget* parent = nullptr) {

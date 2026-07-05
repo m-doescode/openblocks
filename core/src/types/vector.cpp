@@ -7,8 +7,8 @@
 #include <glm/ext/quaternion_geometric.hpp>
 #include <pugixml.hpp>
 
-#include "datatypes/base.h"
-#include "datatypes/value.h"
+#include "types/base.h"
+#include "types/value.h"
 #include "error/data.h"
 #include "vector.h"
 

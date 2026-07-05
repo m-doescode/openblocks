@@ -1,9 +1,9 @@
 #include <memory>
 
-#include "datatypes/ref.h"
 #include "luaapis.h" // IWYU pragma: keep
 #include "objects/base/instance.h"
 #include "objects/meta.h"
+#include "types/ref.h"
 
 static int lib_Instance_index(lua_State*);
 static int lib_Instance_tostring(lua_State*);

@@ -9,12 +9,12 @@
 
 #include <type_traits>
 
-#include "datatypes/signal.h"
 #include "error/instance.h"
 #include "error/result.h"
 #include "member.h"
 #include "objectmodel/type.h"
 #include "objects/base/refstate.h"
+#include "types/signal.h"
 #include "utils.h"
 
 // Used exclusively by Instance

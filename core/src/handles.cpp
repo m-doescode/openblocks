@@ -4,12 +4,12 @@
 #include <glm/ext/scalar_common.hpp>
 
 #include "common.h"
-#include "datatypes/cframe.h"
-#include "datatypes/vector.h"
 #include "handles.h"
 #include "math_helper.h"
 #include "objects/service/selection.h"
 #include "partassembly.h"
+#include "types/cframe.h"
+#include "types/vector.h"
 
 HandleFace HandleFace::XPos(0, glm::vec3(1, 0, 0));
 HandleFace HandleFace::XNeg(1, glm::vec3(-1, 0, 0));

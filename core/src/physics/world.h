@@ -9,9 +9,9 @@
 #include <Jolt/Physics/Constraints/TwoBodyConstraint.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 
-#include "datatypes/cframe.h"
-#include "datatypes/vector.h"
 #include "enum/part.h"
+#include "types/cframe.h"
+#include "types/vector.h"
 #include "utils.h"
 
 class BasePart;

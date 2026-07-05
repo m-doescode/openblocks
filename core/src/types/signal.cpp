@@ -4,7 +4,7 @@
 
 #include <pugixml.hpp>
 
-#include "datatypes/base.h"
+#include "types/base.h"
 #include "luaapis.h" // IWYU pragma: keep
 #include "signal.h"
 #include "value.h"

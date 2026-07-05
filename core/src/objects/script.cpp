@@ -2,8 +2,6 @@
 #include <memory>
 
 #include "common.h"
-#include "datatypes/ref.h"
-#include "datatypes/value.h"
 #include "logger.h"
 #include "luaapis.h" // IWYU pragma: keep
 #include "objectmodel/property.h"
@@ -14,6 +12,8 @@
 #include "objects/service/script/scriptcontext.h"
 #include "objects/service/workspace.h"
 #include "script.h"
+#include "types/ref.h"
+#include "types/value.h"
 
 INSTANCE_IMPL(Script)
 

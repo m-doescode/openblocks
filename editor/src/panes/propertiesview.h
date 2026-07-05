@@ -2,8 +2,8 @@
 
 #include <QTreeWidget>
 
-#include "datatypes/base.h"
 #include "objects/base/instance.h"
+#include "types/base.h"
 #include "undohistory.h"
 
 class Ui_MainWindow;

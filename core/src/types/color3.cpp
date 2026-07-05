@@ -5,7 +5,7 @@
 #include <pugixml.hpp>
 
 #include "color3.h"
-#include "datatypes/value.h"
+#include "types/value.h"
 #include "error/data.h"
 
 Color3::Color3() {};

@@ -29,7 +29,6 @@
 #include <Jolt/Physics/PhysicsSettings.h>
 #include <Jolt/RegisterTypes.h>
 
-#include "datatypes/vector.h"
 #include "enum/part.h"
 #include "logger.h"
 #include "objects/joint/jointinstance.h"
@@ -39,6 +38,7 @@
 #include "objects/service/workspace.h"
 #include "physics/convert.h"
 #include "timeutil.h"
+#include "types/vector.h"
 #include "world.h"
 
 static JPH::TempAllocator* allocator;

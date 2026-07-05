@@ -6,14 +6,14 @@
 #include <glm/ext.hpp>
 #include <glm/glm.hpp>
 
-#include "datatypes/cframe.h"
-#include "datatypes/color3.h"
-#include "datatypes/signal.h"
-#include "datatypes/vector.h"
 #include "enum/surface.h"
 #include "objects/base/instance.h"
 #include "objects/pvinstance.h"
 #include "physics/world.h"
+#include "types/cframe.h"
+#include "types/color3.h"
+#include "types/signal.h"
+#include "types/vector.h"
 
 // For easy construction from C++. Maybe should be removed?
 struct PartConstructParams {

@@ -4,8 +4,8 @@
 
 #include <pugixml.hpp>
 
-#include "datatypes/base.h"
-#include "datatypes/ref.h"
+#include "types/base.h"
+#include "types/ref.h"
 #include "error/data.h"
 #include "logger.h"
 #include "luaapis.h"

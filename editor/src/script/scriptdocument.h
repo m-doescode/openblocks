@@ -5,7 +5,7 @@
 #include <Qsci/qsciscintilla.h>
 #include <qmdisubwindow.h>
 
-#include "datatypes/signal.h"
+#include "types/signal.h"
 
 class Script;
 

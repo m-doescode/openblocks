@@ -5,8 +5,8 @@
 #include <pugixml.hpp>
 
 #include "cframe.h"
-#include "datatypes/value.h"
-#include "datatypes/vector.h"
+#include "types/value.h"
+#include "types/vector.h"
 #include "error/data.h"
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/euler_angles.hpp>

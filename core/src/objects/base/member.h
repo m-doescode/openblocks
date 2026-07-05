@@ -2,7 +2,7 @@
 
 #include <variant>
 
-#include "datatypes/base.h"
+#include "types/base.h"
 
 class Instance;
 

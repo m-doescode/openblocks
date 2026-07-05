@@ -4,10 +4,10 @@
 #include <memory>
 #include <optional>
 
-#include "datatypes/meta.h"
-#include "datatypes/value.h"
 #include "logger.h"
 #include "objects/base/member.h"
+#include "types/meta.h"
+#include "types/value.h"
 
 class Instance;
 

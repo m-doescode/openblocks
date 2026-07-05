@@ -1,5 +1,5 @@
-#include "datatypes/vector.h"
 #include "surface.h"
+#include "types/vector.h"
 
 Vector3 FACE_NORMALS[6] = {
     {1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {-1, 0, 0}, {0, -1, 0}, {0, 0, -1},

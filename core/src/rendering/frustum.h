@@ -1,7 +1,7 @@
 #pragma once
 
-#include "datatypes/cframe.h"
-#include "datatypes/vector.h"
+#include "types/cframe.h"
+#include "types/vector.h"
 
 // https://learnopengl.com/Guest-Articles/2021/Scene/Frustum-Culling
 

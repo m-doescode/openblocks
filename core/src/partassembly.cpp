@@ -4,14 +4,14 @@
 #include <glm/common.hpp>
 
 #include "common.h"
-#include "datatypes/cframe.h"
-#include "datatypes/value.h"
-#include "datatypes/vector.h"
 #include "math_helper.h"
 #include "objects/base/instance.h"
 #include "objects/part/part.h"
 #include "objects/service/selection.h"
 #include "partassembly.h"
+#include "types/cframe.h"
+#include "types/value.h"
+#include "types/vector.h"
 
 PartAssembly::PartAssembly(std::vector<std::shared_ptr<BasePart>> parts,
                            bool worldMode)

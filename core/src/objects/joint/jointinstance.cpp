@@ -1,6 +1,5 @@
 #include <memory>
 
-#include "datatypes/ref.h"
 #include "jointinstance.h"
 #include "objectmodel/property.h"
 #include "objectmodel/type.h"
@@ -8,6 +7,7 @@
 #include "objects/part/basepart.h"
 #include "objects/service/jointsservice.h"
 #include "objects/service/workspace.h"
+#include "types/ref.h"
 
 INSTANCE_IMPL(JointInstance)
 

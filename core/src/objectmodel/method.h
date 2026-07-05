@@ -6,9 +6,9 @@
 #include <variant>
 #include <vector>
 
-#include "datatypes/meta.h"
-#include "datatypes/value.h"
 #include "error/error.h"
+#include "types/meta.h"
+#include "types/value.h"
 
 using MethodFlags = int;
 

@@ -12,9 +12,6 @@
 #include <pugixml.hpp>
 
 #include "common.h"
-#include "datatypes/base.h"
-#include "datatypes/ref.h"
-#include "datatypes/value.h"
 #include "error/instance.h"
 #include "instance.h"
 #include "instancehelpers.h"
@@ -28,6 +25,9 @@
 #include "objects/meta.h"
 #include "panic.h"
 #include "ptr_helpers.h" // IWYU pragma: keep
+#include "types/base.h"
+#include "types/ref.h"
+#include "types/value.h"
 
 InstanceType __init() {
     InstanceType type;

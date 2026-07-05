@@ -3,8 +3,8 @@
 
 #include <pugixml.hpp>
 
-#include "datatypes/base.h"
-#include "datatypes/meta.h"
+#include "types/base.h"
+#include "types/meta.h"
 #include "error/data.h"
 #include "logger.h"
 #include "value.h"
