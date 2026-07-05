@@ -7,6 +7,7 @@
 #include <type_traits>
 
 #include "base.h"
+#include "typehelpers/specialized.h"
 
 class Instance;
 
@@ -31,15 +32,18 @@ extern std::map<std::type_index, TypeMeta> INTEGRAL_TYPE_META;
 // Map of all data types to their type names
 extern std::map<std::string, const TypeDesc*> TYPE_BY_NAME;
 
-template <typename T> TypeMeta type_meta_of() {
+template <typename T_> TypeMeta type_meta_of() {
+    using T = std::decay_t<T_>;
     if constexpr (detail::is_instance_ptr_v<T>) {
         // Is instance
         return &T::element_type::Type();
     } else if constexpr (std::is_enum_v<T>) {
         // Is enum
-        return ENUM_TYPE[std::type_index(typeid(T))];
+        return ENUM_TYPE.at(std::type_index(typeid(T)));
+    } else if constexpr (is_specialized<std::vector, T>) {
+        return std::shared_ptr<const TypeMeta>(new TypeMeta(type_meta_of<typename std::decay_t<T>::value_type>()));
     } else {
         // Is integral type
-        return INTEGRAL_TYPE_META[std::type_index(typeid(T))];
+        return INTEGRAL_TYPE_META.at(std::type_index(typeid(T)));
     }
 }
