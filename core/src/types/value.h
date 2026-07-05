@@ -11,6 +11,7 @@
 #include "color3.h"
 #include "enum.h"
 #include "signal.h"
+#include "utils.h"
 #include "vector.h"
 
 class Instance;
@@ -27,7 +28,7 @@ using ValueVariantType = std::variant<
     Vector3,
     CFrame,
     Color3,
-    std::shared_ptr<Instance>,
+    nn<std::shared_ptr<Instance>>,
     SignalRef,
     SignalConnectionRef,
     Enum,
@@ -72,12 +73,13 @@ struct Value : ValueVariantType {
     template <typename _Type> _Type to();
     template <typename _Type> std::optional<_Type> try_to();
     template <typename _Type> static Value from(const _Type& value);
-    
+
     std::string ToString() const;
-    
+
     // TODO: (tgr) TEMPORARY
     void Serialize(pugi::xml_node node) const;
-    static result<Value, DataParseError> Deserialize(pugi::xml_node node, const TypeMeta);
+    static result<Value, DataParseError> Deserialize(pugi::xml_node node,
+                                                     const TypeMeta);
     void PushLuaValue(lua_State* state) const;
 };
 

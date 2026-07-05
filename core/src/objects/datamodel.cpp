@@ -190,7 +190,7 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
 
             if (remappedRef) {
                 // If the instance has already been remapped, set the new value
-                newModel->SetProperty(property, remappedRef)
+                newModel->SetProperty(property, Value::from(remappedRef))
                     .expect();
             } else {
                 // Otheriise, queue this property to be updated later, and keep
@@ -199,7 +199,7 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
                 refs.push_back(std::make_pair(newModel, property));
                 state->refsAwaitingRemap[ref] = refs;
 
-                newModel->SetProperty(property, ref).expect();
+                newModel->SetProperty(property, Value::from(ref)).expect();
             }
         } else {
             Value value = GetProperty(property).expect();

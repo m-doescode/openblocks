@@ -42,11 +42,12 @@ InstanceProperty def_parent_property(const InstanceType& typeMeta) {
             "",
 
             [](std::shared_ptr<Instance> instance) {
-                return instance->GetParent();
+                return Value::from(instance->GetParent());
             },
             [](std::shared_ptr<Instance> instance, Value value) {
                 instance->SetParent(value.to<std::shared_ptr<Instance>>());
             },
+            
             std::nullopt};
 }
 
@@ -164,8 +165,8 @@ void Instance::updateAncestry(nullable std::shared_ptr<Instance> updatedChild,
 
     OnAncestryChanged(updatedChild, newParent);
     AncestryChanged->Fire(
-        {updatedChild != nullptr ? updatedChild : nullptr,
-         newParent != nullptr ? newParent : nullptr});
+        {updatedChild != nullptr ? Value::from(updatedChild) : Value(nullptr),
+         newParent != nullptr ? Value::from(newParent) : Value(nullptr)});
 
     // Old workspace used to exist, and workspaces differ
     if (!oldWorkspace.expired() && oldWorkspace != _workspace) {
@@ -546,7 +547,7 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
 
             if (remappedRef) {
                 // If the instance has already been remapped, set the new value
-                object->SetProperty(propertyName, remappedRef)
+                object->SetProperty(propertyName, Value::from(remappedRef))
                     .expect();
             } else {
                 // Otheriise, queue this property to be updated later, and keep
@@ -576,7 +577,7 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
     // Remap queued properties
     for (std::pair<std::shared_ptr<Instance>, std::string> ref :
          state->refsAwaitingRemap[remappedId]) {
-        ref.first->SetProperty(ref.second, object).expect();
+        ref.first->SetProperty(ref.second, Value::from(object)).expect();
     }
     state->refsAwaitingRemap[remappedId].clear();
 
@@ -610,7 +611,7 @@ nullable std::shared_ptr<Instance> Instance::Clone(RefStateClone state) {
         // Update std::shared_ptr<Instance> properties using map above
         if (meta.type.descriptor == &InstanceRef::TYPE) {
             std::weak_ptr<Instance> refWeak =
-                GetProperty(property).expect().get<std::shared_ptr<Instance>>();
+                GetProperty(property).expect().to<std::shared_ptr<Instance>>();
             if (refWeak.expired())
                 continue;
 
@@ -621,7 +622,7 @@ nullable std::shared_ptr<Instance> Instance::Clone(RefStateClone state) {
 
             if (remappedRef) {
                 // If the instance has already been remapped, set the new value
-                newInstance->SetProperty(property, remappedRef)
+                newInstance->SetProperty(property, Value::from(remappedRef))
                     .expect();
             } else {
                 // Otheriise, queue this property to be updated later, and keep
@@ -630,7 +631,7 @@ nullable std::shared_ptr<Instance> Instance::Clone(RefStateClone state) {
                 refs.push_back(std::make_pair(newInstance, property));
                 state->refsAwaitingRemap[ref] = refs;
 
-                newInstance->SetProperty(property, ref).expect();
+                newInstance->SetProperty(property, Value::from(ref)).expect();
             }
         } else {
             Value value = GetProperty(property).expect();

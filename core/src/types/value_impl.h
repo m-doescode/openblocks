@@ -5,8 +5,9 @@
 #include "value.h"
 #endif
 
-#include <type_traits>
 #include <algorithm>
+
+#include <type_traits>
 
 #include "ref.h"
 #include "typehelpers/specialized.h"
@@ -14,7 +15,7 @@
 
 template <typename _Type> _Type Value::to() {
     if constexpr (std::is_same_v<InstanceRef, _Type>) { // TEMPORARY
-        return InstanceRef(get<std::shared_ptr<Instance>>());
+        return InstanceRef(get<nn<std::shared_ptr<Instance>>>().value());
     } else if constexpr (std::is_constructible_v<std::string, _Type>) {
         return get<std::string>().c_str();
     } else if constexpr (std::is_constructible_v<ValueVariantType,
@@ -30,7 +31,8 @@ template <typename _Type> _Type Value::to() {
                        ? nullptr
                        : std::dynamic_pointer_cast<
                              typename _Type::element_type>(
-                             std::get<std::shared_ptr<Instance>>(*this));
+                             std::get<nn<std::shared_ptr<Instance>>>(*this)
+                                 .value());
 
             // TODO: Add one for optional pointers
         } else {
@@ -74,7 +76,7 @@ template <typename _Type> std::optional<_Type> Value::try_to() {
 template <typename _Type> Value Value::from(const _Type& inVal) {
     if constexpr (std::is_same_v<InstanceRef, _Type>) { // TEMPORARY
         return Value(
-            (std::shared_ptr<Instance>)const_cast<InstanceRef&>(inVal));
+            nn(std::shared_ptr<Instance>(const_cast<InstanceRef&>(inVal))));
     } else if constexpr (std::is_constructible_v<std::string, _Type>) {
         return Value(std::string(inVal));
     } else if constexpr (VariantContainsType<_Type, ValueVariantType>::
@@ -86,8 +88,9 @@ template <typename _Type> Value Value::from(const _Type& inVal) {
         if constexpr (std::is_base_of_v<Instance,
                                         typename _Type::element_type>) {
 
-            return inVal == nullptr ? Value(nullptr)
-                                    : Value(std::shared_ptr<Instance>(inVal));
+            return inVal == nullptr
+                       ? Value(nullptr)
+                       : Value(nn(std::shared_ptr<Instance>(inVal)));
         }
     } else if constexpr (is_specialized<std::weak_ptr, _Type>) {
         if constexpr (std::is_base_of_v<
@@ -95,7 +98,7 @@ template <typename _Type> Value Value::from(const _Type& inVal) {
                           typename _Type::element_type>) { // Instances
             return inVal.expired()
                        ? Value(nullptr)
-                       : Value(std::shared_ptr<Instance>(inVal.lock()));
+                       : Value(nn(std::shared_ptr<Instance>(inVal.lock())));
 
             // TODO: Add one for optional pointers
         } else {
@@ -135,7 +138,8 @@ template <typename _Type> bool Value::is() {
             if (!(is_direct<std::nullptr_t>() ||
                   is_direct<std::shared_ptr<Instance>>()))
                 return false;
-            std::shared_ptr<Instance>& inst = get<std::shared_ptr<Instance>>();
+            std::shared_ptr<Instance>& inst =
+                get<nn<std::shared_ptr<Instance>>>();
             return std::dynamic_pointer_cast<typename _Type::element_type>(
                        inst) != nullptr;
 
