@@ -8,6 +8,8 @@
 #include "luaapis.h" // IWYU pragma: keep
 #include "signal.h"
 #include "value.h"
+#include "temporary/tovariant.h"
+#include "temporary/tovariant.h"
 
 int script_errhandler(lua_State*); // extern
 

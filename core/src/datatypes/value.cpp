@@ -8,6 +8,7 @@
 #include "error/data.h"
 #include "logger.h"
 #include "value.h"
+#include "temporary/tovariant.h"
 
 [[noreturn]] inline void unreachable() {
 #if defined(_MSC_VER) && !defined(__clang__) // MSVC

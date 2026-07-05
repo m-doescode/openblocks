@@ -12,6 +12,7 @@
 #include "objects/base/instance.h"
 #include "objects/base/member.h"
 #include "value.h" // IWYU pragma: keep
+#include "temporary/tovariant.h"
 
 TypeMeta::TypeMeta(const InstanceType* instType)
     : descriptor(&InstanceRef::TYPE), instType(instType) {}

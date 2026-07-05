@@ -8,6 +8,7 @@
 #include "datatypes/value.h"
 #include <pugixml.hpp>
 #include "luaapis.h"
+#include "temporary/tovariant.h"
 
 const TypeDesc Color3::TYPE = {
     .name = "Color3",
