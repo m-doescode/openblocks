@@ -1,10 +1,11 @@
 #pragma once
 
+#ifdef _CLANGD_
 // Make sure value.h comes first, always
-/* clang-format off */
 #include "value.h"
-/* clang-format on */
+#endif
 
+#include <type_traits>
 #include <algorithm>
 
 #include "ref.h"
@@ -14,11 +15,11 @@
 template <typename _Type> _Type Value::to() {
     if constexpr (std::is_same_v<InstanceRef, _Type>) { // TEMPORARY
         return InstanceRef(get<std::shared_ptr<Instance>>());
-    } else
-
-        if constexpr (std::is_constructible_v<ValueVariantType,
-                                              _Type>) { // Try converting
-                                                        // directly
+    } else if constexpr (std::is_constructible_v<std::string, _Type>) {
+        return get<std::string>().c_str();
+    } else if constexpr (std::is_constructible_v<ValueVariantType,
+                                                 _Type>) { // Try converting
+                                                           // directly
         return get<_Type>();
 
     } else if constexpr (is_specialized<std::shared_ptr, _Type> ||
@@ -52,7 +53,7 @@ template <typename _Type> _Type Value::to() {
         });
         return vec;
 
-    } else if constexpr (requires { enum_type_of_t<_Type>().value; }) { // Enums
+    } else if constexpr (std::is_enum_v<_Type>) { // Enums
         const Enum& type = enum_type_of_t<_Type>().value;
         EnumItem& innerEnumItem = get<EnumItem>();
 
@@ -74,11 +75,11 @@ template <typename _Type> Value Value::from(const _Type& inVal) {
     if constexpr (std::is_same_v<InstanceRef, _Type>) { // TEMPORARY
         return Value(
             (std::shared_ptr<Instance>)const_cast<InstanceRef&>(inVal));
-    } else
-
-        if constexpr (VariantContainsType<
-                          _Type, ValueVariantType>::value) { // Try converting
-                                                             // directly
+    } else if constexpr (std::is_constructible_v<std::string, _Type>) {
+        return Value(std::string(inVal));
+    } else if constexpr (VariantContainsType<_Type, ValueVariantType>::
+                             value) { // Try converting
+                                      // directly
         return Value(inVal);
 
     } else if constexpr (is_specialized<std::shared_ptr, _Type>) { // Instances
@@ -108,7 +109,7 @@ template <typename _Type> Value Value::from(const _Type& inVal) {
         std::transform(inVal.begin(), inVal.end(), vec.begin(),
                        [](auto& item) { return from(item); });
         return vec;
-    } else if constexpr (requires { enum_type_of_t<_Type>().value; }) { // Enums
+    } else if constexpr (std::is_enum_v<_Type>) { // Enums
         const Enum& type = enum_type_of_t<_Type>().value;
         int enumValue = static_cast<int>(inVal);
 
@@ -119,8 +120,10 @@ template <typename _Type> Value Value::from(const _Type& inVal) {
 }
 
 template <typename _Type> bool Value::is() {
-    if constexpr (VariantContainsType<_Type, ValueVariantType>::
-                      value) { // Try converting directly
+    if constexpr (std::is_constructible_v<std::string, _Type>) {
+        return is_direct<std::string>();
+    } else if constexpr (VariantContainsType<_Type, ValueVariantType>::
+                             value) { // Try converting directly
         return is_direct<_Type>();
 
     } else if constexpr (is_specialized<std::shared_ptr, _Type> ||
@@ -154,7 +157,7 @@ template <typename _Type> bool Value::is() {
         return std::all_of(srcVec.begin(), srcVec.end(),
                            [](Value& item) { return item.is<_ItemType>(); });
 
-    } else if constexpr (requires { enum_type_of_t<_Type>().value; }) { // Enums
+    } else if constexpr (std::is_enum_v<_Type>) { // Enums
         const Enum& type = enum_type_of_t<_Type>().value;
 
         if (!is_direct<EnumItem>())

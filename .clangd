@@ -1,4 +1,4 @@
 CompileFlags:
   CompilationDatabase: build/ # https://www.reddit.com/r/neovim/comments/vj0e16/comment/idgkg55/
   Remove: [-mno-direct-extern-access]
-  Add: [-std=c++20]
+  Add: [-std=c++20, -D_CLANGD_]

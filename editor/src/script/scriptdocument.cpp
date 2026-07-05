@@ -107,8 +107,8 @@ ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent)
     // Add detector for script deletion to automatically close this document
     scriptDeletionHandler = script->AncestryChanged->Connect(
         [this, script](std::vector<Value> args) {
-            std::weak_ptr<Instance> child = args[0].get<InstanceRef>();
-            std::weak_ptr<Instance> newParent = args[1].get<InstanceRef>();
+            std::weak_ptr<Instance> child = args[0].to<std::shared_ptr<Instance>>();
+            std::weak_ptr<Instance> newParent = args[1].to<std::shared_ptr<Instance>>();
             if (child.expired() || child.lock() != script ||
                 !newParent.expired())
                 return;

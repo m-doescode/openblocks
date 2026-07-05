@@ -11,7 +11,6 @@
 #include "color3.h"
 #include "enum.h"
 #include "signal.h"
-#include "utils.h"
 #include "vector.h"
 
 class Instance;
@@ -73,6 +72,13 @@ struct Value : ValueVariantType {
     template <typename _Type> _Type to();
     template <typename _Type> std::optional<_Type> try_to();
     template <typename _Type> static Value from(const _Type& value);
+    
+    std::string ToString() const;
+    
+    // TODO: (tgr) TEMPORARY
+    void Serialize(pugi::xml_node node) const;
+    static result<Value, DataParseError> Deserialize(pugi::xml_node node, const TypeMeta);
+    void PushLuaValue(lua_State* state) const;
 };
 
-#include "value_impl.h"
+#include "value_impl.h" // IWYU pragma: export

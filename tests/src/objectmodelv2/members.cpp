@@ -48,12 +48,12 @@ TEST_CASE("Introspection") {
 
         auto xProp = type.properties["x"];
         REQUIRE(xProp.name == "x");
-        REQUIRE(xProp.getter(testInstance).GetType() == &INT_TYPE);
+        REQUIRE(xProp.getter(testInstance).is<int>());
         REQUIRE(xProp.getter(testInstance).get<int>() == 123);
 
         auto yProp = type.properties["y"];
         REQUIRE(yProp.name == "y");
-        REQUIRE(yProp.getter(testInstance).GetType() == &STRING_TYPE);
+        REQUIRE(yProp.getter(testInstance).is<std::string>());
         REQUIRE(yProp.getter(testInstance).get<std::string>() ==
                 "Hello, world!");
 
@@ -61,7 +61,7 @@ TEST_CASE("Introspection") {
         REQUIRE(zProp.name == "z");
 
         xProp.setter(testInstance, 456);
-        yProp.setter(testInstance, "Foo, bar!");
+        yProp.setter(testInstance, Value::from("Foo, bar!"));
 
         REQUIRE(testInstance->x == 456);
         REQUIRE(testInstance->y == "Foo, bar!");
