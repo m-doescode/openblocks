@@ -4,6 +4,7 @@
 #include "enum/part.h"
 #include "enum/surface.h"
 #include "meta.h"
+#include "utils.h"
 
 template <typename... E> std::map<std::string, const Enum*> make_enum_map() {
     std::map<std::string, const Enum*> map;
@@ -13,5 +14,5 @@ template <typename... E> std::map<std::string, const Enum*> make_enum_map() {
     return map;
 }
 
-std::map<std::string, const Enum*> ENUM_MAP =
-    make_enum_map<PartType, SurfaceType, NormalId>();
+Lazy<std::map<std::string, const Enum*>> ENUM_MAP =
+    LAZY((make_enum_map<PartType, SurfaceType, NormalId>()));

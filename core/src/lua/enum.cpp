@@ -38,9 +38,9 @@ void push_enum_global(lua_State* L) {
 // Enums
 
 int Enums_getEnums(lua_State* L) {
-    lua_createtable(L, ENUM_MAP.size(), 0);
+    lua_createtable(L, ENUM_MAP().size(), 0);
 
-    for (auto& [key, enumObj] : ENUM_MAP) {
+    for (auto& [key, enumObj] : ENUM_MAP()) {
         enumObj->PushLuaValue(L);
         lua_rawseti(L, 2, lua_objlen(L, 2) + 1);
     }
@@ -57,11 +57,11 @@ int Enums_index(lua_State* L) {
         return 1;
     }
 
-    if (ENUM_MAP.count(key) == 0) {
+    if (ENUM_MAP().count(key) == 0) {
         return luaL_error(L, "%s is not a valid EnumItem", key.c_str());
     }
 
-    const Enum* enumObj = ENUM_MAP[key];
+    const Enum* enumObj = ENUM_MAP()[key];
     enumObj->PushLuaValue(L);
     return 1;
 }

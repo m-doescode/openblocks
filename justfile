@@ -2,7 +2,7 @@ help:
     just -l
 
 cfg:
-    cmake -Bbuild -DCMAKE_BUILD_TYPE=debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON .
+    cmake -Bbuild -DCMAKE_BUILD_TYPE=debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DOPENBLOCKS_BUILD_TESTS=ON .
 
 softcfg:
     [ -d "build" ] || just cfg
@@ -35,9 +35,12 @@ test-dbg: build
     gdb -q ./build/bin/obtest
 
 # See cmake/mingw-w64-x86_64.cmake
-# This is necessary so Wine can find the standard library DLLs when compiling tests
-export WINEPATH := "${PATH};/usr/x86_64-w64-mingw32/bin/"
+# This is necessary so Wine and Qt can find the standard library DLLs when compiling tests
+export WINEPATH := `winepath -w /usr/x86_64-w64-mingw32/bin`
 export WINEPREFIX := `pwd` / "build-mingw/winepfx"
+export WINEQT_QPA_PLATFORM_PLUGIN_PATH := `winepath -w /usr/x86_64-w64-mingw32/lib/qt6/plugins/platforms`
+#      ^~~~ Necessary because QT_ env vars are ignored by WINE
+# QT_PLUGIN_PATH is not used when searching for platform plugins, so this is used instead
 
 # Windows
 cfg-win:
@@ -50,10 +53,16 @@ build-win: softcfg-win
     cmake --build build-mingw --parallel
 
 client-win: build-win
-    ./build-mingw/bin/openblocks-client.exe
+    wine ./build-mingw/bin/openblocks-client.exe
 
 client-dbg-win: build-win
     winedbg --gdb ./build-mingw/bin/openblocks-client.exe
+
+editor-win: build-win
+    wine ./build-mingw/bin/openblocks-editor.exe
+
+editor-dbg-win: build-win
+    winedbg --gdb ./build-mingw/bin/openblocks-editor.exe
 
 test-win: build-win
     ctest --test-dir build-mingw
