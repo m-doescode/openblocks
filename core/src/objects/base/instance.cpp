@@ -14,7 +14,7 @@
 #include "common.h"
 #include "datatypes/base.h"
 #include "datatypes/ref.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "error/instance.h"
 #include "instance.h"
 #include "instancehelpers.h"
@@ -44,7 +44,7 @@ InstanceProperty def_parent_property(const InstanceType& typeMeta) {
             [](std::shared_ptr<Instance> instance) {
                 return instance->GetParent();
             },
-            [](std::shared_ptr<Instance> instance, Variant value) {
+            [](std::shared_ptr<Instance> instance, Value value) {
                 instance->SetParent(value.get<std::shared_ptr<Instance>>());
             },
             std::nullopt};
@@ -325,13 +325,13 @@ void Instance::OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) {
 
 // Properties
 
-result<Variant, MemberNotFound> Instance::GetProperty(std::string name) {
+result<Value, MemberNotFound> Instance::GetProperty(std::string name) {
     name[0] = toupper(name[0]); // Ignore case of first character
     return InternalGetPropertyValue(name);
 }
 
 fallible<MemberNotFound, AssignToReadOnlyMember>
-Instance::SetProperty(std::string name, Variant value, bool sendUpdateEvent) {
+Instance::SetProperty(std::string name, Value value, bool sendUpdateEvent) {
     name[0] = toupper(name[0]); // Ignore case of first character
     auto prevValue = InternalGetPropertyValue(name);
     auto result = InternalSetPropertyValue(name, value);
@@ -358,7 +358,7 @@ Instance::GetPropertyMeta(std::string name) {
     return InternalGetPropertyMeta(name);
 }
 
-result<Variant, MemberNotFound>
+result<Value, MemberNotFound>
 Instance::InternalGetPropertyValue(std::string name) {
     auto& type = GetType();
     if (type.properties.count(name) == 0) {
@@ -379,7 +379,7 @@ Instance::InternalGetPropertyMeta(std::string name) {
 }
 
 fallible<MemberNotFound, AssignToReadOnlyMember>
-Instance::InternalSetPropertyValue(std::string name, Variant value) {
+Instance::InternalSetPropertyValue(std::string name, Value value) {
     auto& type = GetType();
     if (type.properties.count(name) == 0) {
         return MemberNotFound(GetType().className, name);
@@ -559,7 +559,7 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
                 object->SetProperty(propertyName, InstanceRef()).expect();
             }
         } else {
-            auto valueResult = Variant::Deserialize(propertyNode, meta.type);
+            auto valueResult = Value::Deserialize(propertyNode, meta.type);
             if (valueResult.isError()) {
                 valueResult.logError();
                 continue;
@@ -634,7 +634,7 @@ nullable std::shared_ptr<Instance> Instance::Clone(RefStateClone state) {
                 newInstance->SetProperty(property, InstanceRef(ref)).expect();
             }
         } else {
-            Variant value = GetProperty(property).expect();
+            Value value = GetProperty(property).expect();
             newInstance->SetProperty(property, value).expect();
         }
     }

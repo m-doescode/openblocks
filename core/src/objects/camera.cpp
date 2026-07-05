@@ -15,7 +15,7 @@ InstanceType Camera::__buildType() {
         def_property("FieldOfView", &Camera::fieldOfView));
 }
 
-void Camera::onChanged(std::string name, Variant oldValue, Variant newValue) {
+void Camera::onChanged(std::string name, Value oldValue, Value newValue) {
     UpdateView();
 }
 

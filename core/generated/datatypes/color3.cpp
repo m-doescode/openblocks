@@ -5,7 +5,7 @@
 #define __AUTOGEN_EXTRA_INCLUDES__
 #include "datatypes/color3.h"
 
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include <pugixml.hpp>
 #include "luaapis.h"
 
@@ -75,11 +75,11 @@ void Color3::PushLuaValue(lua_State* L) const {
     lua_setmetatable(L, n+1);
 }
 
-result<Variant, LuaCastError> Color3::FromLuaValue(lua_State* L, int idx) {
+result<Value, LuaCastError> Color3::FromLuaValue(lua_State* L, int idx) {
     Color3** userdata = (Color3**) luaL_testudata(L, idx, "__mt_Color3");
     if (userdata == nullptr)
         return LuaCastError(lua_typename(L, idx), "Color3");
-    return Variant(**userdata);
+    return Value(**userdata);
 }
 
 static int data_Color3_index(lua_State* L) {
@@ -124,7 +124,7 @@ static int data_Color3__eq(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_Color3")) {
         Color3 arg0 = **(Color3**)luaL_checkudata(L, 2, "__mt_Color3");
-        Variant(*this_ == arg0).PushLuaValue(L);
+        Value(*this_ == arg0).PushLuaValue(L);
         return 1;
     }
 

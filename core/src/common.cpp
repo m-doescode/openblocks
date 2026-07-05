@@ -3,7 +3,7 @@
 #include <memory>
 
 #include "common.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "objects/datamodel.h"
 
 // std::vector<Part> parts;
@@ -17,7 +17,7 @@ std::vector<std::shared_ptr<Instance>> currentSelection;
 std::vector<PropertyUpdateHandler> propertyUpdatelisteners;
 
 void sendPropertyUpdatedSignal(std::shared_ptr<Instance> instance,
-                               std::string property, Variant newValue) {
+                               std::string property, Value newValue) {
     for (PropertyUpdateHandler handler : propertyUpdatelisteners) {
         handler(instance, property, newValue);
     }

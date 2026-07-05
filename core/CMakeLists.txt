@@ -11,7 +11,7 @@ target_sources(openblocks-core PRIVATE
     src/datatypes/cframe.cpp
     src/datatypes/signal.cpp
     src/datatypes/enum.cpp
-    src/datatypes/variant.cpp
+    src/datatypes/value.cpp
     src/datatypes/color3.cpp
     src/datatypes/primitives.cpp
     src/datatypes/ref.cpp

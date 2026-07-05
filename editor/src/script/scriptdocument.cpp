@@ -17,7 +17,7 @@
 #include <qlayout.h>
 #include <qtextformat.h>
 
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "editorcommon.h"
 #include "mainwindow.h"
 #include "objects/script.h"
@@ -106,7 +106,7 @@ ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent)
 
     // Add detector for script deletion to automatically close this document
     scriptDeletionHandler = script->AncestryChanged->Connect(
-        [this, script](std::vector<Variant> args) {
+        [this, script](std::vector<Value> args) {
             std::weak_ptr<Instance> child = args[0].get<InstanceRef>();
             std::weak_ptr<Instance> newParent = args[1].get<InstanceRef>();
             if (child.expired() || child.lock() != script ||

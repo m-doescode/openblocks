@@ -6,7 +6,7 @@
 #include <pugixml.hpp>
 
 #include "datamodel.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "logger.h"
 #include "objectmodel/type.h"
 #include "objects/base/instance.h"
@@ -201,7 +201,7 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
                 newModel->SetProperty(property, InstanceRef(ref)).expect();
             }
         } else {
-            Variant value = GetProperty(property).expect();
+            Value value = GetProperty(property).expect();
             newModel->SetProperty(property, value).expect();
         }
     }

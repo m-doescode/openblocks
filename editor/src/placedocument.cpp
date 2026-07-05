@@ -17,7 +17,7 @@
 
 #include "../ui_mainwindow.h"
 #include "common.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "mainglwidget.h"
 #include "mainwindow.h"
 #include "objects/service/script/scriptcontext.h"
@@ -74,7 +74,7 @@ void PlaceDocument::updateSelectionListeners(
         selectionConnection.lock()->Disconnect();
 
     selectionConnection = selection->SelectionChanged->Connect(
-        [selection, mainWnd](std::vector<Variant> _) {
+        [selection, mainWnd](std::vector<Value> _) {
             // Update properties
             if (selection->Get().size() != 1)
                 mainWnd->ui->propertiesView->setSelected(nullptr);

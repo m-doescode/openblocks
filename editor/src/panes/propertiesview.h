@@ -8,9 +8,6 @@
 
 class Ui_MainWindow;
 class PropertiesItemDelegate;
-namespace Data {
-class Variant;
-};
 
 class PropertiesView : public QTreeWidget {
     Q_DECLARE_PRIVATE(QTreeView)
@@ -20,9 +17,9 @@ class PropertiesView : public QTreeWidget {
     void propertyChanged(QTreeWidgetItem* item, int column);
     void activateProperty(QTreeWidgetItem* item, int column);
     void rebuildCompositeProperty(QTreeWidgetItem* item, const TypeDesc*,
-                                  Variant);
+                                  Value);
     void onPropertyUpdated(std::shared_ptr<Instance> instance,
-                           std::string property, Variant newValue);
+                           std::string property, Value newValue);
 
     UndoHistory* undoManager;
 

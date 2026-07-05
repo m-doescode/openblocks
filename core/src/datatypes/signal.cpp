@@ -7,7 +7,7 @@
 #include "datatypes/base.h"
 #include "luaapis.h" // IWYU pragma: keep
 #include "signal.h"
-#include "variant.h"
+#include "value.h"
 
 int script_errhandler(lua_State*); // extern
 
@@ -56,7 +56,7 @@ LuaSignalConnection::~LuaSignalConnection() {
     luaL_unref(state, LUA_REGISTRYINDEX, thread);
 }
 
-void LuaSignalConnection::Call(std::vector<Variant> args) {
+void LuaSignalConnection::Call(std::vector<Value> args) {
     lua_State* thread = lua_newthread(state);
 
     // Push wrapepr as thread function
@@ -69,7 +69,7 @@ void LuaSignalConnection::Call(std::vector<Variant> args) {
     lua_pushcfunction(thread, script_errhandler);
     lua_call(thread, 2, 1);
 
-    for (Variant arg : args) {
+    for (Value arg : args) {
         arg.PushLuaValue(thread);
     }
 
@@ -81,13 +81,13 @@ void LuaSignalConnection::Call(std::vector<Variant> args) {
 //
 
 CSignalConnection::CSignalConnection(
-    std::function<void(std::vector<Variant>)> func,
+    std::function<void(std::vector<Value>)> func,
     std::weak_ptr<Signal> parent)
     : SignalConnection(parent) {
     this->function = func;
 }
 
-void CSignalConnection::Call(std::vector<Variant> args) { function(args); }
+void CSignalConnection::Call(std::vector<Value> args) { function(args); }
 
 //
 
@@ -108,7 +108,7 @@ SignalConnectionHolder::~SignalConnectionHolder() {
 //
 
 SignalConnectionRef
-Signal::Connect(std::function<void(std::vector<Variant>)> callback) {
+Signal::Connect(std::function<void(std::vector<Value>)> callback) {
     auto conn = std::dynamic_pointer_cast<SignalConnection>(
         std::make_shared<CSignalConnection>(callback, weak_from_this()));
     connections.push_back(conn);
@@ -123,7 +123,7 @@ SignalConnectionRef Signal::Connect(lua_State* state) {
 }
 
 SignalConnectionRef
-Signal::Once(std::function<void(std::vector<Variant>)> callback) {
+Signal::Once(std::function<void(std::vector<Value>)> callback) {
     auto conn = std::dynamic_pointer_cast<SignalConnection>(
         std::make_shared<CSignalConnection>(callback, weak_from_this()));
     onceConnections.push_back(conn);
@@ -148,7 +148,7 @@ int Signal::Wait(lua_State* thread) {
     return lua_yield(thread, 0);
 }
 
-void Signal::Fire(std::vector<Variant> args) {
+void Signal::Fire(std::vector<Value> args) {
     for (std::shared_ptr<SignalConnection> connection : connections) {
         connection->Call(args);
     }
@@ -164,7 +164,7 @@ void Signal::Fire(std::vector<Variant> args) {
     auto prevThreads = std::move(waitingThreads);
     waitingThreads = std::vector<std::pair<int, lua_State*>>();
     for (auto& [threadId, thread] : prevThreads) {
-        for (Variant arg : args) {
+        for (Value arg : args) {
             arg.PushLuaValue(thread);
         }
 
@@ -175,7 +175,7 @@ void Signal::Fire(std::vector<Variant> args) {
     }
 }
 
-void Signal::Fire() { return Fire(std::vector<Variant>{}); }
+void Signal::Fire() { return Fire(std::vector<Value>{}); }
 
 void Signal::DisconnectAll() {
     for (std::shared_ptr<SignalConnection> connection : connections) {
@@ -269,11 +269,11 @@ void SignalRef::PushLuaValue(lua_State* L) const {
     lua_setmetatable(L, n + 1);
 }
 
-result<Variant, LuaCastError> SignalRef::FromLuaValue(lua_State* L, int idx) {
+result<Value, LuaCastError> SignalRef::FromLuaValue(lua_State* L, int idx) {
     auto userdata =
         (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
     lua_pop(L, 1);
-    return Variant(SignalRef(**userdata));
+    return Value(SignalRef(**userdata));
 }
 
 static int signal_gc(lua_State* L) {
@@ -400,12 +400,12 @@ void SignalConnectionRef::PushLuaValue(lua_State* L) const {
     lua_setmetatable(L, n + 1);
 }
 
-result<Variant, LuaCastError> SignalConnectionRef::FromLuaValue(lua_State* L,
+result<Value, LuaCastError> SignalConnectionRef::FromLuaValue(lua_State* L,
                                                                 int idx) {
     auto userdata = (std::weak_ptr<SignalConnection>**)luaL_checkudata(
         L, 1, "__mt_signalconnection");
     lua_pop(L, 1);
-    return Variant(SignalConnectionRef(**userdata));
+    return Value(SignalConnectionRef(**userdata));
 }
 
 static int signalconnection_tostring(lua_State* L) {

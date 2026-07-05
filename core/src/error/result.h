@@ -112,7 +112,7 @@ public:
     operator std::optional<T_Result>() { return success(); }
     explicit operator bool() const {
         return isSuccess();
-    } // Explicity is necessary to prevent auto-casting from result to Variant,
+    } // Explicity is necessary to prevent auto-casting from result to Value,
       // for instance
     bool operator!() { return isError(); }
 };

@@ -63,10 +63,10 @@ protected:
 
     virtual ~Instance();
 
-    virtual result<Variant, MemberNotFound>
+    virtual result<Value, MemberNotFound>
     InternalGetPropertyValue(std::string name);
     virtual fallible<MemberNotFound, AssignToReadOnlyMember>
-    InternalSetPropertyValue(std::string name, Variant value);
+    InternalSetPropertyValue(std::string name, Value value);
     virtual result<PropertyMeta, MemberNotFound>
     InternalGetPropertyMeta(std::string name);
     virtual void InternalUpdateProperty(std::string name);
@@ -158,9 +158,9 @@ public:
     New(std::string className);
 
     // Properties
-    result<Variant, MemberNotFound> GetProperty(std::string name);
+    result<Value, MemberNotFound> GetProperty(std::string name);
     fallible<MemberNotFound, AssignToReadOnlyMember>
-    SetProperty(std::string name, Variant value, bool sendUpdateEvent = true);
+    SetProperty(std::string name, Value value, bool sendUpdateEvent = true);
     result<PropertyMeta, MemberNotFound> GetPropertyMeta(std::string name);
     // Manually trigger the update of a property. Useful internally when setting
     // properties directly

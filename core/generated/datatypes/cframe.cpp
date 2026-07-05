@@ -5,7 +5,7 @@
 #define __AUTOGEN_EXTRA_INCLUDES__
 #include "datatypes/cframe.h"
 
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include <pugixml.hpp>
 #include "luaapis.h"
 
@@ -149,11 +149,11 @@ void CFrame::PushLuaValue(lua_State* L) const {
     lua_setmetatable(L, n+1);
 }
 
-result<Variant, LuaCastError> CFrame::FromLuaValue(lua_State* L, int idx) {
+result<Value, LuaCastError> CFrame::FromLuaValue(lua_State* L, int idx) {
     CFrame** userdata = (CFrame**) luaL_testudata(L, idx, "__mt_CFrame");
     if (userdata == nullptr)
         return LuaCastError(lua_typename(L, idx), "CFrame");
-    return Variant(**userdata);
+    return Value(**userdata);
 }
 
 static int data_CFrame_index(lua_State* L) {
@@ -219,11 +219,11 @@ static int data_CFrame__mul(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_CFrame")) {
         CFrame arg0 = **(CFrame**)luaL_checkudata(L, 2, "__mt_CFrame");
-        Variant(*this_ * arg0).PushLuaValue(L);
+        Value(*this_ * arg0).PushLuaValue(L);
         return 1;
     } else if (n == 2 && luaL_testudata(L, 2, "__mt_Vector3")) {
         Vector3 arg0 = **(Vector3**)luaL_checkudata(L, 2, "__mt_Vector3");
-        Variant(*this_ * arg0).PushLuaValue(L);
+        Value(*this_ * arg0).PushLuaValue(L);
         return 1;
     }
 
@@ -235,7 +235,7 @@ static int data_CFrame__add(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_Vector3")) {
         Vector3 arg0 = **(Vector3**)luaL_checkudata(L, 2, "__mt_Vector3");
-        Variant(*this_ + arg0).PushLuaValue(L);
+        Value(*this_ + arg0).PushLuaValue(L);
         return 1;
     }
 
@@ -247,7 +247,7 @@ static int data_CFrame__sub(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_Vector3")) {
         Vector3 arg0 = **(Vector3**)luaL_checkudata(L, 2, "__mt_Vector3");
-        Variant(*this_ - arg0).PushLuaValue(L);
+        Value(*this_ - arg0).PushLuaValue(L);
         return 1;
     }
 
@@ -259,7 +259,7 @@ static int data_CFrame__eq(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_CFrame")) {
         CFrame arg0 = **(CFrame**)luaL_checkudata(L, 2, "__mt_CFrame");
-        Variant(*this_ == arg0).PushLuaValue(L);
+        Value(*this_ == arg0).PushLuaValue(L);
         return 1;
     }
 

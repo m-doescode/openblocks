@@ -5,15 +5,15 @@
 #include <stack>
 
 #include "datatypes/signal.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "objects/base/instance.h"
 #include "utils.h"
 
 struct UndoStatePropertyChanged {
     std::shared_ptr<Instance> affectedInstance;
     std::string property;
-    Variant oldValue;
-    Variant newValue;
+    Value oldValue;
+    Value newValue;
 };
 
 struct UndoStateInstanceCreated {

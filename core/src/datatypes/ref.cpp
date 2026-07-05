@@ -11,7 +11,7 @@
 #include "luaapis.h"
 #include "objects/base/instance.h"
 #include "objects/base/member.h"
-#include "variant.h" // IWYU pragma: keep
+#include "value.h" // IWYU pragma: keep
 
 TypeMeta::TypeMeta(const InstanceType* instType)
     : descriptor(&InstanceRef::TYPE), instType(instType) {}
@@ -129,9 +129,9 @@ void InstanceRef::PushLuaValue(lua_State* L) const {
     lua_remove(L, -2);    // Remove __instance
 }
 
-result<Variant, LuaCastError> InstanceRef::FromLuaValue(lua_State* L, int idx) {
+result<Value, LuaCastError> InstanceRef::FromLuaValue(lua_State* L, int idx) {
     if (lua_isnil(L, idx))
-        return Variant(InstanceRef());
+        return Value(InstanceRef());
     if (!lua_isuserdata(L, idx))
         return LuaCastError(lua_typename(L, idx), "Instance");
     // TODO: overhaul this to support other types
@@ -142,12 +142,12 @@ result<Variant, LuaCastError> InstanceRef::FromLuaValue(lua_State* L, int idx) {
         lua_getfield(L, LUA_REGISTRYINDEX, "dataModel");
         Instance* inst = (Instance*)lua_touserdata(L, -1);
         lua_pop(L, 1);
-        return Variant(InstanceRef(inst->shared_from_this()));
+        return Value(InstanceRef(inst->shared_from_this()));
     }
 
     // Extract shared pointer from within
     auto data = (std::shared_ptr<Instance>*)lua_touserdata(L, idx);
-    return Variant(InstanceRef(*data));
+    return Value(InstanceRef(*data));
 }
 
 static int inst_gc(lua_State* L) {
@@ -192,14 +192,14 @@ static int inst_index(lua_State* L) {
     // Read property
     std::optional<PropertyMeta> meta = inst->GetPropertyMeta(key);
     if (meta) {
-        Variant value = inst->GetProperty(key).expect();
+        Value value = inst->GetProperty(key).expect();
         value.PushLuaValue(L);
         return 1;
     }
 
     // Read signal
     if (type.signalSources.count(key)) {
-        Variant value = SignalRef(type.signalSources.at(key).getter(inst));
+        Value value = SignalRef(type.signalSources.at(key).getter(inst));
         value.PushLuaValue(L);
         return 1;
     }
@@ -255,7 +255,7 @@ static int inst_newindex(lua_State* L) {
             type.className.c_str());
 
     // TODO: Make this work for enums, this is not a solution!!
-    result<Variant, LuaCastError> value =
+    result<Value, LuaCastError> value =
         meta->type.descriptor->fromLuaValue(L, -1);
     lua_pop(L, 3);
 
@@ -295,7 +295,7 @@ static int inst_methodcall(lua_State* L) {
                            // comes from (safe C code)
 
     // Collect args
-    std::vector<Variant> args;
+    std::vector<Value> args;
     for (int i = 0;
          i <= (lua_gettop(L) - 2) || i < (int)method.paramTypes.size(); i++) {
         int idx = i + 2;
@@ -319,7 +319,7 @@ static int inst_methodcall(lua_State* L) {
     }
 
     // Return value
-    Variant out = std::get<Variant>(result);
+    Value out = std::get<Value>(result);
     out.PushLuaValue(L);
     return 1;
 }

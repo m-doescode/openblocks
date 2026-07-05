@@ -5,21 +5,21 @@
 #include <optional>
 
 #include "datatypes/meta.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "logger.h"
 #include "objects/base/member.h"
 
 class Instance;
 
-using PropertyGetter = std::function<Variant(std::shared_ptr<Instance>)>;
-using PropertySetter = std::function<void(std::shared_ptr<Instance>, Variant)>;
+using PropertyGetter = std::function<Value(std::shared_ptr<Instance>)>;
+using PropertySetter = std::function<void(std::shared_ptr<Instance>, Value)>;
 using PropertyListener =
     std::function<void(std::shared_ptr<Instance>, std::string name,
-                       Variant oldValue, Variant newValue)>;
+                       Value oldValue, Value newValue)>;
 
 template <typename C>
-using MemberPropertyListener = void (C::*)(std::string name, Variant oldValue,
-                                           Variant newValue);
+using MemberPropertyListener = void (C::*)(std::string name, Value oldValue,
+                                           Value newValue);
 
 template <typename T, typename C> using PropertySupplier = std::function<T(C*)>;
 
@@ -48,7 +48,7 @@ InstanceProperty def_property(std::string name, T C::* ref,
                 auto obj = std::dynamic_pointer_cast<C>(instance);
                 return obj.get()->*ref;
             },
-            [ref](std::shared_ptr<Instance> instance, Variant value) {
+            [ref](std::shared_ptr<Instance> instance, Value value) {
                 auto obj = std::dynamic_pointer_cast<C>(instance);
                 obj.get()->*ref = value.get<T>();
             },
@@ -61,8 +61,8 @@ InstanceProperty def_property(std::string name, T C::* ref, PropertyFlags flags,
                               MemberPropertyListener<C2> listener) {
     return def_property(name, ref, flags,
                         [listener](std::shared_ptr<Instance> instance,
-                                   std::string name, Variant oldValue,
-                                   Variant newValue) {
+                                   std::string name, Value oldValue,
+                                   Value newValue) {
                             auto obj = std::dynamic_pointer_cast<C>(instance);
                             (obj.get()->*listener)(name, oldValue, newValue);
                         });
@@ -82,7 +82,7 @@ InstanceProperty def_property(std::string name, PropertySupplier<T, C> supplier,
                 auto obj = std::dynamic_pointer_cast<C>(instance);
                 return supplier(obj.get());
             },
-            [](std::shared_ptr<Instance> instance, Variant value) {
+            [](std::shared_ptr<Instance> instance, Value value) {
                 Logger::fatalError("Property cannot be assigned");
                 panic();
             },

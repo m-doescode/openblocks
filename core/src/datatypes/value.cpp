@@ -7,7 +7,7 @@
 #include "datatypes/meta.h"
 #include "error/data.h"
 #include "logger.h"
-#include "variant.h"
+#include "value.h"
 
 [[noreturn]] inline void unreachable() {
 #if defined(_MSC_VER) && !defined(__clang__) // MSVC
@@ -17,14 +17,14 @@
 #endif
 }
 
-const TypeMeta Variant::GetTypeMeta() const {
+const TypeMeta Value::GetTypeMeta() const {
     return std::visit(
         [](auto&& value) { return type_meta_of<decltype(value)>(); }, wrapped);
 }
 
-const TypeDesc* Variant::GetType() const { return GetTypeMeta().descriptor; }
+const TypeDesc* Value::GetType() const { return GetTypeMeta().descriptor; }
 
-std::string Variant::ToString() const {
+std::string Value::ToString() const {
     if (!GetType()->pushLuaValue) {
         Logger::fatalErrorf("Data type %s does not implement toString",
                             GetType()->name.c_str());
@@ -32,7 +32,7 @@ std::string Variant::ToString() const {
     return GetType()->toString(*this);
 }
 
-void Variant::Serialize(pugi::xml_node node) const {
+void Value::Serialize(pugi::xml_node node) const {
     if (!GetType()->pushLuaValue) {
         Logger::fatalErrorf("Data type %s does not implement serializer",
                             GetType()->name.c_str());
@@ -40,7 +40,7 @@ void Variant::Serialize(pugi::xml_node node) const {
     GetType()->serialize(*this, node);
 }
 
-void Variant::PushLuaValue(lua_State* state) const {
+void Value::PushLuaValue(lua_State* state) const {
     if (!GetType()->pushLuaValue) {
         Logger::fatalErrorf("Data type %s does not implement pushLuaValue",
                             GetType()->name.c_str());
@@ -48,7 +48,7 @@ void Variant::PushLuaValue(lua_State* state) const {
     GetType()->pushLuaValue(*this, state);
 }
 
-result<Variant, DataParseError> Variant::Deserialize(pugi::xml_node node,
+result<Value, DataParseError> Value::Deserialize(pugi::xml_node node,
                                                      const TypeMeta type) {
     if (!type.descriptor->deserialize) {
         Logger::fatalErrorf("Data type %s does not implement deserialize",

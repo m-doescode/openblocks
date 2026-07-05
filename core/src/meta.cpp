@@ -53,7 +53,7 @@ std::map<std::type_index, TypeMeta> INTEGRAL_TYPE_META = {
     {index<int>(), &INT_TYPE},
     {index<float>(), &FLOAT_TYPE},
     {index<std::string>(), &STRING_TYPE},
-    {index<std::vector<Variant>>(), &ARRAY_TYPE},
+    {index<std::vector<Value>>(), &ARRAY_TYPE},
 
     // Complex types
     {index<Vector3>(), &Vector3::TYPE},

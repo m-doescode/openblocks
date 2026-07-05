@@ -18,7 +18,7 @@ def_property_apex(const InstanceType& typeMeta, std::string name, T C::* ref,
                 auto obj = std::dynamic_pointer_cast<C>(instance);
                 return obj.get()->*ref;
             },
-            [ref](std::shared_ptr<Instance> instance, Variant value) {
+            [ref](std::shared_ptr<Instance> instance, Value value) {
                 auto obj = std::dynamic_pointer_cast<C>(instance);
                 obj.get()->*ref = value.get<T>();
             },

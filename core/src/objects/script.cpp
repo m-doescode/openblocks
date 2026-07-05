@@ -3,7 +3,7 @@
 
 #include "common.h"
 #include "datatypes/ref.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "logger.h"
 #include "luaapis.h" // IWYU pragma: keep
 #include "objectmodel/property.h"

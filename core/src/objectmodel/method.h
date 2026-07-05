@@ -7,14 +7,14 @@
 #include <vector>
 
 #include "datatypes/meta.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "error/error.h"
 
 using MethodFlags = int;
 
-using GenericResult = std::variant<Variant, std::shared_ptr<Error>>;
+using GenericResult = std::variant<Value, std::shared_ptr<Error>>;
 using GenericMethod = std::function<GenericResult(std::shared_ptr<Instance> obj,
-                                                  std::vector<Variant> args)>;
+                                                  std::vector<Value> args)>;
 
 struct InstanceMethod {
     std::string name;
@@ -29,7 +29,7 @@ InstanceMethod def_method(std::string name, T (C::*func)(Args...)) {
     return {name,
             0,
             [func](std::shared_ptr<Instance> instance,
-                   std::vector<Variant> args) -> GenericResult {
+                   std::vector<Value> args) -> GenericResult {
                 auto obj = std::dynamic_pointer_cast<C>(instance);
 
                 if (args.size() < sizeof...(Args))

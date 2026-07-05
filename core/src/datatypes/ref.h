@@ -25,7 +25,7 @@ public:
     virtual void Serialize(pugi::xml_node node) const;
     virtual void PushLuaValue(lua_State*) const;
     static result<InstanceRef, DataParseError> Deserialize(pugi::xml_node node);
-    static result<Variant, LuaCastError> FromLuaValue(lua_State*, int idx);
+    static result<Value, LuaCastError> FromLuaValue(lua_State*, int idx);
 
     bool operator==(InstanceRef) const;
 };

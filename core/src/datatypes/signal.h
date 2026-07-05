@@ -26,7 +26,7 @@ protected:
 
     SignalConnection(std::weak_ptr<Signal> parent);
 
-    virtual void Call(std::vector<Variant>) = 0;
+    virtual void Call(std::vector<Value>) = 0;
     friend Signal;
 
 public:
@@ -37,15 +37,15 @@ public:
 };
 
 class CSignalConnection : public SignalConnection {
-    std::function<void(std::vector<Variant>)> function;
+    std::function<void(std::vector<Value>)> function;
 
     friend Signal;
 
 protected:
-    void Call(std::vector<Variant>) override;
+    void Call(std::vector<Value>) override;
 
 public:
-    CSignalConnection(std::function<void(std::vector<Variant>)>,
+    CSignalConnection(std::function<void(std::vector<Value>)>,
                       std::weak_ptr<Signal> parent);
     virtual ~CSignalConnection() = default;
 };
@@ -58,7 +58,7 @@ class LuaSignalConnection : public SignalConnection {
     friend Signal;
 
 protected:
-    void Call(std::vector<Variant>) override;
+    void Call(std::vector<Value>) override;
 
 public:
     LuaSignalConnection(lua_State*, std::weak_ptr<Signal> parent);
@@ -110,13 +110,13 @@ public:
     Signal& operator=(const Signal&) = delete;
 
     void DisconnectAll();
-    void Fire(std::vector<Variant> args);
+    void Fire(std::vector<Value> args);
     void Fire();
     SignalConnectionRef
-    Connect(std::function<void(std::vector<Variant>)> callback);
+    Connect(std::function<void(std::vector<Value>)> callback);
     SignalConnectionRef Connect(lua_State*);
     SignalConnectionRef
-    Once(std::function<void(std::vector<Variant>)> callback);
+    Once(std::function<void(std::vector<Value>)> callback);
     SignalConnectionRef Once(lua_State*);
     int Wait(lua_State*);
 };
@@ -143,7 +143,7 @@ public:
     virtual const std::string ToString() const;
     virtual void Serialize(pugi::xml_node node) const;
     virtual void PushLuaValue(lua_State*) const;
-    static result<Variant, LuaCastError> FromLuaValue(lua_State*, int idx);
+    static result<Value, LuaCastError> FromLuaValue(lua_State*, int idx);
 };
 
 class SignalConnectionRef {
@@ -162,5 +162,5 @@ public:
     virtual const std::string ToString() const;
     virtual void Serialize(pugi::xml_node node) const;
     virtual void PushLuaValue(lua_State*) const;
-    static result<Variant, LuaCastError> FromLuaValue(lua_State*, int idx);
+    static result<Value, LuaCastError> FromLuaValue(lua_State*, int idx);
 };

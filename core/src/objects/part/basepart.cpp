@@ -36,12 +36,12 @@ def_position_property(MemberPropertyListener<BasePart> listener) {
                 auto obj = std::dynamic_pointer_cast<BasePart>(instance);
                 return obj->cframe.Position();
             },
-            [](std::shared_ptr<Instance> instance, Variant value) {
+            [](std::shared_ptr<Instance> instance, Value value) {
                 auto obj = std::dynamic_pointer_cast<BasePart>(instance);
                 obj->cframe = obj->cframe.Rotation() + value.get<Vector3>();
             },
             [listener](std::shared_ptr<Instance> instance, std::string name,
-                       Variant oldValue, Variant newValue) {
+                       Value oldValue, Value newValue) {
                 auto obj = std::dynamic_pointer_cast<BasePart>(instance);
                 (obj.get()->*listener)(name, oldValue, newValue);
             }};
@@ -58,13 +58,13 @@ def_rotation_property(MemberPropertyListener<BasePart> listener) {
                 auto obj = std::dynamic_pointer_cast<BasePart>(instance);
                 return obj->cframe.Rotation().ToEulerAnglesXYZ();
             },
-            [](std::shared_ptr<Instance> instance, Variant value) {
+            [](std::shared_ptr<Instance> instance, Value value) {
                 auto obj = std::dynamic_pointer_cast<BasePart>(instance);
                 obj->cframe = CFrame::FromEulerAnglesXYZ(value.get<Vector3>()) +
                               obj->cframe.Position();
             },
             [listener](std::shared_ptr<Instance> instance, std::string name,
-                       Variant oldValue, Variant newValue) {
+                       Value oldValue, Value newValue) {
                 auto obj = std::dynamic_pointer_cast<BasePart>(instance);
                 (obj.get()->*listener)(name, oldValue, newValue);
             }};
@@ -179,7 +179,7 @@ void BasePart::OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) {
     oldWorkspace->RemoveBody(shared<BasePart>());
 }
 
-void BasePart::onUpdated(std::string property, Variant, Variant) {
+void BasePart::onUpdated(std::string property, Value, Value) {
     bool reset = property == "Position" || property == "Rotation" ||
                  property == "CFrame" || property == "Size" ||
                  property == "Shape";
@@ -200,7 +200,7 @@ void BasePart::onUpdated(std::string property, Variant, Variant) {
         BreakJoints();
 }
 
-void BasePart::onParamUpdated(std::string property, Variant, Variant) {
+void BasePart::onParamUpdated(std::string property, Value, Value) {
     // Send signal to joints to update themselves
     for (std::weak_ptr<JointInstance> joint : primaryJoints) {
         if (joint.expired())

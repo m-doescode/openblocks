@@ -8,7 +8,7 @@
 #include <pugixml.hpp>
 
 #include "datatypes/base.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "error/data.h"
 #include "vector.h"
 

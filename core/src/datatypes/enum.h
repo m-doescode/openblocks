@@ -36,7 +36,7 @@ public:
 
     std::string ToString() const;
     void PushLuaValue(lua_State*) const;
-    static result<Variant, LuaCastError> FromLuaValue(lua_State*, int);
+    static result<Value, LuaCastError> FromLuaValue(lua_State*, int);
 };
 
 class EnumItem {
@@ -63,5 +63,5 @@ public:
     static result<EnumItem, DataParseError> Deserialize(pugi::xml_node,
                                                         const TypeMeta);
     void PushLuaValue(lua_State*) const;
-    static result<Variant, LuaCastError> FromLuaValue(lua_State*, int);
+    static result<::Value, LuaCastError> FromLuaValue(lua_State*, int);
 };

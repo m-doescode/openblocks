@@ -5,12 +5,12 @@
 #include <pugixml.hpp>
 
 #include "cframe.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "datatypes/vector.h"
 #include "error/data.h"
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/euler_angles.hpp>
-// #include "variant.h" // IWYU pragma: keep
+// #include "value.h" // IWYU pragma: keep
 
 const CFrame CFrame::IDENTITY(glm::vec3(0, 0, 0), glm::mat3(1.f));
 const CFrame CFrame::YToZ(glm::vec3(0, 0, 0),

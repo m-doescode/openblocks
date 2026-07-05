@@ -58,8 +58,8 @@ protected:
     void
     OnAncestryChanged(nullable std::shared_ptr<Instance> child,
                       nullable std::shared_ptr<Instance> newParent) override;
-    void onUpdated(std::string, Variant, Variant);
-    void onParamUpdated(std::string, Variant, Variant);
+    void onUpdated(std::string, Value, Value);
+    void onParamUpdated(std::string, Value, Value);
 
     BasePart();
     BasePart(PartConstructParams params);

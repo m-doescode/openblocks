@@ -20,7 +20,7 @@
 using __VARIANT_TYPE =
     std::variant<std::monostate, bool, int, float, std::string, Vector3, CFrame,
                  Color3, InstanceRef, SignalRef, SignalConnectionRef, Enum,
-                 EnumItem, std::vector<Variant>>;
+                 EnumItem, std::vector<Value>>;
 
 // Is this a valid generic type
 template <typename T>
@@ -68,18 +68,18 @@ template <typename T>
 inline constexpr bool is_vector_type = is_vector_type_t<T>::value;
 
 template <typename T>
-std::enable_if_t<is_vector_type<T>, std::vector<Variant>>
+std::enable_if_t<is_vector_type<T>, std::vector<Value>>
 __to_variant(T& invec);
 template <typename T>
-std::enable_if_t<is_vector_type<T> && !std::is_same_v<T, std::vector<Variant>>,
+std::enable_if_t<is_vector_type<T> && !std::is_same_v<T, std::vector<Value>>,
                  T>
 __from_variant(__VARIANT_TYPE& wrapped);
 
-class Variant {
+class Value {
     __VARIANT_TYPE wrapped;
 
 public:
-    template <typename T> Variant(T obj) : wrapped(__to_variant(obj)) {}
+    template <typename T> Value(T obj) : wrapped(__to_variant(obj)) {}
     template <typename T> T get() { return __from_variant<T>(wrapped); }
     std::string ToString() const;
 
@@ -88,67 +88,67 @@ public:
 
     void Serialize(pugi::xml_node node) const;
     void PushLuaValue(lua_State* state) const;
-    static result<Variant, DataParseError> Deserialize(pugi::xml_node node,
+    static result<Value, DataParseError> Deserialize(pugi::xml_node node,
                                                        const TypeMeta);
 };
 
 template <typename T, typename R, typename... Args>
-std::function<R(Variant, Args...)> toVariantFunction(R (T::*f)(Args...)) {
+std::function<R(Value, Args...)> toVariantFunction(R (T::*f)(Args...)) {
     return
-        [f](Variant var, Args... args) { return (var.get<T>().*f)(args...); };
+        [f](Value var, Args... args) { return (var.get<T>().*f)(args...); };
 }
 
 template <typename T, typename R, typename... Args>
-std::function<R(Variant, Args...)> toVariantFunction(R (T::*f)(Args...) const) {
+std::function<R(Value, Args...)> toVariantFunction(R (T::*f)(Args...) const) {
     return
-        [f](Variant var, Args... args) { return (var.get<T>().*f)(args...); };
+        [f](Value var, Args... args) { return (var.get<T>().*f)(args...); };
 }
 
 template <typename T, typename... Args>
-std::function<Variant(Args...)> toVariantGenerator(T(f)(Args...)) {
-    return [f](Args... args) { return (Variant)f(args...); };
+std::function<Value(Args...)> toVariantGenerator(T(f)(Args...)) {
+    return [f](Args... args) { return (Value)f(args...); };
 }
 
 template <typename T, typename... Args, typename... E>
-std::function<result<Variant, E...>(Args...)>
+std::function<result<Value, E...>(Args...)>
 toVariantGenerator(result<T, E...>(f)(Args...)) {
-    return [f](Args... args) -> result<Variant, E...> {
+    return [f](Args... args) -> result<Value, E...> {
         auto result = f(args...);
         if (result.isSuccess())
-            return (Variant)(result.success().value());
+            return (Value)(result.success().value());
         return result.error().value();
     };
 }
 
 template <typename T, typename... Args, typename... E>
-std::function<result<Variant, E...>(Args..., const TypeMeta)>
+std::function<result<Value, E...>(Args..., const TypeMeta)>
 toVariantGeneratorNoMeta(result<T, E...>(f)(Args...)) {
-    return [f](Args... args, const TypeMeta) -> result<Variant, E...> {
+    return [f](Args... args, const TypeMeta) -> result<Value, E...> {
         auto result = f(args...);
         if (result.isSuccess())
-            return (Variant)(result.success().value());
+            return (Value)(result.success().value());
         return result.error().value();
     };
 }
 
 template <typename T>
-std::enable_if_t<is_vector_type<T>, std::vector<Variant>>
+std::enable_if_t<is_vector_type<T>, std::vector<Value>>
 __to_variant(T& invec) {
-    std::vector<Variant> outvec;
+    std::vector<Value> outvec;
 
     for (auto&& elem : invec) {
-        outvec.push_back(Variant(elem));
+        outvec.push_back(Value(elem));
     }
 
     return outvec;
 }
 
 template <typename T>
-std::enable_if_t<is_vector_type<T> && !std::is_same_v<T, std::vector<Variant>>,
+std::enable_if_t<is_vector_type<T> && !std::is_same_v<T, std::vector<Value>>,
                  T>
 __from_variant(__VARIANT_TYPE& wrapped) {
     using U = T::element_type;
-    std::vector<Variant>& invec = std::get<std::vector<Variant>>(wrapped);
+    std::vector<Value>& invec = std::get<std::vector<Value>>(wrapped);
     std::vector<U> outvec;
 
     for (auto&& elem : invec) {

@@ -12,7 +12,7 @@ class Camera : public Instance {
 
     friend CameraController;
 
-    void onChanged(std::string name, Variant oldValue, Variant newValue);
+    void onChanged(std::string name, Value oldValue, Value newValue);
     float pitch = 0, yaw = 0;
 
 public:

@@ -5,7 +5,7 @@
 #define __AUTOGEN_EXTRA_INCLUDES__
 #include "datatypes/vector.h"
 
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include <pugixml.hpp>
 #include "luaapis.h"
 
@@ -132,11 +132,11 @@ void Vector3::PushLuaValue(lua_State* L) const {
     lua_setmetatable(L, n+1);
 }
 
-result<Variant, LuaCastError> Vector3::FromLuaValue(lua_State* L, int idx) {
+result<Value, LuaCastError> Vector3::FromLuaValue(lua_State* L, int idx) {
     Vector3** userdata = (Vector3**) luaL_testudata(L, idx, "__mt_Vector3");
     if (userdata == nullptr)
         return LuaCastError(lua_typename(L, idx), "Vector3");
-    return Variant(**userdata);
+    return Value(**userdata);
 }
 
 static int data_Vector3_index(lua_State* L) {
@@ -193,11 +193,11 @@ static int data_Vector3__mul(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && lua_isnumber(L, 2)) {
         float arg0 = luaL_checknumber(L, 2);
-        Variant(*this_ * arg0).PushLuaValue(L);
+        Value(*this_ * arg0).PushLuaValue(L);
         return 1;
     } else if (n == 2 && luaL_testudata(L, 2, "__mt_Vector3")) {
         Vector3 arg0 = **(Vector3**)luaL_checkudata(L, 2, "__mt_Vector3");
-        Variant(*this_ * arg0).PushLuaValue(L);
+        Value(*this_ * arg0).PushLuaValue(L);
         return 1;
     }
 
@@ -209,7 +209,7 @@ static int data_Vector3__add(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_Vector3")) {
         Vector3 arg0 = **(Vector3**)luaL_checkudata(L, 2, "__mt_Vector3");
-        Variant(*this_ + arg0).PushLuaValue(L);
+        Value(*this_ + arg0).PushLuaValue(L);
         return 1;
     }
 
@@ -221,7 +221,7 @@ static int data_Vector3__sub(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_Vector3")) {
         Vector3 arg0 = **(Vector3**)luaL_checkudata(L, 2, "__mt_Vector3");
-        Variant(*this_ - arg0).PushLuaValue(L);
+        Value(*this_ - arg0).PushLuaValue(L);
         return 1;
     }
 
@@ -232,7 +232,7 @@ static int data_Vector3__unm(lua_State* L) {
     Vector3* this_ = *(Vector3**)luaL_checkudata(L, 1, "__mt_Vector3");
     int n = lua_gettop(L);
     if (n == 2) {
-        Variant(-*this_).PushLuaValue(L);
+        Value(-*this_).PushLuaValue(L);
         return 1;
     }
 
@@ -244,11 +244,11 @@ static int data_Vector3__div(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && lua_isnumber(L, 2)) {
         float arg0 = luaL_checknumber(L, 2);
-        Variant(*this_ / arg0).PushLuaValue(L);
+        Value(*this_ / arg0).PushLuaValue(L);
         return 1;
     } else if (n == 2 && luaL_testudata(L, 2, "__mt_Vector3")) {
         Vector3 arg0 = **(Vector3**)luaL_checkudata(L, 2, "__mt_Vector3");
-        Variant(*this_ / arg0).PushLuaValue(L);
+        Value(*this_ / arg0).PushLuaValue(L);
         return 1;
     }
 
@@ -260,7 +260,7 @@ static int data_Vector3__lt(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_Vector3")) {
         Vector3 arg0 = **(Vector3**)luaL_checkudata(L, 2, "__mt_Vector3");
-        Variant(*this_ < arg0).PushLuaValue(L);
+        Value(*this_ < arg0).PushLuaValue(L);
         return 1;
     }
 
@@ -272,7 +272,7 @@ static int data_Vector3__le(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_Vector3")) {
         Vector3 arg0 = **(Vector3**)luaL_checkudata(L, 2, "__mt_Vector3");
-        Variant(*this_ <= arg0).PushLuaValue(L);
+        Value(*this_ <= arg0).PushLuaValue(L);
         return 1;
     }
 
@@ -284,7 +284,7 @@ static int data_Vector3__eq(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_Vector3")) {
         Vector3 arg0 = **(Vector3**)luaL_checkudata(L, 2, "__mt_Vector3");
-        Variant(*this_ == arg0).PushLuaValue(L);
+        Value(*this_ == arg0).PushLuaValue(L);
         return 1;
     }
 

@@ -19,7 +19,7 @@
 #include "common.h"
 #include "datatypes/base.h"
 #include "datatypes/primitives.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "error/data.h"
 #include "mainwindow.h"
 #include "objects/base/member.h"
@@ -84,7 +84,7 @@ public:
                                              .toString()
                                              .toStdString();
         PropertyMeta meta = inst->GetPropertyMeta(propertyName).expect();
-        Variant currentValue = inst->GetProperty(propertyName).expect();
+        Value currentValue = inst->GetProperty(propertyName).expect();
 
         if (isComposite) {
             if (meta.type.descriptor == &Vector3::TYPE) {
@@ -199,7 +199,7 @@ public:
                                              .toString()
                                              .toStdString();
         PropertyMeta meta = inst->GetPropertyMeta(propertyName).expect();
-        Variant currentValue = inst->GetProperty(propertyName).expect();
+        Value currentValue = inst->GetProperty(propertyName).expect();
 
         if (isComposite) {
             if (meta.type.descriptor == &Vector3::TYPE) {
@@ -282,7 +282,7 @@ public:
                                              .toStdString();
         PropertyMeta meta = inst->GetPropertyMeta(propertyName).expect();
 
-        Variant oldValue = inst->GetProperty(propertyName).expect();
+        Value oldValue = inst->GetProperty(propertyName).expect();
 
         if (isComposite) {
             if (meta.type.descriptor == &Vector3::TYPE) {
@@ -346,12 +346,12 @@ public:
         } else if (meta.type.descriptor->fromString) {
             QLineEdit* lineEdit = dynamic_cast<QLineEdit*>(editor);
 
-            result<Variant, DataParseError> parsedResult =
+            result<Value, DataParseError> parsedResult =
                 meta.type.descriptor->fromString(lineEdit->text().toStdString(),
                                                  meta.type);
             if (!parsedResult)
                 return;
-            Variant parsedValue = parsedResult.expect();
+            Value parsedValue = parsedResult.expect();
             inst->SetProperty(propertyName, parsedValue).expect();
             model->setData(index,
                            QString::fromStdString(parsedValue.ToString()));
@@ -359,7 +359,7 @@ public:
                                            meta.type.descriptor, parsedValue);
         }
 
-        Variant newValue = inst->GetProperty(propertyName).expect();
+        Value newValue = inst->GetProperty(propertyName).expect();
         view->undoManager->PushState(
             {UndoStatePropertyChanged{inst, propertyName, oldValue, newValue}});
     }
@@ -459,7 +459,7 @@ void PropertiesView::setSelected(nullable std::shared_ptr<Instance> instance) {
 
     for (std::string property : properties) {
         PropertyMeta meta = inst->GetPropertyMeta(property).expect();
-        Variant currentValue = inst->GetProperty(property).expect();
+        Value currentValue = inst->GetProperty(property).expect();
 
         if (meta.type.descriptor == &CFrame::TYPE || meta.flags & PROP_HIDDEN)
             continue;
@@ -546,7 +546,7 @@ void PropertiesView::propertyChanged(QTreeWidgetItem* item, int column) {
 
 void PropertiesView::rebuildCompositeProperty(QTreeWidgetItem* item,
                                               const TypeDesc* type,
-                                              Variant value) {
+                                              Value value) {
     if (type == &Vector3::TYPE) {
         // https://forum.qt.io/post/266837
         foreach (auto i, item->takeChildren())
@@ -576,7 +576,7 @@ void PropertiesView::rebuildCompositeProperty(QTreeWidgetItem* item,
 
 // static auto lastUpdateTime = std::chrono::steady_clock::now();
 void PropertiesView::onPropertyUpdated(std::shared_ptr<Instance> inst,
-                                       std::string property, Variant newValue) {
+                                       std::string property, Value newValue) {
     // if (!currentInstance || currentInstance->expired() || instance !=
     // currentInstance->lock()) return; if
     // (std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()
@@ -584,7 +584,7 @@ void PropertiesView::onPropertyUpdated(std::shared_ptr<Instance> inst,
     // std::chrono::steady_clock::now();
 
     PropertyMeta meta = inst->GetPropertyMeta(property).expect();
-    Variant currentValue = inst->GetProperty(property).expect();
+    Value currentValue = inst->GetProperty(property).expect();
 
     if (meta.type.descriptor == &CFrame::TYPE)
         return;

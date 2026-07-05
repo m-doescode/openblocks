@@ -1,7 +1,7 @@
 #include <pugixml.hpp>
 
 #include "datatypes/base.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "enum.h"
 #include "error/data.h"
 

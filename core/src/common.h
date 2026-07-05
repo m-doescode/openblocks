@@ -17,7 +17,7 @@ typedef std::function<void(std::shared_ptr<Instance> object,
                            nullable std::shared_ptr<Instance> newParent)>
     HierarchyPostUpdateHandler;
 typedef std::function<void(std::shared_ptr<Instance> instance,
-                           std::string property, Variant newValue)>
+                           std::string property, Value newValue)>
     PropertyUpdateHandler;
 
 // TEMPORARY COMMON DATA FOR VARIOUS INTERNAL COMPONENTS
@@ -33,5 +33,5 @@ extern std::optional<HierarchyPostUpdateHandler> hierarchyPostUpdateHandler;
 extern Handles editorToolHandles;
 
 void sendPropertyUpdatedSignal(std::shared_ptr<Instance> instance,
-                               std::string property, Variant newValue);
+                               std::string property, Value newValue);
 void addPropertyUpdateListener(PropertyUpdateHandler handler);

@@ -5,7 +5,7 @@
 #define __AUTOGEN_EXTRA_INCLUDES__
 #include "datatypes/enum.h"
 
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include <pugixml.hpp>
 #include "luaapis.h"
 
@@ -36,11 +36,11 @@ void Enum::PushLuaValue(lua_State* L) const {
     lua_setmetatable(L, n+1);
 }
 
-result<Variant, LuaCastError> Enum::FromLuaValue(lua_State* L, int idx) {
+result<Value, LuaCastError> Enum::FromLuaValue(lua_State* L, int idx) {
     Enum** userdata = (Enum**) luaL_testudata(L, idx, "__mt_Enum");
     if (userdata == nullptr)
         return LuaCastError(lua_typename(L, idx), "Enum");
-    return Variant(**userdata);
+    return Value(**userdata);
 }
 
 static int data_Enum_index(lua_State* L) {
@@ -73,7 +73,7 @@ static int data_Enum__eq(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_Enum")) {
         Enum arg0 = **(Enum**)luaL_checkudata(L, 2, "__mt_Enum");
-        Variant(*this_ == arg0).PushLuaValue(L);
+        Value(*this_ == arg0).PushLuaValue(L);
         return 1;
     }
 
@@ -83,7 +83,7 @@ static int data_Enum__eq(lua_State* L) {
 #define __AUTOGEN_EXTRA_INCLUDES__
 #include "datatypes/enum.h"
 
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include <pugixml.hpp>
 #include "luaapis.h"
 
@@ -116,11 +116,11 @@ void EnumItem::PushLuaValue(lua_State* L) const {
     lua_setmetatable(L, n+1);
 }
 
-result<Variant, LuaCastError> EnumItem::FromLuaValue(lua_State* L, int idx) {
+result<Value, LuaCastError> EnumItem::FromLuaValue(lua_State* L, int idx) {
     EnumItem** userdata = (EnumItem**) luaL_testudata(L, idx, "__mt_EnumItem");
     if (userdata == nullptr)
         return LuaCastError(lua_typename(L, idx), "EnumItem");
-    return Variant(**userdata);
+    return ::Value(**userdata);
 }
 
 static int data_EnumItem_index(lua_State* L) {
@@ -153,7 +153,7 @@ static int data_EnumItem__eq(lua_State* L) {
     int n = lua_gettop(L);
     if (n == 2 && luaL_testudata(L, 2, "__mt_EnumItem")) {
         EnumItem arg0 = **(EnumItem**)luaL_checkudata(L, 2, "__mt_EnumItem");
-        Variant(*this_ == arg0).PushLuaValue(L);
+        Value(*this_ == arg0).PushLuaValue(L);
         return 1;
     }
 

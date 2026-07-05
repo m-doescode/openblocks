@@ -12,7 +12,7 @@
 public:                                                                        \
     static const TypeDesc TYPE;                                                \
     virtual void PushLuaValue(lua_State*) const;                               \
-    static result<Variant, LuaCastError> FromLuaValue(lua_State*, int idx);    \
+    static result<Value, LuaCastError> FromLuaValue(lua_State*, int idx);    \
                                                                                \
 private:
 
@@ -24,20 +24,20 @@ namespace pugi {
 class xml_node;
 };
 
-class Variant;
+class Value;
 struct TypeMeta;
 
-typedef std::function<void(Variant, pugi::xml_node)> Serialize;
-typedef std::function<result<Variant, DataParseError>(pugi::xml_node,
+typedef std::function<void(Value, pugi::xml_node)> Serialize;
+typedef std::function<result<Value, DataParseError>(pugi::xml_node,
                                                       const TypeMeta)>
     Deserialize;
-typedef std::function<std::string(Variant)> ToString;
-typedef std::function<result<Variant, DataParseError>(std::string,
+typedef std::function<std::string(Value)> ToString;
+typedef std::function<result<Value, DataParseError>(std::string,
                                                       const TypeMeta)>
     FromString;
-typedef std::function<result<Variant, LuaCastError>(lua_State*, int idx)>
+typedef std::function<result<Value, LuaCastError>(lua_State*, int idx)>
     FromLuaValue;
-typedef std::function<void(Variant self, lua_State*)> PushLuaValue;
+typedef std::function<void(Value self, lua_State*)> PushLuaValue;
 
 // Describes a concrete type
 struct TypeDesc {

@@ -26,7 +26,7 @@ protected:
 
     nullable std::shared_ptr<Workspace>
         workspaceOfPart(std::shared_ptr<BasePart>);
-    inline void onUpdated(std::string property, Variant, Variant) { Update(); };
+    inline void onUpdated(std::string property, Value, Value) { Update(); };
 
     virtual void buildJoint() = 0;
     virtual bool isDrivenJoint();

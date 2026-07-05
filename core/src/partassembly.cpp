@@ -5,7 +5,7 @@
 
 #include "common.h"
 #include "datatypes/cframe.h"
-#include "datatypes/variant.h"
+#include "datatypes/value.h"
 #include "datatypes/vector.h"
 #include "math_helper.h"
 #include "objects/base/instance.h"
@@ -79,7 +79,7 @@ void PartAssembly::SetOrigin(CFrame newOrigin) {
         part->velocity = Vector3(0); // Reset velocity
         part->UpdateProperty("CFrame");
         part->UpdateProperty("Velocity");
-        // sendPropertyUpdatedSignal(part, "CFrame", Variant(part->cframe));
+        // sendPropertyUpdatedSignal(part, "CFrame", Value(part->cframe));
     }
 
     _assemblyOrigin = newOrigin;
@@ -93,10 +93,10 @@ void PartAssembly::TransformBy(CFrame transform) {
         part->UpdateProperty("Position");
         part->UpdateProperty("Rotation");
         part->UpdateProperty("Velocity");
-        sendPropertyUpdatedSignal(part, "CFrame", Variant(part->cframe));
-        sendPropertyUpdatedSignal(part, "Position", Variant(part->cframe));
-        sendPropertyUpdatedSignal(part, "Rotation", Variant(part->cframe));
-        sendPropertyUpdatedSignal(part, "Velocity", Variant(part->cframe));
+        sendPropertyUpdatedSignal(part, "CFrame", Value(part->cframe));
+        sendPropertyUpdatedSignal(part, "Position", Value(part->cframe));
+        sendPropertyUpdatedSignal(part, "Rotation", Value(part->cframe));
+        sendPropertyUpdatedSignal(part, "Velocity", Value(part->cframe));
     }
 
     _assemblyOrigin = transform * _assemblyOrigin;
@@ -108,7 +108,7 @@ void PartAssembly::Scale(Vector3 newSize, bool scaleUp) {
          parts[0]->CastTo<Part>().expect()->shape != PartType::Ball)) {
         parts[0]->size = newSize;
         parts[0]->UpdateProperty("Size");
-        sendPropertyUpdatedSignal(parts[0], "Size", Variant(parts[0]->size));
+        sendPropertyUpdatedSignal(parts[0], "Size", Value(parts[0]->size));
         _size = _bounds = newSize;
         return;
     }
@@ -124,12 +124,12 @@ void PartAssembly::Scale(Vector3 newSize, bool scaleUp) {
         part->UpdateProperty("CFrame");
         part->UpdateProperty("Position");
         part->UpdateProperty("Rotation");
-        sendPropertyUpdatedSignal(part, "CFrame", Variant(part->cframe));
-        sendPropertyUpdatedSignal(part, "Position", Variant(part->cframe));
-        sendPropertyUpdatedSignal(part, "Rotation", Variant(part->cframe));
+        sendPropertyUpdatedSignal(part, "CFrame", Value(part->cframe));
+        sendPropertyUpdatedSignal(part, "Position", Value(part->cframe));
+        sendPropertyUpdatedSignal(part, "Rotation", Value(part->cframe));
         part->size *= factor;
         part->UpdateProperty("Size");
-        sendPropertyUpdatedSignal(part, "Size", Variant(part->size));
+        sendPropertyUpdatedSignal(part, "Size", Value(part->size));
     }
 
     _size = _bounds = _bounds * factor;

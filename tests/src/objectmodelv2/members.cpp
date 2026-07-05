@@ -19,7 +19,7 @@ public:
     TestInstance() {}
 
 private:
-    void onUpdate(std::string name, Variant, Variant) { updated = true; }
+    void onUpdate(std::string name, Value, Value) { updated = true; }
 
     static const InstanceType __buildType() {
         return make_instance_type<TestInstance>(
