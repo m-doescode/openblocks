@@ -47,7 +47,7 @@ std::map<std::type_index, const Enum*> ENUM_TYPE = {
 // DECLTYPE(SignalConnectionRef);
 
 std::map<std::type_index, TypeMeta> INTEGRAL_TYPE_META = {
-    {index<std::monostate>(), &NULL_TYPE},
+    {index<std::nullptr_t>(), &NULL_TYPE},
     {index<void>(), &NULL_TYPE},
     {index<bool>(), &BOOL_TYPE},
     {index<int>(), &INT_TYPE},

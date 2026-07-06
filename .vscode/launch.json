@@ -8,22 +8,31 @@
             "type": "gdb",
             "request": "launch",
             "name": "Debug (gdb)",
-            "program": "${workspaceFolder}/build/bin/editor",
+            "target": "${workspaceFolder}/build/bin/editor",
             "cwd": "${workspaceFolder}",
         },
         {
             "type": "gdb",
             "request": "launch",
             "name": "Debug client (gdb)",
-            "program": "${workspaceFolder}/build/client/openblocks-client",
+            "target": "${workspaceFolder}/build/client/openblocks-client",
             "cwd": "${workspaceFolder}",
         },
         {
             "type": "gdb",
             "request": "launch",
             "name": "Debug tests (gdb)",
-            "program": "${workspaceFolder}/build/tests/openblocks-test",
+            "target": "${workspaceFolder}/build/tests/openblocks-test",
             "cwd": "${workspaceFolder}",
+        },
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug tests (lldb)",
+            "program": "${workspaceFolder}/build/tests/openblocks-test",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "buildDebug"
         },
         {
             "type": "lldb",
@@ -34,14 +43,5 @@
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "buildDebug"
         },
-        {
-            "type": "lldb",
-            "request": "launch",
-            "name": "Debug",
-            "program": "${workspaceFolder}/build/tests/openblocks-test",
-            "args": [],
-            "cwd": "${workspaceFolder}",
-            "preLaunchTask": "buildDebug"
-        }
     ]
 }

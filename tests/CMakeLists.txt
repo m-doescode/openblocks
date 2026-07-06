@@ -19,6 +19,7 @@ target_sources(openblocks-test PRIVATE
     src/objectmodelv2/members.cpp
     src/objectmodelv2/categories.cpp
     src/objectmodelv2/inheritance.cpp
+    src/reflect/value.cpp
 )
 
 target_link_libraries(openblocks-test PRIVATE openblocks::core Catch2::Catch2WithMain)

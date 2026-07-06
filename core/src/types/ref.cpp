@@ -287,18 +287,18 @@ static int inst_methodcall(lua_State* L) {
 
     if (obj == nullptr) {
         return luaL_error(L, "Missing self argument to method %s\n",
-                          key.c_str());
+                        key.c_str());
     }
 
     auto type = obj->GetType();
     InstanceMethod& method =
         type.methods[key]; // We assume that the method is valid, because this
-                           // comes from (safe C code)
+                        // comes from (safe C code)
 
     // Collect args
     std::vector<Value> args;
     for (int i = 0;
-         i <= (lua_gettop(L) - 2) || i < (int)method.paramTypes.size(); i++) {
+        i <= (lua_gettop(L) - 2) || i < (int)method.paramTypes.size(); i++) {
         int idx = i + 2;
         TypeMeta& meta = method.paramTypes[i];
         auto result = meta.descriptor->fromLuaValue(L, idx);

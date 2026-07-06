@@ -40,7 +40,6 @@ result<Value, DataParseError> Value::Deserialize(pugi::xml_node node,
 }
 
 void Value::PushLuaValue(lua_State* state) const {
-    auto panama = getTypeMeta(*this).descriptor;
     if (!getTypeMeta(*this).descriptor->pushLuaValue) {
         Logger::fatalErrorf("Data type %s does not implement pushLuaValue",
                             getTypeMeta(*this).descriptor->name.c_str());
