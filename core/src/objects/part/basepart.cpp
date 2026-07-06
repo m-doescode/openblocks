@@ -34,7 +34,7 @@ def_position_property(MemberPropertyListener<BasePart> listener) {
 
             [](std::shared_ptr<Instance> instance) {
                 auto obj = std::dynamic_pointer_cast<BasePart>(instance);
-                return obj->cframe.Position();
+                return Value::from(obj->cframe.Position());
             },
             [](std::shared_ptr<Instance> instance, Value value) {
                 auto obj = std::dynamic_pointer_cast<BasePart>(instance);
@@ -56,7 +56,7 @@ def_rotation_property(MemberPropertyListener<BasePart> listener) {
 
             [](std::shared_ptr<Instance> instance) {
                 auto obj = std::dynamic_pointer_cast<BasePart>(instance);
-                return obj->cframe.Rotation().ToEulerAnglesXYZ();
+                return Value::from(obj->cframe.Rotation().ToEulerAnglesXYZ());
             },
             [](std::shared_ptr<Instance> instance, Value value) {
                 auto obj = std::dynamic_pointer_cast<BasePart>(instance);

@@ -32,7 +32,7 @@ test-v: build
     ctest --test-dir=build --rerun-failed --output-on-failure
     
 test-dbg: build
-    gdb -q ./build/bin/obtest
+    gdb -q ./build/tests/openblocks-test
 
 # See cmake/mingw-w64-x86_64.cmake
 # This is necessary so Wine and Qt can find the standard library DLLs when compiling tests

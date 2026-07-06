@@ -200,7 +200,7 @@ static int inst_index(lua_State* L) {
 
     // Read signal
     if (type.signalSources.count(key)) {
-        Value value = SignalRef(type.signalSources.at(key).getter(inst));
+        Value value(SignalRef(type.signalSources.at(key).getter(inst)));
         value.PushLuaValue(L);
         return 1;
     }

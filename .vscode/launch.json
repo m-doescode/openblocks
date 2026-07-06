@@ -22,7 +22,7 @@
             "type": "gdb",
             "request": "launch",
             "name": "Debug tests (gdb)",
-            "program": "${workspaceFolder}/build/bin/obtest",
+            "program": "${workspaceFolder}/build/tests/openblocks-test",
             "cwd": "${workspaceFolder}",
         },
         {
@@ -30,6 +30,15 @@
             "request": "launch",
             "name": "Debug",
             "program": "${workspaceFolder}/build/bin/editor",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "buildDebug"
+        },
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug",
+            "program": "${workspaceFolder}/build/tests/openblocks-test",
             "args": [],
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "buildDebug"

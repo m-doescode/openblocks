@@ -80,7 +80,7 @@ InstanceProperty def_property(std::string name, PropertySupplier<T, C> supplier,
 
             [supplier](std::shared_ptr<Instance> instance) {
                 auto obj = std::dynamic_pointer_cast<C>(instance);
-                return supplier(obj.get());
+                return Value::from(supplier(obj.get()));
             },
             [](std::shared_ptr<Instance> instance, Value value) {
                 Logger::fatalError("Property cannot be assigned");

@@ -297,7 +297,7 @@ public:
                     : componentName == "Z" ? Vector3(prev.X(), prev.Y(), value)
                                            : prev;
 
-                inst->SetProperty(propertyName, newVector).expect();
+                inst->SetProperty(propertyName, Value::from(newVector)).expect();
                 // SetProperty above already causes the composite to be rebuilt.
                 // So we get rid of it here to prevent errors
                 // view->rebuildCompositeProperty(view->itemFromIndex(index.parent()),
@@ -311,17 +311,17 @@ public:
         if (meta.type.descriptor == &FLOAT_TYPE) {
             QDoubleSpinBox* spinBox = dynamic_cast<QDoubleSpinBox*>(editor);
 
-            inst->SetProperty(propertyName, (float)spinBox->value()).expect();
+            inst->SetProperty(propertyName, Value::from((float)spinBox->value())).expect();
             model->setData(index, spinBox->value());
         } else if (meta.type.descriptor == &INT_TYPE) {
             QSpinBox* spinBox = dynamic_cast<QSpinBox*>(editor);
 
-            inst->SetProperty(propertyName, (int)spinBox->value()).expect();
+            inst->SetProperty(propertyName, Value::from((int)spinBox->value())).expect();
             model->setData(index, spinBox->value());
         } else if (meta.type.descriptor == &STRING_TYPE) {
             QLineEdit* lineEdit = dynamic_cast<QLineEdit*>(editor);
 
-            inst->SetProperty(propertyName, lineEdit->text().toStdString())
+            inst->SetProperty(propertyName, Value::from(lineEdit->text().toStdString()))
                 .expect();
             model->setData(index, lineEdit->text());
         } else if (meta.type.descriptor == &Color3::TYPE) {
@@ -329,7 +329,7 @@ public:
 
             QColor color = colorDialog->currentColor();
             Color3 color3(color.redF(), color.greenF(), color.blueF());
-            inst->SetProperty(propertyName, color3).expect();
+            inst->SetProperty(propertyName, Value::from(color3)).expect();
             model->setData(index, QString::fromStdString(color3.ToString()),
                            Qt::DisplayRole);
             model->setData(index, color, Qt::DecorationRole);
@@ -339,7 +339,7 @@ public:
             std::vector<EnumItem> siblingItems =
                 meta.type.enum_->GetEnumItems();
             EnumItem newItem = siblingItems[comboBox->currentIndex()];
-            inst->SetProperty(propertyName, newItem)
+            inst->SetProperty(propertyName, Value::from(newItem))
                 .expect("Failed to set enum value in properties pane");
             model->setData(index, QString::fromStdString(newItem.Name()),
                            Qt::DisplayRole);
@@ -536,11 +536,11 @@ void PropertiesView::propertyChanged(QTreeWidgetItem* item, int column) {
     PropertyMeta meta = inst->GetPropertyMeta(propertyName).expect();
 
     if (meta.type.descriptor == &BOOL_TYPE) {
-        inst->SetProperty(propertyName, item->checkState(1) == Qt::Checked)
+        inst->SetProperty(propertyName, Value::from(item->checkState(1) == Qt::Checked))
             .expect();
         undoManager->PushState({UndoStatePropertyChanged{
-            inst, propertyName, item->checkState(1) != Qt::Checked,
-            item->checkState(1) == Qt::Checked}});
+            inst, propertyName, Value::from(item->checkState(1) != Qt::Checked),
+            Value::from(item->checkState(1) == Qt::Checked)}});
     }
 }
 

@@ -625,10 +625,10 @@ bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
             EnumType::SurfaceType.FromValue((int)surface).value();
         EnumItem oldSurface =
             part->GetProperty(surfacePropertyName).expect().get<EnumItem>();
-        part->SetProperty(surfacePropertyName, newSurface).expect();
+        part->SetProperty(surfacePropertyName, Value::from(newSurface)).expect();
 
         M_mainWindow->undoManager.PushState({UndoStatePropertyChanged{
-            part, surfacePropertyName, oldSurface, newSurface}});
+            part, surfacePropertyName, Value::from(oldSurface), Value::from(newSurface)}});
 
         if (mainWindow()->editSoundEffects &&
             resolveAssetPath("assets/excluded/electronicpingshort.wav") != "")
@@ -733,13 +733,13 @@ void MainGLWidget::mouseReleaseEvent(QMouseEvent* evt) {
 
         for (auto t : initialTransforms) {
             historyState.push_back(UndoStatePropertyChanged{
-                t.part, "CFrame", t.cframe, t.part->cframe});
+                t.part, "CFrame", Value::from(t.cframe), Value::from(t.part->cframe)});
             historyState.push_back(
-                UndoStatePropertyChanged{t.part, "Size", t.size, t.part->size});
+                UndoStatePropertyChanged{t.part, "Size", Value::from(t.size), Value::from(t.part->size)});
             historyState.push_back(UndoStatePropertyChanged{
-                t.part, "Velocity", t.velocity, t.part->velocity});
+                t.part, "Velocity", Value::from(t.velocity), Value::from(t.part->velocity)});
             historyState.push_back(UndoStatePropertyChanged{
-                t.part, "RotVelocity", t.rotVelocity, t.part->rotVelocity});
+                t.part, "RotVelocity", Value::from(t.rotVelocity), Value::from(t.part->rotVelocity)});
         }
 
         M_mainWindow->undoManager.PushState(historyState);

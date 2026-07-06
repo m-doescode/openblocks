@@ -60,7 +60,7 @@ TEST_CASE("Introspection") {
         auto zProp = type.properties["z"];
         REQUIRE(zProp.name == "z");
 
-        xProp.setter(testInstance, 456);
+        xProp.setter(testInstance, Value::from(456));
         yProp.setter(testInstance, Value::from("Foo, bar!"));
 
         REQUIRE(testInstance->x == 456);
@@ -71,7 +71,7 @@ TEST_CASE("Introspection") {
         REQUIRE(zProp.listener != std::nullopt);
 
         REQUIRE(testInstance->updated == false);
-        zProp.listener.value()(testInstance, "z", 123, 456);
+        zProp.listener.value()(testInstance, "z", Value::from(123), Value::from(456));
         REQUIRE(testInstance->updated == true);
     }
 

@@ -111,12 +111,12 @@ template <typename _Type> Value Value::from(const _Type& inVal) {
         vec.reserve(inVal.size());
         std::transform(inVal.begin(), inVal.end(), vec.begin(),
                        [](auto& item) { return from(item); });
-        return vec;
+        return Value(vec);
     } else if constexpr (std::is_enum_v<_Type>) { // Enums
         const Enum& type = enum_type_of_t<_Type>().value;
         int enumValue = static_cast<int>(inVal);
 
-        return type.FromValue(enumValue).value();
+        return Value(type.FromValue(enumValue).value());
     } else {
         static_assert(false, "No known conversion to this type");
     }

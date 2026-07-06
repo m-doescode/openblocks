@@ -49,7 +49,7 @@ struct Value : ValueVariantType {
     inline Value() : variant(nullptr) {}
     // TODO: Make passing a null shared_ptr here an error
     template <typename _Type>
-    Value(const _Type& value)
+    explicit Value(const _Type& value)
         requires(VariantContainsType<_Type, ValueVariantType>::value)
         : variant(value) {}
 

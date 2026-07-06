@@ -47,7 +47,6 @@ InstanceProperty def_parent_property(const InstanceType& typeMeta) {
             [](std::shared_ptr<Instance> instance, Value value) {
                 instance->SetParent(value.to<std::shared_ptr<Instance>>());
             },
-            
             std::nullopt};
 }
 
@@ -411,7 +410,7 @@ void Instance::UpdateProperty(std::string name) {
     auto&& prop = GetType().properties.at(name);
     if (prop.listener)
         // TODO: Replace this, because this isn't really great
-        prop.listener.value()(shared_from_this(), name, nullptr, nullptr);
+        prop.listener.value()(shared_from_this(), name, Value(), Value());
 }
 
 std::vector<std::string> Instance::GetProperties() {
