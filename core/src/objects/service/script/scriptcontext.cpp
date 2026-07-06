@@ -25,6 +25,7 @@ int g_delay(lua_State*);
 int g_tick(lua_State*);
 static int g_print(lua_State*);
 static int g_require(lua_State*);
+static int wrapexcept(lua_State *L, lua_CFunction f);
 static const luaL_Reg luaglobals[] = {
     {"print", g_print}, {"require", g_require}, {NULL, NULL} /* end of array */
 };
@@ -59,6 +60,11 @@ void ScriptContext::InitService() {
     // luaopen_package(state);
     // luaopen_debug(state);
     luaopen_bit(state);
+
+    // Add exception wrapper
+    lua_pushlightuserdata(state, (void*)wrapexcept);
+    luaJIT_setmode(state, -1, LUAJIT_MODE_WRAPCFUNC | LUAJIT_MODE_ON);
+    lua_pop(state, 1);
 
     Vector3::PushLuaLibrary(state);
     CFrame::PushLuaLibrary(state);
@@ -267,4 +273,13 @@ int g_tick(lua_State* L) {
 
     lua_pushnumber(L, secs);
     return 1;
+}
+
+static int wrapexcept(lua_State *L, lua_CFunction f) {
+    try {
+        return f(L);
+    } catch (const std::exception& e) {
+        Logger::fatalError(e.what());
+        panic();
+    }
 }
