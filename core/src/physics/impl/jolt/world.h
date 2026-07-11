@@ -3,11 +3,17 @@
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 
+#include "physics/impl/jolt/filter.h"
 #include "physics/world.h"
 
 namespace physics::jolt {
 class PhysicsWorldImpl : public PhysicsWorld {
     JPH::PhysicsSystem* system;
+
+    // Filters
+    BroadPhaseLayerInterface broadLayers;
+    ObjectLayerPairFilter objectLayerFilter;
+    ObjectBroadPhaseFilter objectBroadFilter;
     
 public:
     PhysicsWorldImpl();

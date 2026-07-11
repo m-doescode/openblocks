@@ -1,22 +1,50 @@
-#include "world.h"
+#include <Jolt/Jolt.h>
+#include <Jolt/Physics/Body/BodyInterface.h>
+#include <Jolt/Physics/Body/BodyType.h>
 
+#include "body.h"
 #include "objects/part/basepart.h"
+#include "physics.h"
+#include "world.h"
 
 using namespace physics;
 using namespace physics::jolt;
 
+constexpr int maxBodies = 4096;
+constexpr int maxBodyPairs = 4096;
+constexpr int maxContactContraints = 4096;
+
 PhysicsWorldImpl::PhysicsWorldImpl() {
     system = new JPH::PhysicsSystem();
+    system->Init(maxBodies, 0, maxBodyPairs, maxContactContraints, broadLayers,
+                 objectBroadFilter, objectLayerFilter);
+    system->SetGravity(JPH::Vec3(0, -196, 0));
+
+    // JPH::PhysicsSettings settings = system->GetPhysicsSettings();
+    // system->SetPhysicsSettings(settings);
 }
 
-PhysicsWorldImpl::~PhysicsWorldImpl() {
-
-}
+PhysicsWorldImpl::~PhysicsWorldImpl() { delete system; }
 
 void PhysicsWorldImpl::Step(float deltaTime) {
+    // Depending on the load, it may be necessary to call this with a differing
+    // collision step count 5 seems to be a good number supporting the high
+    // gravity
+    system->Update(deltaTime, 5, allocator, jobSystem);
 
+    JPH::BodyInterface& bodyIntf = system->GetBodyInterface();
+
+    // Only update active parts
+    JPH::BodyIDVector bodies;
+    system->GetActiveBodies(JPH::EBodyType::RigidBody, bodies);
+    for (JPH::BodyID bodyId : bodies) {
+        PhysicsBody& body =
+            *reinterpret_cast<PhysicsBody*>(bodyIntf.GetUserData(bodyId));
+
+        // TODO: (tgr) Sync with constituent parts
+    }
 }
 
 void PhysicsWorldImpl::MarkAssemblyDirty(std::shared_ptr<BasePart> part) {
-    //part.GetConnectedParts();
+    // part.GetConnectedParts();
 }
