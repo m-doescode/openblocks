@@ -7,6 +7,7 @@
 #include "objects/joint/jointinstance.h"
 #include "objects/part/basepart.h"
 #include "objects/service/jointsservice.h"
+#include "physics/world.h"
 #include "types/ref.h"
 #include "workspace.h"
 
@@ -21,7 +22,7 @@ InstanceType Workspace::__buildType() {
         def_property("CurrentCamera", &Workspace::currentCamera));
 }
 
-Workspace::Workspace() {}
+Workspace::Workspace() : _physicsWorld(physics::PhysicsWorld::create()) {}
 
 Workspace::~Workspace() = default;
 

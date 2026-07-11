@@ -9,6 +9,7 @@
 #include "objectmodel/macro.h"
 #include "objects/base/service.h"
 #include "objects/camera.h"
+#include "physics/world.h"
 #include "rendering/frustum.h"
 
 class BasePart;
@@ -32,6 +33,8 @@ class Workspace : public Service {
     std::queue<ContactItem> contactQueue;
     std::mutex contactQueueLock;
 
+    std::shared_ptr<physics::PhysicsWorld> _physicsWorld;
+
 protected:
     bool initialized = false;
 
@@ -48,6 +51,8 @@ public:
     std::weak_ptr<Camera> currentCamera;
 
     std::shared_ptr<Camera> GetCamera();
+
+    inline std::shared_ptr<physics::PhysicsWorld> physicsWorld() { return _physicsWorld; };
 
     // static inline std::shared_ptr<Workspace> New() { return
     // new_instance<Workspace>(); };

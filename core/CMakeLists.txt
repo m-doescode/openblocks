@@ -54,6 +54,12 @@ target_sources(openblocks-core PRIVATE
     src/objects/part/basepart.cpp
     src/objects/part/wedgepart.cpp
     src/partassembly.cpp
+
+    # Physics
+    src/physics/impl/jolt/physics.cpp
+    src/physics/impl/jolt/world.cpp
+    src/physics/world.cpp
+    src/physics/physics.cpp
     
     # Other objects
     src/objects/camera.cpp
@@ -98,5 +104,5 @@ target_sources(openblocks-core PRIVATE
 include(gitversion)
 
 target_include_directories(openblocks-core PUBLIC src)
-target_link_libraries(openblocks-core glad::glad glm::glm stb::stb tl::expected Jolt pugixml::pugixml Freetype::Freetype glm::glm libluajit)
+target_link_libraries(openblocks-core glad::glad glm::glm stb::stb tl::expected Jolt::Jolt pugixml::pugixml Freetype::Freetype glm::glm libluajit)
 target_compile_definitions(openblocks-core PRIVATE ${OPENBLOCKS_PLATFORM_DEFINITIONS})

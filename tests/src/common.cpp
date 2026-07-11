@@ -6,6 +6,7 @@
 #include "objects/service/script/scriptcontext.h"
 #include "objects/service/script/serverscriptservice.h"
 #include "objects/service/workspace.h"
+#include "physics/physics.h"
 #include "testcommon.h"
 
 std::shared_ptr<DataModel> gTestModel;
@@ -17,15 +18,13 @@ public:
 
     void testRunStarting(Catch::TestRunInfo const&) override {
         // TODO: Make physicsInit optional in headless environments
-        // TODO: (tgr) Physics refactor
-        // physicsInit();
+        physics::init();
         Logger::initTest(&testLogOutput);
     }
 
     void testRunEnded(Catch::TestRunStats const&) override {
         gTestModel = nullptr;
-        // TODO: (tgr) Physics refactor
-        // physicsDeinit();
+        physics::deinit();
         Logger::initTest(nullptr);
     }
 

@@ -13,13 +13,13 @@
 
 #include "logger.h"
 #include "mainwindow.h"
+#include "physics/physics.h"
 
 ma_engine miniaudio;
 
 int main(int argc, char* argv[]) {
     Logger::init();
-    // TODO: (tgr) Physics refactor
-    // physicsInit();
+    physics::init();
     // Has to happen before Qt application initializes or we get an error in
     // WASAPI initialization
     ma_result res = ma_engine_init(NULL, &miniaudio);
@@ -47,7 +47,7 @@ int main(int argc, char* argv[]) {
     int result = a.exec();
 
     ma_engine_uninit(&miniaudio);
-    // physicsDeinit();
+    physics::deinit();
     Logger::finish();
     return result;
 }
