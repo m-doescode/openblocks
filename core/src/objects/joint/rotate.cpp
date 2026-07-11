@@ -23,8 +23,9 @@ void Rotate::buildJoint() {
     CFrame newFrame = part0.lock()->cframe * (c0 * c1.Inverse());
     part1.lock()->cframe = newFrame;
 
+    // TODO: (tgr) Physics refactor
     // Do NOT use Abs() in this scenario. For some reason that breaks it
-    PhysRotatingJointInfo jointInfo(c0, c1);
-    this->joint = workspace->CreateJoint(jointInfo, part0.lock(), part1.lock());
+    // PhysRotatingJointInfo jointInfo(c0, c1);
+    // this->joint = workspace->CreateJoint(jointInfo, part0.lock(), part1.lock());
     jointWorkspace = workspace;
 }

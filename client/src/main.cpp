@@ -6,7 +6,6 @@
 #include "objects/part/part.h"
 #include "objects/service/cameracontroller.h"
 #include "panic.h"
-#include "physics/world.h"
 #include "rendering/renderer.h"
 #include "version.h"
 
@@ -56,7 +55,8 @@ int main() {
                        GLAD_VERSION_MINOR(version));
     }
 
-    physicsInit();
+    // TODO: (tgr) Physics refactor
+    // physicsInit();
     gDataModel->Init();
     renderInit(1200, 900);
 
@@ -83,7 +83,8 @@ int main() {
             continue;
         std::shared_ptr<BasePart> part =
             std::dynamic_pointer_cast<BasePart>(inst);
-        gWorkspace()->SyncPartPhysics(part);
+//TODO: (tgr) Physics refactor (sync)
+//        gWorkspace()->SyncPartPhysics(part);
     }
 
     float lastTime = glfwGetTime();
@@ -99,7 +100,8 @@ int main() {
         glfwPollEvents();
     } while (!glfwWindowShouldClose(window));
 
-    physicsDeinit();
+    // TODO: (tgr) Physics refactor
+    // physicsDeinit();
     glfwTerminate();
     return 0;
 }
@@ -147,17 +149,20 @@ void processInput(GLFWwindow* window) {
         if (glfwGetKey(window, GLFW_KEY_X) == GLFW_PRESS) {
             // lastPart->rotation *= glm::angleAxis(shiftFactor, glm::vec3(1, 0,
             // 0));
-            gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//            gWorkspace()->SyncPartPhysics(lastPart);
         }
         if (glfwGetKey(window, GLFW_KEY_Y) == GLFW_PRESS) {
             // lastPart->rotation *= glm::angleAxis(shiftFactor, glm::vec3(0, 1,
             // 0));
-            gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//            gWorkspace()->SyncPartPhysics(lastPart);
         }
         if (glfwGetKey(window, GLFW_KEY_Z) == GLFW_PRESS) {
             // lastPart->rotation *= glm::angleAxis(shiftFactor, glm::vec3(0, 0,
             // 1));
-            gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//            gWorkspace()->SyncPartPhysics(lastPart);
         }
     }
 }
@@ -206,35 +211,42 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action,
                 .size = glm::vec3(1, 1, 1),
                 .color = glm::vec3(1.0f, 0.5f, 0.31f),
             }));
-        gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//        gWorkspace()->SyncPartPhysics(lastPart);
     }
 
     float shiftFactor = (mods & GLFW_MOD_SHIFT) ? -0.2 : 0.2;
     if (mode == 0) {
         if (key == GLFW_KEY_X && action == GLFW_PRESS) {
             // lastPart->position.x += shiftFactor;
-            gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//            gWorkspace()->SyncPartPhysics(lastPart);
         }
         if (key == GLFW_KEY_Y && action == GLFW_PRESS) {
             // lastPart->position.y += shiftFactor;
-            gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//            gWorkspace()->SyncPartPhysics(lastPart);
         }
         if (key == GLFW_KEY_Z && action == GLFW_PRESS) {
             // lastPart->position.z += shiftFactor;
-            gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//            gWorkspace()->SyncPartPhysics(lastPart);
         }
     } else if (mode == 1) {
         if (key == GLFW_KEY_X && action == GLFW_PRESS) {
             lastPart->size += Vector3(1, 0, 0) * shiftFactor;
-            gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//            gWorkspace()->SyncPartPhysics(lastPart);
         }
         if (key == GLFW_KEY_Y && action == GLFW_PRESS) {
             lastPart->size += Vector3(0, 1, 0) * shiftFactor;
-            gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//            gWorkspace()->SyncPartPhysics(lastPart);
         }
         if (key == GLFW_KEY_Z && action == GLFW_PRESS) {
             lastPart->size += Vector3(0, 0, 1) * shiftFactor;
-            gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//            gWorkspace()->SyncPartPhysics(lastPart);
         }
     }
 

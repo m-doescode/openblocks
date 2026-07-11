@@ -30,6 +30,7 @@
 #include "mainwindow.h"
 #include "objects/datamodel.h"
 #include "objects/model.h"
+#include "objects/part/part.h"
 #include "objects/service/selection.h"
 #include "placedocument.h"
 #include "rendering/assets.h"
@@ -465,7 +466,8 @@ void MainWindow::connectActionHandlers() {
                 .locked = true,
             }));
         placeDocument->placeWidget->lastPart->name = "Baseplate";
-        gWorkspace()->SyncPartPhysics(placeDocument->placeWidget->lastPart);
+        // TODO: (tgr) Physics refactor (sync)
+        //         gWorkspace()->SyncPartPhysics(placeDocument->placeWidget->lastPart);
     });
 
     connect(ui->actionSave, &QAction::triggered, this, [&]() {

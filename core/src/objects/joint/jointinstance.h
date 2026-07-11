@@ -4,7 +4,6 @@
 
 #include "objectmodel/macro.h"
 #include "objects/base/instance.h"
-#include "physics/world.h"
 #include "types/cframe.h"
 
 class BasePart;
@@ -19,7 +18,6 @@ class JointInstance : public Instance {
 protected:
     // The workspace the joint was created in, if it exists
     std::weak_ptr<Workspace> jointWorkspace;
-    PhysJoint joint;
 
     void OnAncestryChanged(nullable std::shared_ptr<Instance>,
                            nullable std::shared_ptr<Instance>) override;

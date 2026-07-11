@@ -19,6 +19,7 @@
 #include "common.h"
 #include "mainglwidget.h"
 #include "mainwindow.h"
+#include "objects/part/part.h"
 #include "objects/service/script/scriptcontext.h"
 #include "objects/service/selection.h"
 #include "placedocument.h"
@@ -121,7 +122,8 @@ void PlaceDocument::init() {
                                .locked = true,
                            }));
     lastPart->name = "Baseplate";
-    gWorkspace()->SyncPartPhysics(lastPart);
+    // TODO: (tgr) Physics refactor (sync)
+    //     gWorkspace()->SyncPartPhysics(lastPart);
 
     gWorkspace()->AddChild(
         lastPart = Part::New({
@@ -130,7 +132,8 @@ void PlaceDocument::init() {
             .size = glm::vec3(4, 1.2, 2),
             .color = glm::vec3(0.639216f, 0.635294f, 0.647059f),
         }));
-    gWorkspace()->SyncPartPhysics(lastPart);
+    // TODO: (tgr) Physics refactor (sync)
+    //     gWorkspace()->SyncPartPhysics(lastPart);
     auto part0 = lastPart;
 
     lastPart = Part::New();

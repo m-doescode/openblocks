@@ -1,6 +1,7 @@
 #include <chrono>
 #include <ctime>
 #include <string>
+#include <cstring>
 
 #include "logger.h"
 #include "lua/globals.h"

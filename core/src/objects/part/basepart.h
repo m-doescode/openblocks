@@ -9,7 +9,6 @@
 #include "enum/surface.h"
 #include "objects/base/instance.h"
 #include "objects/pvinstance.h"
-#include "physics/world.h"
 #include "types/cframe.h"
 #include "types/color3.h"
 #include "types/signal.h"
@@ -25,8 +24,6 @@ struct PartConstructParams {
     bool anchored = false;
     bool locked = false;
 };
-
-class PhysWorld;
 
 class BasePart : public PVInstance {
     INSTANCE_HEADER
@@ -48,7 +45,6 @@ protected:
                                std::shared_ptr<BasePart> otherPart);
 
     friend JointInstance;
-    friend PhysWorld;
 
     virtual void
     OnWorkspaceAdded(nullable std::shared_ptr<Workspace> oldWorkspace,
@@ -104,8 +100,6 @@ public:
 
     SignalSource Touched;
     SignalSource TouchEnded;
-
-    PhysRigidBody rigidBody;
 
     inline SurfaceType GetSurfaceFromFace(NormalId face) {
         return surfaceFromFace(face);

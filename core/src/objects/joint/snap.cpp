@@ -4,7 +4,6 @@
 #include "objects/joint/jointinstance.h"
 #include "objects/part/basepart.h" // IWYU pragma: keep
 #include "objects/service/workspace.h"
-#include "physics/world.h"
 #include "snap.h"
 #include "types/cframe.h"
 
@@ -25,7 +24,8 @@ void Snap::buildJoint() {
     CFrame newFrame = part0.lock()->cframe * (c0 * c1.Inverse());
     part1.lock()->cframe = newFrame;
 
-    PhysFixedJointInfo jointInfo(c0, c1);
-    this->joint = workspace->CreateJoint(jointInfo, part0.lock(), part1.lock());
+    // TODO: (tgr) Physics refactor
+    // PhysFixedJointInfo jointInfo(c0, c1);
+    // this->joint = workspace->CreateJoint(jointInfo, part0.lock(), part1.lock());
     jointWorkspace = workspace;
 }

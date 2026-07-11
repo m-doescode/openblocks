@@ -3,7 +3,7 @@
 #include <array>
 #include <memory>
 
-#include "objects/part/part.h"
+#include "objects/part/basepart.h"
 #include "types/cframe.h"
 
 class HandleFace {

@@ -29,9 +29,10 @@ void Motor6D::buildJoint() {
     // specifying an anchor rotation, so whatever.
     CFrame newFrame = part0.lock()->cframe * (c0 * c1.Inverse());
     part1.lock()->cframe = newFrame;
-    PhysStepperJointInfo jointInfo(c0, c1, desiredAngle, maxVelocity);
+    // TODO: (tgr) Physics refactor
+    // PhysStepperJointInfo jointInfo(c0, c1, desiredAngle, maxVelocity);
 
-    this->joint = workspace->CreateJoint(jointInfo, part0.lock(), part1.lock());
+    // this->joint = workspace->CreateJoint(jointInfo, part0.lock(), part1.lock());
     jointWorkspace = workspace;
 }
 
@@ -52,6 +53,7 @@ void Motor6D::OnPhysicsStep(float deltaTime) {
     if (part0.expired() || part1.expired())
         return;
 
+    // TODO: (tgr) Physics refactor
     // TODO: Re-add rotating only one part when both are unanchored, maybe?
-    joint.setTargetAngle(currentAngle);
+    // joint.setTargetAngle(currentAngle);
 }

@@ -40,7 +40,6 @@ target_sources(openblocks-core PRIVATE
     src/rendering/frustum.cpp
 
     # World
-    src/physics/world.cpp
     src/objects/service/jointsservice.cpp
     src/objects/service/workspace.cpp
     src/objects/datamodel.cpp

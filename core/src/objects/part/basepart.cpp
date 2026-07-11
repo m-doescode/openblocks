@@ -148,18 +148,15 @@ BasePart::BasePart(PartConstructParams params)
       locked(params.locked) {}
 
 BasePart::~BasePart() {
-    if (workspace() != nullptr) {
-        workspace()->RemoveBody(shared<BasePart>());
-    }
 }
 
 void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
                                  nullable std::shared_ptr<Instance> newParent) {
-    this->rigidBody.setActive(workspace() != nullptr);
 
-    if (workspace() != nullptr)
-        workspace()->SyncPartPhysics(
-            std::dynamic_pointer_cast<BasePart>(this->shared_from_this()));
+    // TODO: (tgr) Physics refactor (sync)
+    // if (workspace() != nullptr)
+    //     workspace()->SyncPartPhysics(
+    //         std::dynamic_pointer_cast<BasePart>(this->shared_from_this()));
 
     // Destroy joints
     if (!workspace())
@@ -171,12 +168,10 @@ void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
 void BasePart::OnWorkspaceAdded(
     nullable std::shared_ptr<Workspace> oldWorkspace,
     std::shared_ptr<Workspace> newWorkspace) {
-    newWorkspace->AddBody(shared<BasePart>());
 }
 
 void BasePart::OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) {
     BreakJoints();
-    oldWorkspace->RemoveBody(shared<BasePart>());
 }
 
 void BasePart::onUpdated(std::string property, Value, Value) {
@@ -190,9 +185,10 @@ void BasePart::onUpdated(std::string property, Value, Value) {
         size = glm::max((glm::vec3)size, glm::vec3(0.1f, 0.1f, 0.1f));
     }
 
-    if (workspace() != nullptr)
-        workspace()->SyncPartPhysics(
-            std::dynamic_pointer_cast<BasePart>(this->shared_from_this()));
+    // TODO: (tgr) Physics refactor (sync)
+    // if (workspace() != nullptr)
+    //     workspace()->SyncPartPhysics(
+    //         std::dynamic_pointer_cast<BasePart>(this->shared_from_this()));
 
     // When position/rotation/size is manually edited, break all joints, they
     // don't apply anymore
@@ -489,9 +485,10 @@ void BasePart::MakeJoints() {
 }
 
 void BasePart::UpdateNoBreakJoints() {
-    if (workspace() != nullptr)
-        workspace()->SyncPartPhysics(
-            std::dynamic_pointer_cast<BasePart>(this->shared_from_this()));
+    // TODO: (tgr) Physics refactor (sync)
+    // if (workspace() != nullptr)
+    //     workspace()->SyncPartPhysics(
+    //         std::dynamic_pointer_cast<BasePart>(this->shared_from_this()));
 }
 
 void BasePart::trackJoint(std::shared_ptr<JointInstance> joint) {

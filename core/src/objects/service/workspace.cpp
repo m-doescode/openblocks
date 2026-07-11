@@ -21,7 +21,7 @@ InstanceType Workspace::__buildType() {
         def_property("CurrentCamera", &Workspace::currentCamera));
 }
 
-Workspace::Workspace() : physicsWorld(std::make_shared<PhysWorld>()) {}
+Workspace::Workspace() {}
 
 Workspace::~Workspace() = default;
 
@@ -61,24 +61,21 @@ void Workspace::OnRun() {
     }
 }
 
-void Workspace::SyncPartPhysics(std::shared_ptr<BasePart> part) {
-    physicsWorld->syncBodyProperties(part);
-}
-
 void Workspace::PhysicsStep(float deltaTime) {
-    physicsWorld->step(deltaTime);
+    // TODO: (tgr) Physics refactor
+    // physicsWorld->step(deltaTime);
 
-    for (std::shared_ptr<BasePart> part : physicsWorld->getSimulatedBodies()) {
-        // Destroy fallen parts
-        if (part->cframe.Position().Y() < this->fallenPartsDestroyHeight) {
-            auto parent = part->GetParent();
-            part->Destroy();
+    // for (std::shared_ptr<BasePart> part : physicsWorld->getSimulatedBodies()) {
+    //     // Destroy fallen parts
+    //     if (part->cframe.Position().Y() < this->fallenPartsDestroyHeight) {
+    //         auto parent = part->GetParent();
+    //         part->Destroy();
 
-            // If the parent of the part is a Model, destroy it too
-            if (parent != nullptr && parent->IsA("Model"))
-                parent->Destroy();
-        }
-    }
+    //         // If the parent of the part is a Model, destroy it too
+    //         if (parent != nullptr && parent->IsA("Model"))
+    //             parent->Destroy();
+    //     }
+    // }
 }
 
 std::vector<std::shared_ptr<Instance>> Workspace::CastFrustum(Frustum frustum) {

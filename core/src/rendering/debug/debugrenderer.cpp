@@ -64,6 +64,9 @@ void drawString(std::string str, int x, int y, float scale = 1.f) {
     }
 }
 
+// TODO: (tgr) Physics refactor
+tu_time_t physTime;
+
 static tu_time_t lastTime;
 extern tu_time_t renderTime;
 extern tu_time_t physTime;

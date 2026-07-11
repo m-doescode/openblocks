@@ -13,6 +13,7 @@
 #include "mainwindow.h"
 #include "math_helper.h"
 #include "objects/part/clickdetector.h"
+#include "objects/part/part.h"
 #include "objects/service/cameracontroller.h"
 #include "objects/service/selection.h"
 #include "partassembly.h"
@@ -143,6 +144,8 @@ Vector3 initialHitNormal;
 CFrame initialFrame;
 PartAssembly initialAssembly({});
 void MainGLWidget::handleObjectDrag(QMouseEvent* evt) {
+    // TODO: (tgr) Physics refactor
+#if 0
     if (!isMouseDragging || draggingObject.expired() ||
         mainWindow()->selectedTool >= TOOL_INTERACT)
         return;
@@ -208,6 +211,8 @@ void MainGLWidget::handleObjectDrag(QMouseEvent* evt) {
          initialAssembly.size() / 2);
 
     initialAssembly.SetOrigin(newFrame + unsinkOffset);
+#endif
+    return;
 }
 
 inline glm::vec3 vec3fy(glm::vec4 vec) { return vec / vec.w; }
@@ -412,6 +417,8 @@ std::optional<HandleFace> MainGLWidget::raycastHandle(glm::vec3 pointDir) {
 }
 
 void MainGLWidget::handleCursorChange(QMouseEvent* evt) {
+    // TODO: (tgr) Physics refactor
+#if 0
     if (isMouseRightDragging || selectionLasso != QRect{0, 0, 0, 0})
         return; // Don't change the cursor while it is intentionally blank
     QPoint position = evt->pos();
@@ -447,6 +454,8 @@ void MainGLWidget::handleCursorChange(QMouseEvent* evt) {
 
 end:
     setCursor(Qt::ArrowCursor);
+#endif
+    return;
 }
 
 static bool adjustFov = false;
@@ -515,6 +524,8 @@ void MainGLWidget::mouseMoveEvent(QMouseEvent* evt) {
 }
 
 bool MainGLWidget::handleInteractClick(QMouseEvent* evt) {
+    // TODO: (tgr) Physics refactor
+#if 0
     QPoint position = evt->pos();
     auto camera = gWorkspace()->GetCamera();
     glm::vec3 pointDir = camera->GetScreenDirection(
@@ -538,10 +549,14 @@ bool MainGLWidget::handleInteractClick(QMouseEvent* evt) {
         detector->RightMouseClick->Fire();
     }
     return true;
+#endif
+    return true;
 }
 
 std::weak_ptr<BasePart> lastHoverTarget;
 bool MainGLWidget::handleInteractHover(QMouseEvent* evt) {
+    // TODO: (tgr) Physics refactor
+#if 0
     QPoint position = evt->pos();
     auto camera = gWorkspace()->GetCamera();
     glm::vec3 pointDir = camera->GetScreenDirection(
@@ -572,9 +587,13 @@ bool MainGLWidget::handleInteractHover(QMouseEvent* evt) {
 
     lastHoverTarget = part;
     return true;
+#endif
+    return true;
 }
 
 bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
+// TODO: (tgr) Physics refactor
+#if 0
     QPoint position = evt->pos();
     auto camera = gWorkspace()->GetCamera();
     glm::vec3 pointDir = camera->GetScreenDirection(
@@ -659,6 +678,8 @@ bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
     // Disable bit so that we can ignore the part while raycasting
     // part->rigidBody->getCollider(0)->setCollisionCategoryBits(0b10);
 
+    return true;
+#endif
     return true;
 }
 
@@ -825,7 +846,8 @@ void MainGLWidget::keyPressEvent(QKeyEvent* evt) {
                 .size = glm::vec3(1, 1, 1),
                 .color = glm::vec3(1.0f, 0.5f, 0.31f),
             }));
-        gWorkspace()->SyncPartPhysics(lastPart);
+//TODO: (tgr) Physics refactor (sync)
+//        gWorkspace()->SyncPartPhysics(lastPart);
         lastPart->name = "Part" + std::to_string(partId++);
         M_mainWindow->undoManager.PushState(
             {UndoStateInstanceCreated{lastPart, gWorkspace()}});

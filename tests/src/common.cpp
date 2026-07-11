@@ -17,13 +17,15 @@ public:
 
     void testRunStarting(Catch::TestRunInfo const&) override {
         // TODO: Make physicsInit optional in headless environments
-        physicsInit();
+        // TODO: (tgr) Physics refactor
+        // physicsInit();
         Logger::initTest(&testLogOutput);
     }
 
     void testRunEnded(Catch::TestRunStats const&) override {
         gTestModel = nullptr;
-        physicsDeinit();
+        // TODO: (tgr) Physics refactor
+        // physicsDeinit();
         Logger::initTest(nullptr);
     }
 
