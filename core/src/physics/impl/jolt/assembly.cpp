@@ -1,0 +1,102 @@
+#include <algorithm>
+#include <memory>
+
+#include <Jolt/Jolt.h>
+#include <Jolt/Physics/Body/BodyCreationSettings.h>
+#include <Jolt/Physics/Body/BodyInterface.h>
+#include <Jolt/Physics/Body/MotionType.h>
+#include <Jolt/Physics/Collision/Shape/BoxShape.h>
+#include <Jolt/Physics/Collision/Shape/CylinderShape.h>
+#include <Jolt/Physics/Collision/Shape/MutableCompoundShape.h>
+#include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
+#include <Jolt/Physics/Collision/Shape/Shape.h>
+#include <Jolt/Physics/Collision/Shape/SphereShape.h>
+#include <Jolt/Physics/EActivation.h>
+
+#include "assembly.h"
+#include "convert.h"
+#include "enum/part.h"
+#include "layers.h"
+#include "logger.h"
+#include "objects/part/basepart.h"
+#include "objects/part/part.h"
+
+using namespace physics;
+using namespace physics::jolt;
+
+// Makes a shape for a part
+static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart) {
+    if (std::shared_ptr<Part> part =
+            std::dynamic_pointer_cast<Part>(basePart)) {
+        switch (part->shape) {
+        case PartType::Block:
+            return new JPH::BoxShape(convert<JPH::Vec3>(part->size / 2.f),
+                                     JPH::cDefaultConvexRadius);
+        case PartType::Ball:
+            return new JPH::SphereShape(
+                glm::min(part->size.X(), part->size.Y(), part->size.Z()) / 2.f);
+        case PartType::Cylinder:
+            return new JPH::RotatedTranslatedShape(
+                JPH::Vec3(),
+                JPH::Quat::sEulerAngles(JPH::Vec3(0, 0, JPH::JPH_PI * 0.5)),
+                new JPH::CylinderShape(
+                    part->size.X() / 2.f,
+                    glm::min(part->size.Z(), part->size.Y()) / 2.f));
+        }
+    }
+    // TODO: Re-add support for wedges
+    // else if (std::shared_ptr<WedgePart> part =
+    //                std::dynamic_pointer_cast<WedgePart>(basePart)) {
+    //     return new JPH::ScaledShape(wedgeShape,
+    //                                 convert<JPH::Vec3>(part->size / 2.f));
+    // }
+    return nullptr;
+}
+
+PhysicsAssemblyImpl::PhysicsAssemblyImpl(
+    PhysicsWorldImpl* world, std::vector<std::shared_ptr<BasePart>> parts)
+    : world(world) {
+    // Currently, we don't split bodies made up of multiple anchored parts. This
+    // is probably okay (?)
+    bool anchored = std::any_of(parts.begin(), parts.end(),
+                                [](auto& part) { return part->anchored; });
+
+    auto motionType =
+        anchored ? JPH::EMotionType::Static : JPH::EMotionType::Dynamic;
+    auto objectLayer = anchored ? Layers::ANCHORED : Layers::DYNAMIC;
+
+    // TODO: Use an algorithm to determine the root part
+    auto rootPart = parts[0];
+
+    JPH::BodyInterface& intf = world->system()->GetBodyInterface();
+
+    JPH::MutableCompoundShapeSettings compoundShapeSettings;
+
+    // Create and add shape for all parts
+    for (auto& part : parts) {
+        JPH::Shape* shape = makeShape(part);
+
+        uint32_t id = lastShapeId++;
+        CFrame localFrame = rootPart->cframe.Inverse() * part->cframe;
+        compoundShapeSettings.AddShape(
+            convert<JPH::Vec3>(localFrame.Position()),
+            convert<JPH::Quat>(localFrame), shape, id);
+        partByShape[id] = part.get();
+        shapes[part.get()] = shape;
+    }
+
+    auto compoundShape = compoundShapeSettings.Create();
+
+    if (compoundShape.HasError()) {
+        Logger::fatalErrorf("Error while creating compound shape: %s",
+                            compoundShape.GetError().c_str());
+    }
+
+    JPH::BodyCreationSettings bodySettings(
+        compoundShape.Get(), convert<JPH::Vec3>(rootPart->position()),
+        convert<JPH::Quat>(rootPart->cframe), motionType, objectLayer);
+
+    this->bodyId = intf.CreateAndAddBody(bodySettings, JPH::EActivation::Activate);
+
+    this->rootPart = rootPart.get();
+}

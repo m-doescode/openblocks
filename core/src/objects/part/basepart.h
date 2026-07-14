@@ -9,6 +9,7 @@
 #include "enum/surface.h"
 #include "objects/base/instance.h"
 #include "objects/pvinstance.h"
+#include "physics/assembly.h"
 #include "types/cframe.h"
 #include "types/color3.h"
 #include "types/signal.h"
@@ -28,10 +29,8 @@ struct PartConstructParams {
 class BasePart : public PVInstance {
     INSTANCE_HEADER
 protected:
-    // Joints where this part is Part0
-    std::vector<std::weak_ptr<JointInstance>> primaryJoints;
-    // Joints where this part is Part1
-    std::vector<std::weak_ptr<JointInstance>> secondaryJoints;
+    std::vector<std::weak_ptr<JointInstance>> joints;
+    std::shared_ptr<physics::PhysicsAssembly> _physicsAssembly;
 
     void trackJoint(std::shared_ptr<JointInstance>);
     void untrackJoint(std::shared_ptr<JointInstance>);
@@ -100,6 +99,9 @@ public:
 
     SignalSource Touched;
     SignalSource TouchEnded;
+
+    inline auto physicsAssembly() { return _physicsAssembly; }
+    inline const std::vector<std::weak_ptr<JointInstance>>& GetJoints() { return joints; };
 
     inline SurfaceType GetSurfaceFromFace(NormalId face) {
         return surfaceFromFace(face);

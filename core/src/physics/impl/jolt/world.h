@@ -8,7 +8,7 @@
 
 namespace physics::jolt {
 class PhysicsWorldImpl : public PhysicsWorld {
-    JPH::PhysicsSystem* system;
+    JPH::PhysicsSystem* _system;
 
     // Filters
     BroadPhaseLayerInterface broadLayers;
@@ -18,6 +18,8 @@ class PhysicsWorldImpl : public PhysicsWorld {
 public:
     PhysicsWorldImpl();
     ~PhysicsWorldImpl() override;
+
+    inline auto system() { return _system; }
 
     void Step(float deltaTime) override;
     void MarkAssemblyDirty(std::shared_ptr<BasePart>) override;
