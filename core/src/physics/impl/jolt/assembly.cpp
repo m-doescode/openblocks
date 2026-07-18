@@ -13,6 +13,7 @@
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
 #include <Jolt/Physics/EActivation.h>
 
+#include "Jolt/Physics/Collision/Shape/SubShapeID.h"
 #include "assembly.h"
 #include "convert.h"
 #include "enum/part.h"
@@ -85,7 +86,6 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
             convert<JPH::Vec3>(localFrame.Position()),
             convert<JPH::Quat>(localFrame), shape, id);
         partByShape[id] = part.get();
-        shapes[part.get()] = shape;
         offsets[part.get()] = localFrame;
         setAssembly(part, shared_from_this());
     }
@@ -106,6 +106,7 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
     intf.SetUserData(bodyId, reinterpret_cast<uint64_t>(this));
 
     this->rootPart = rootPart.get();
+    this->rootShape = compoundShape.Get();
 }
 
 void PhysicsAssemblyImpl::syncPartProperties() {
@@ -124,4 +125,14 @@ void PhysicsAssemblyImpl::syncPartProperties() {
         part->rotVelocity = rotVelocity;
         part->velocity = convert<Vector3>(intf.GetPointVelocity(bodyId, convert<JPH::Vec3>(partFrame.Position())));
     }
+}
+
+std::shared_ptr<BasePart> PhysicsAssemblyImpl::partFromSubShapeID(JPH::SubShapeID id) {
+    uint32_t key = rootShape->GetSubShapeUserData(id);
+    return partByShape[key]->shared<BasePart>();
+}
+
+const JPH::Shape* PhysicsAssemblyImpl::shapeFromSubShapeID(JPH::SubShapeID id) {
+    JPH::SubShapeID remainder;
+    return rootShape->GetLeafShape(id, remainder);
 }

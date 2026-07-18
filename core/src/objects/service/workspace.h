@@ -52,7 +52,9 @@ public:
 
     std::shared_ptr<Camera> GetCamera();
 
-    inline std::shared_ptr<physics::PhysicsWorld> physicsWorld() { return _physicsWorld; };
+    inline std::shared_ptr<physics::PhysicsWorld> physicsWorld() {
+        return _physicsWorld;
+    };
 
     // static inline std::shared_ptr<Workspace> New() { return
     // new_instance<Workspace>(); };
@@ -61,13 +63,7 @@ public:
     };
 
     void PhysicsStep(float deltaTime);
-    // TODO: (tgr) Physics refactor
-    // inline std::optional<const RaycastResult>
-    // CastRayNearest(glm::vec3 point, glm::vec3 rotation, float maxLength,
-    //                std::optional<RaycastFilter> filter = std::nullopt,
-    //                unsigned short categoryMaskBits = 0xFFFF) {
-    //     return physicsWorld->castRay(point, rotation, maxLength, filter,
-    //                                  categoryMaskBits);
-    // }
+    std::optional<const physics::RaycastResult>
+    CastRayNearest(Vector3 point, Vector3 rotation, float maxLength);
     std::vector<std::shared_ptr<Instance>> CastFrustum(Frustum frustum);
 };

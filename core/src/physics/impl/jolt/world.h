@@ -25,5 +25,8 @@ public:
     // void MarkAssemblyDirty(std::shared_ptr<BasePart>) override;
 
     void JoinToAssembly(std::shared_ptr<BasePart>) override;
+
+    std::optional<const RaycastResult>
+    CastRayNearest(Vector3 point, Vector3 rotation, float maxLength) override;
 };
 } // namespace physics::jolt

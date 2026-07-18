@@ -64,9 +64,10 @@ void Workspace::OnRun() {
 
 void Workspace::PhysicsStep(float deltaTime) {
     _physicsWorld->Step(deltaTime);
-    
+
     // TODO: (tgr) Physics refactor
-    // for (std::shared_ptr<BasePart> part : physicsWorld->getSimulatedBodies()) {
+    // for (std::shared_ptr<BasePart> part : physicsWorld->getSimulatedBodies())
+    // {
     //     // Destroy fallen parts
     //     if (part->cframe.Position().Y() < this->fallenPartsDestroyHeight) {
     //         auto parent = part->GetParent();
@@ -79,7 +80,14 @@ void Workspace::PhysicsStep(float deltaTime) {
     // }
 }
 
+std::optional<const physics::RaycastResult>
+Workspace::CastRayNearest(Vector3 point, Vector3 rotation, float maxLength) {
+    return _physicsWorld->CastRayNearest(point, rotation, maxLength);
+}
+
 std::vector<std::shared_ptr<Instance>> Workspace::CastFrustum(Frustum frustum) {
+    // TODO: Use the physics subsystem for this, because it's much more
+    // efficient
     std::vector<std::shared_ptr<Instance>> parts;
 
     for (auto&& it : this->GetDescendants()) {
