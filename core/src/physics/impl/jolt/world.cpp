@@ -63,14 +63,12 @@ void PhysicsWorldImpl::JoinToAssembly(std::shared_ptr<BasePart> part) {
 namespace {
 class RayCastBodyFilter : public JPH::BodyFilter {
     bool ShouldCollideLocked(const JPH::Body& inBody) const override {
-        std::shared_ptr<BasePart> part =
-            ((Instance*)inBody.GetUserData())->shared<BasePart>();
+        PhysicsAssemblyImpl& assembly = *reinterpret_cast<PhysicsAssemblyImpl*>(inBody.GetUserData());
 
         // Ignore specifically "hidden" parts from raycast
         // TODO: Replace this with a better system... Please.
-        // TODO: (tgr) make it work at all
-        // if (!part->rigidBody.isCollisionsEnabled())
-        //     return false;
+        if (assembly.ignoredFromRaycast)
+            return false;
 
         return true;
     }

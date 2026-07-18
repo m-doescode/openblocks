@@ -12,5 +12,7 @@ protected:
 
 public:
     virtual ~PhysicsAssembly() = default;
+
+    bool ignoredFromRaycast = false;
 };
 } // namespace physics

@@ -68,10 +68,9 @@ PartSelection PartSelection::FromSelection(std::shared_ptr<Selection> selection)
 }
 
 void PartSelection::SetCollisionsEnabled(bool enabled) {
-    // TODO: (tgr) Physics refactor
-    // for (auto part : parts) {
-    //     part->rigidBody.setCollisionsEnabled(enabled);
-    // }
+    for (auto part : parts) {
+        part->physicsAssembly()->ignoredFromRaycast = !enabled;
+    }
 }
 
 void PartSelection::SetOrigin(CFrame newOrigin) {
