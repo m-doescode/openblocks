@@ -53,9 +53,12 @@ static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart) {
     return nullptr;
 }
 
-PhysicsAssemblyImpl::PhysicsAssemblyImpl(
-    PhysicsWorldImpl* world, std::vector<std::shared_ptr<BasePart>> parts)
-    : world(world) {
+PhysicsAssemblyImpl::PhysicsAssemblyImpl(PhysicsWorldImpl* world)
+    : world(world) {}
+
+PhysicsAssemblyImpl::~PhysicsAssemblyImpl() = default;
+
+void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
     // Currently, we don't split bodies made up of multiple anchored parts. This
     // is probably okay (?)
     bool anchored = std::any_of(parts.begin(), parts.end(),
@@ -83,6 +86,7 @@ PhysicsAssemblyImpl::PhysicsAssemblyImpl(
             convert<JPH::Quat>(localFrame), shape, id);
         partByShape[id] = part.get();
         shapes[part.get()] = shape;
+        setAssembly(part, shared_from_this());
     }
 
     auto compoundShape = compoundShapeSettings.Create();
@@ -96,7 +100,8 @@ PhysicsAssemblyImpl::PhysicsAssemblyImpl(
         compoundShape.Get(), convert<JPH::Vec3>(rootPart->position()),
         convert<JPH::Quat>(rootPart->cframe), motionType, objectLayer);
 
-    this->bodyId = intf.CreateAndAddBody(bodySettings, JPH::EActivation::Activate);
+    this->bodyId =
+        intf.CreateAndAddBody(bodySettings, JPH::EActivation::Activate);
 
     this->rootPart = rootPart.get();
 }

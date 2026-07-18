@@ -56,9 +56,11 @@ target_sources(openblocks-core PRIVATE
     src/partassembly.cpp
 
     # Physics
+    src/physics/impl/jolt/assembly.cpp
     src/physics/impl/jolt/filter.cpp
     src/physics/impl/jolt/physics.cpp
     src/physics/impl/jolt/world.cpp
+    src/physics/assembly.cpp
     src/physics/world.cpp
     src/physics/physics.cpp
     

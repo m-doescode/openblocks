@@ -22,7 +22,9 @@ class PhysicsAssemblyImpl : public PhysicsAssembly {
     uint32_t lastShapeId = 0;
 
 public:
-    PhysicsAssemblyImpl(PhysicsWorldImpl* world, std::vector<std::shared_ptr<BasePart>> parts);
+    PhysicsAssemblyImpl(PhysicsWorldImpl* world);
     ~PhysicsAssemblyImpl() override;
+
+    void build(std::vector<std::shared_ptr<BasePart>> parts);
 };
 } // namespace physics::jolt

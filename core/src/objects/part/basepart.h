@@ -44,6 +44,7 @@ protected:
                                std::shared_ptr<BasePart> otherPart);
 
     friend JointInstance;
+    friend physics::PhysicsAssembly;
 
     virtual void
     OnWorkspaceAdded(nullable std::shared_ptr<Workspace> oldWorkspace,
@@ -102,6 +103,7 @@ public:
 
     inline auto physicsAssembly() { return _physicsAssembly; }
     inline const std::vector<std::weak_ptr<JointInstance>>& GetJoints() { return joints; };
+    std::vector<std::shared_ptr<BasePart>> GetConnectedParts();
 
     inline SurfaceType GetSurfaceFromFace(NormalId face) {
         return surfaceFromFace(face);

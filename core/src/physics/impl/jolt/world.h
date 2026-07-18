@@ -22,6 +22,8 @@ public:
     inline auto system() { return _system; }
 
     void Step(float deltaTime) override;
-    void MarkAssemblyDirty(std::shared_ptr<BasePart>) override;
+    // void MarkAssemblyDirty(std::shared_ptr<BasePart>) override;
+
+    void JoinToAssembly(std::shared_ptr<BasePart>) override;
 };
 } // namespace physics::jolt

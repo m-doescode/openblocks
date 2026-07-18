@@ -8,8 +8,9 @@
             "type": "gdb",
             "request": "launch",
             "name": "Debug (gdb)",
-            "target": "${workspaceFolder}/build/bin/editor",
+            "target": "${workspaceFolder}/build/editor/openblocks-editor",
             "cwd": "${workspaceFolder}",
+            "preLaunchTask": "buildDebug"
         },
         {
             "type": "gdb",

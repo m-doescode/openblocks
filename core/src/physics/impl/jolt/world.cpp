@@ -1,3 +1,4 @@
+#include <memory>
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Body/BodyInterface.h>
 #include <Jolt/Physics/Body/BodyType.h>
@@ -5,6 +6,7 @@
 #include "body.h"
 #include "objects/part/basepart.h"
 #include "physics.h"
+#include "physics/impl/jolt/assembly.h"
 #include "world.h"
 
 using namespace physics;
@@ -45,6 +47,12 @@ void PhysicsWorldImpl::Step(float deltaTime) {
     }
 }
 
-void PhysicsWorldImpl::MarkAssemblyDirty(std::shared_ptr<BasePart> part) {
-    // part.GetConnectedParts();
+// void PhysicsWorldImpl::MarkAssemblyDirty(std::shared_ptr<BasePart> part) {
+//     // part.GetConnectedParts();
+// }
+
+void PhysicsWorldImpl::JoinToAssembly(std::shared_ptr<BasePart> part) {
+    auto parts = part->GetConnectedParts();
+    auto assembly = std::make_shared<PhysicsAssemblyImpl>(this);
+    assembly->build(parts);
 }

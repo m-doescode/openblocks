@@ -1,4 +1,7 @@
+#include <algorithm>
 #include <memory>
+#include <set>
+#include <vector>
 
 #include <glm/common.hpp>
 
@@ -168,6 +171,8 @@ void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
 void BasePart::OnWorkspaceAdded(
     nullable std::shared_ptr<Workspace> oldWorkspace,
     std::shared_ptr<Workspace> newWorkspace) {
+    // TODO: (tgr) remove from previous world
+    newWorkspace->physicsWorld()->JoinToAssembly(shared<BasePart>());
 }
 
 void BasePart::OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) {
@@ -198,8 +203,8 @@ void BasePart::onUpdated(std::string property, Value, Value) {
 
 void BasePart::onParamUpdated(std::string property, Value, Value) {
     // Send signal to joints to update themselves
-    for (std::weak_ptr<JointInstance> joint : primaryJoints) {
-        if (joint.expired())
+    for (std::weak_ptr<JointInstance> joint : joints) {
+        if (joint.expired() || joint.lock()->part0.expired() || joint.lock()->part0.lock().get() != this)
             continue;
 
         joint.lock()->OnPartParamsUpdated();
@@ -231,13 +236,7 @@ Vector3 BasePart::GetAABB() {
 }
 
 void BasePart::BreakJoints() {
-    for (std::weak_ptr<JointInstance> joint : primaryJoints) {
-        if (joint.expired())
-            continue;
-        joint.lock()->Destroy();
-    }
-
-    for (std::weak_ptr<JointInstance> joint : secondaryJoints) {
+    for (std::weak_ptr<JointInstance> joint : joints) {
         if (joint.expired())
             continue;
         joint.lock()->Destroy();
@@ -312,27 +311,31 @@ bool BasePart::checkJointContinuity(std::shared_ptr<BasePart> otherPart) {
 }
 
 bool BasePart::checkJointContinuityDown(std::shared_ptr<BasePart> otherPart) {
-    if (shared<BasePart>() == otherPart)
-        return false;
-    for (auto joint : primaryJoints) {
-        if (joint.expired() || joint.lock()->part1.expired())
-            continue;
-        if (!joint.lock()->part1.lock()->checkJointContinuityDown(otherPart))
-            return false;
-    }
-    return true;
+    // if (shared<BasePart>() == otherPart)
+    //     return false;
+    // for (auto joint : primaryJoints) {
+    //     if (joint.expired() || joint.lock()->part1.expired())
+    //         continue;
+    //     if (!joint.lock()->part1.lock()->checkJointContinuityDown(otherPart))
+    //         return false;
+    // }
+    // return true;
+    // TODO: (tgr) Physics
+    return false;
 }
 
 bool BasePart::checkJointContinuityUp(std::shared_ptr<BasePart> otherPart) {
-    if (shared<BasePart>() == otherPart)
-        return false;
-    for (auto joint : secondaryJoints) {
-        if (joint.expired() || joint.lock()->part0.expired())
-            continue;
-        if (!joint.lock()->part0.lock()->checkJointContinuityUp(otherPart))
-            return false;
-    }
-    return true;
+    // if (shared<BasePart>() == otherPart)
+    //     return false;
+    // for (auto joint : secondaryJoints) {
+    //     if (joint.expired() || joint.lock()->part0.expired())
+    //         continue;
+    //     if (!joint.lock()->part0.lock()->checkJointContinuityUp(otherPart))
+    //         return false;
+    // }
+    // return true;
+    // TODO: (tgr) Physics
+    return false;
 }
 
 bool BasePart::checkSurfacesTouching(CFrame surfaceFrame, Vector3 size,
@@ -425,7 +428,7 @@ void BasePart::MakeJoints() {
                 if (dot > -0.99)
                     continue; // Surface is pointing opposite to ours
 
-                if (abs(surfacePointLocalToMyFrame.Z()) > 0.05)
+                if (std::abs(surfacePointLocalToMyFrame.Z()) > 0.05)
                     continue; // Surfaces are within 0.05 studs of one another
                 if (!checkSurfacesTouching(surfaceFrame, size, myFace,
                                            otherFace, otherPart))
@@ -484,6 +487,45 @@ void BasePart::MakeJoints() {
     }
 }
 
+std::vector<std::shared_ptr<BasePart>> BasePart::GetConnectedParts() {
+    std::set<std::shared_ptr<BasePart>> exploredParts;
+    std::vector<std::shared_ptr<BasePart>> nextToExplore = { shared<BasePart>() };
+
+    while (!nextToExplore.empty()) {
+        auto copy = nextToExplore;
+        nextToExplore.clear();
+        for (auto& explorePart : copy) {
+            for (auto& joint_w : explorePart->joints) {
+                if (joint_w.expired()) continue;
+                auto joint = joint_w.lock();
+
+                // TODO: (tgr)
+                // if (!joint.IsActive()) continue;
+
+                if (!joint->part0.expired()) {
+                    auto part = joint->part0.lock();
+                    if (!exploredParts.contains(part)) {
+                        nextToExplore.push_back(part);
+                    }
+                }
+
+                if (!joint->part1.expired()) {
+                    auto part = joint->part1.lock();
+                    if (!exploredParts.contains(part)) {
+                        nextToExplore.push_back(part);
+                    }
+                }
+            }
+            exploredParts.insert(explorePart);
+        }
+    }
+
+    std::vector<std::shared_ptr<BasePart>> connectedParts;
+    std::transform(exploredParts.begin(), exploredParts.end(), std::back_inserter(connectedParts),  [](auto& it) { return it; });
+    return connectedParts;
+}
+
+
 void BasePart::UpdateNoBreakJoints() {
     // TODO: (tgr) Physics refactor (sync)
     // if (workspace() != nullptr)
@@ -492,55 +534,27 @@ void BasePart::UpdateNoBreakJoints() {
 }
 
 void BasePart::trackJoint(std::shared_ptr<JointInstance> joint) {
-    if (!joint->part0.expired() && joint->part0.lock() == shared_from_this()) {
-        for (auto it = primaryJoints.begin(); it != primaryJoints.end();) {
-            // Clean expired refs
-            if (it->expired()) {
-                primaryJoints.erase(it);
-                continue;
-            }
-
-            // If the joint is already tracked, skip
-            if (it->lock() == joint)
-                return;
-            it++;
-        }
-
-        primaryJoints.push_back(joint);
-    } else if (!joint->part1.expired() &&
-               joint->part1.lock() == shared_from_this()) {
-        for (auto it = secondaryJoints.begin(); it != secondaryJoints.end();) {
-            // Clean expired refs
-            if (it->expired()) {
-                secondaryJoints.erase(it);
-                continue;
-            }
-
-            // If the joint is already tracked, skip
-            if (it->lock() == joint)
-                return;
-            it++;
-        }
-
-        secondaryJoints.push_back(joint);
-    }
-}
-
-void BasePart::untrackJoint(std::shared_ptr<JointInstance> joint) {
-    for (auto it = primaryJoints.begin(); it != primaryJoints.end();) {
+    for (auto it = joints.begin(); it != joints.end();) {
         // Clean expired refs
-        if (it->expired() || it->lock() == joint) {
-            primaryJoints.erase(it);
+        if (it->expired()) {
+            joints.erase(it);
             continue;
         }
 
+        // If the joint is already tracked, skip
+        if (it->lock() == joint)
+            return;
         it++;
     }
 
-    for (auto it = secondaryJoints.begin(); it != secondaryJoints.end();) {
+    joints.push_back(joint);
+}
+
+void BasePart::untrackJoint(std::shared_ptr<JointInstance> joint) {
+    for (auto it = joints.begin(); it != joints.end();) {
         // Clean expired refs
         if (it->expired() || it->lock() == joint) {
-            secondaryJoints.erase(it);
+            joints.erase(it);
             continue;
         }
 
