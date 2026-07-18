@@ -16,7 +16,7 @@
 #include "objects/part/part.h"
 #include "objects/service/cameracontroller.h"
 #include "objects/service/selection.h"
-#include "partassembly.h"
+#include "partselection.h"
 #include "rendering/assets.h"
 #include "rendering/renderer.h"
 
@@ -142,7 +142,7 @@ std::optional<HandleFace> draggingHandle;
 Vector3 initialHitPos;
 Vector3 initialHitNormal;
 CFrame initialFrame;
-PartAssembly initialAssembly({});
+PartSelection initialAssembly({});
 void MainGLWidget::handleObjectDrag(QMouseEvent* evt) {
     if (!isMouseDragging || draggingObject.expired() ||
         mainWindow()->selectedTool >= TOOL_INTERACT)
@@ -274,8 +274,8 @@ void MainGLWidget::handleLinearTransform(QMouseEvent* evt) {
         absDiff = handleCFrame.Rotation() * Vector3(0, 0, diff);
     }
 
-    PartAssembly selectionAssembly =
-        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    PartSelection selectionAssembly =
+        PartSelection::FromSelection(gDataModel->GetService<Selection>());
 
     if (editorToolHandles.handlesType == MoveHandles) {
         selectionAssembly.TransformBy(CFrame() + absDiff);
@@ -606,7 +606,7 @@ bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
         }
     }
 
-    initialAssembly = PartAssembly::FromSelection({selObject});
+    initialAssembly = PartSelection::FromSelection({selObject});
     initialFrame = initialAssembly.assemblyOrigin();
     initialHitPos = rayHit->worldPoint;
     initialHitNormal = rayHit->worldNormal;
@@ -647,7 +647,7 @@ bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
     isMouseDragging = true;
     draggingObject = part;
     initialTransforms =
-        PartAssembly::FromSelection({part}).GetCurrentTransforms();
+        PartSelection::FromSelection({part}).GetCurrentTransforms();
     if (evt->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier)) {
         auto sel = selection->Get();
         if (std::find(sel.begin(), sel.end(), selObject) == sel.end())
@@ -693,11 +693,11 @@ void MainGLWidget::mousePressEvent(QMouseEvent* evt) {
         auto handle = raycastHandle(pointDir);
         if (handle.has_value()) {
             startPoint = glm::vec2(evt->pos().x(), evt->pos().y());
-            initialAssembly = PartAssembly::FromSelection(
+            initialAssembly = PartSelection::FromSelection(
                 gDataModel->GetService<Selection>());
             initialFrame = initialAssembly.assemblyOrigin();
             initialTransforms =
-                PartAssembly::FromSelection(gDataModel->GetService<Selection>())
+                PartSelection::FromSelection(gDataModel->GetService<Selection>())
                     .GetCurrentTransforms();
             isMouseDragging = true;
             draggingHandle = handle;

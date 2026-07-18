@@ -8,12 +8,12 @@
 #include "objects/base/instance.h"
 #include "objects/part/part.h"
 #include "objects/service/selection.h"
-#include "partassembly.h"
+#include "partselection.h"
 #include "types/cframe.h"
 #include "types/value.h"
 #include "types/vector.h"
 
-PartAssembly::PartAssembly(std::vector<std::shared_ptr<BasePart>> parts,
+PartSelection::PartSelection(std::vector<std::shared_ptr<BasePart>> parts,
                            bool worldMode)
     : parts(parts) {
     if (parts.size() == 0)
@@ -40,7 +40,7 @@ PartAssembly::PartAssembly(std::vector<std::shared_ptr<BasePart>> parts,
     _size = _bounds = size;
 }
 
-PartAssembly PartAssembly::FromSelection(
+PartSelection PartSelection::FromSelection(
     std::vector<std::shared_ptr<Instance>> newSelection) {
     std::vector<std::shared_ptr<BasePart>> selection;
 
@@ -60,21 +60,21 @@ PartAssembly PartAssembly::FromSelection(
         }
     }
 
-    return PartAssembly(selection, editorToolHandles.worldMode);
+    return PartSelection(selection, editorToolHandles.worldMode);
 }
 
-PartAssembly PartAssembly::FromSelection(std::shared_ptr<Selection> selection) {
+PartSelection PartSelection::FromSelection(std::shared_ptr<Selection> selection) {
     return FromSelection(selection->Get());
 }
 
-void PartAssembly::SetCollisionsEnabled(bool enabled) {
+void PartSelection::SetCollisionsEnabled(bool enabled) {
     // TODO: (tgr) Physics refactor
     // for (auto part : parts) {
     //     part->rigidBody.setCollisionsEnabled(enabled);
     // }
 }
 
-void PartAssembly::SetOrigin(CFrame newOrigin) {
+void PartSelection::SetOrigin(CFrame newOrigin) {
     for (auto part : parts) {
         part->cframe = newOrigin * (_assemblyOrigin.Inverse() * part->cframe);
         part->velocity = Vector3(0); // Reset velocity
@@ -86,7 +86,7 @@ void PartAssembly::SetOrigin(CFrame newOrigin) {
     _assemblyOrigin = newOrigin;
 }
 
-void PartAssembly::TransformBy(CFrame transform) {
+void PartSelection::TransformBy(CFrame transform) {
     for (auto part : parts) {
         part->cframe = transform * part->cframe;
         part->velocity = Vector3(0); // Reset velocity
@@ -103,7 +103,7 @@ void PartAssembly::TransformBy(CFrame transform) {
     _assemblyOrigin = transform * _assemblyOrigin;
 }
 
-void PartAssembly::Scale(Vector3 newSize, bool scaleUp) {
+void PartSelection::Scale(Vector3 newSize, bool scaleUp) {
     if (parts.size() == 1 &&
         (!parts[0]->IsA<Part>() ||
          parts[0]->CastTo<Part>().expect()->shape != PartType::Ball)) {
@@ -136,7 +136,7 @@ void PartAssembly::Scale(Vector3 newSize, bool scaleUp) {
     _size = _bounds = _bounds * factor;
 }
 
-std::vector<PartTransformState> PartAssembly::GetCurrentTransforms() {
+std::vector<PartTransformState> PartSelection::GetCurrentTransforms() {
     std::vector<PartTransformState> transforms;
 
     for (auto part : parts) {

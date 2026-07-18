@@ -17,7 +17,7 @@ struct PartTransformState {
     CFrame cframe;
 };
 
-class PartAssembly {
+class PartSelection {
     CFrame _assemblyOrigin;
     Vector3 _bounds;
     Vector3 _size;
@@ -25,12 +25,12 @@ class PartAssembly {
     std::vector<std::shared_ptr<BasePart>> parts;
 
 public:
-    PartAssembly(std::vector<std::shared_ptr<BasePart>>,
+    PartSelection(std::vector<std::shared_ptr<BasePart>>,
                  bool worldMode = false);
 
-    static PartAssembly
+    static PartSelection
     FromSelection(std::vector<std::shared_ptr<Instance>> selection);
-    static PartAssembly FromSelection(std::shared_ptr<Selection> selection);
+    static PartSelection FromSelection(std::shared_ptr<Selection> selection);
 
     inline CFrame assemblyOrigin() { return _assemblyOrigin; };
     inline Vector3 bounds() { return _bounds; };

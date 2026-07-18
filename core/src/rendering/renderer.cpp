@@ -27,7 +27,7 @@
 #include "objects/part/part.h"
 #include "objects/part/wedgepart.h"
 #include "objects/service/selection.h"
-#include "partassembly.h"
+#include "partselection.h"
 #include "renderer.h"
 #include "rendering/font.h"
 #include "rendering/mesh2d.h"
@@ -324,7 +324,7 @@ void renderHandles() {
         return;
 
     auto assembly =
-        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+        PartSelection::FromSelection(gDataModel->GetService<Selection>());
     if (assembly.size() == Vector3::ZERO)
         return;
 
@@ -530,8 +530,8 @@ void renderOutlines() {
     }
 
     // Render AABB of selected parts
-    PartAssembly selectionAssembly =
-        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    PartSelection selectionAssembly =
+        PartSelection::FromSelection(gDataModel->GetService<Selection>());
     if (selectionAssembly.size() == Vector3())
         return;
     glm::vec3 outlineSize = selectionAssembly.bounds();
@@ -554,8 +554,8 @@ void renderSelectionAssembly() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-    PartAssembly selectionAssembly =
-        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    PartSelection selectionAssembly =
+        PartSelection::FromSelection(gDataModel->GetService<Selection>());
 
     // Use shader
     outlineShader->use();
@@ -617,8 +617,8 @@ void renderRotationArcs() {
     // Pass in the camera position
     handleShader->set("viewPos", getCameraPos());
 
-    PartAssembly assembly =
-        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    PartSelection assembly =
+        PartSelection::FromSelection(gDataModel->GetService<Selection>());
     if (assembly.size() == Vector3::ZERO)
         return; // No parts are selected
 

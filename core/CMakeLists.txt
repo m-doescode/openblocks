@@ -53,7 +53,7 @@ target_sources(openblocks-core PRIVATE
     src/objects/part/part.cpp
     src/objects/part/basepart.cpp
     src/objects/part/wedgepart.cpp
-    src/partassembly.cpp
+    src/partselection.cpp
 
     # Physics
     src/physics/impl/jolt/assembly.cpp

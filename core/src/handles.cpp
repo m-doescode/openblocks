@@ -7,7 +7,7 @@
 #include "handles.h"
 #include "math_helper.h"
 #include "objects/service/selection.h"
-#include "partassembly.h"
+#include "partselection.h"
 #include "types/cframe.h"
 #include "types/vector.h"
 
@@ -123,8 +123,8 @@ static std::shared_ptr<BasePart> getFirstSelectedPart() {
 }
 
 CFrame getLocalHandleCFrame(HandleFace face) {
-    PartAssembly assembly =
-        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    PartSelection assembly =
+        PartSelection::FromSelection(gDataModel->GetService<Selection>());
 
     Vector3 size;
     if (editorToolHandles.worldMode)
@@ -143,8 +143,8 @@ CFrame getLocalHandleCFrame(HandleFace face) {
 }
 
 CFrame getHandleCFrame(HandleFace face) {
-    PartAssembly assembly =
-        PartAssembly::FromSelection(gDataModel->GetService<Selection>());
+    PartSelection assembly =
+        PartSelection::FromSelection(gDataModel->GetService<Selection>());
 
     if (editorToolHandles.worldMode) {
         return getLocalHandleCFrame(face) +
