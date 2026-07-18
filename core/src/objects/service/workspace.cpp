@@ -63,9 +63,9 @@ void Workspace::OnRun() {
 }
 
 void Workspace::PhysicsStep(float deltaTime) {
+    _physicsWorld->Step(deltaTime);
+    
     // TODO: (tgr) Physics refactor
-    // physicsWorld->step(deltaTime);
-
     // for (std::shared_ptr<BasePart> part : physicsWorld->getSimulatedBodies()) {
     //     // Destroy fallen parts
     //     if (part->cframe.Position().Y() < this->fallenPartsDestroyHeight) {

@@ -16,6 +16,7 @@ class PhysicsAssemblyImpl : public PhysicsAssembly {
     PhysicsWorldImpl* world;
 
     JPH::BodyID bodyId;
+    std::map<BasePart*, CFrame> offsets;
     std::map<BasePart*, JPH::Shape*> shapes;
     std::map<uint32_t, BasePart*> partByShape; // from userdata field
     BasePart* rootPart;
@@ -25,6 +26,8 @@ public:
     PhysicsAssemblyImpl(PhysicsWorldImpl* world);
     ~PhysicsAssemblyImpl() override;
 
+    /** Syncs the Jolt body's properties to its constituent parts */
+    void syncPartProperties();
     void build(std::vector<std::shared_ptr<BasePart>> parts);
 };
 } // namespace physics::jolt

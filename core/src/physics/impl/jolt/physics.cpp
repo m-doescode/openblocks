@@ -13,7 +13,7 @@ JPH::JobSystem* physics::jolt::jobSystem;
 void physics::jolt::init() {
     JPH::RegisterDefaultAllocator();
     JPH::Factory::sInstance = new JPH::Factory();
-    JPH::RegisterDefaultAllocator();
+    JPH::RegisterTypes();
 
     allocator = new JPH::TempAllocatorImpl(10 * 1024 * 1024);
     jobSystem = new JPH::JobSystemThreadPool(

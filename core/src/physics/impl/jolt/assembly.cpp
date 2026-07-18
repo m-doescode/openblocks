@@ -86,6 +86,7 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
             convert<JPH::Quat>(localFrame), shape, id);
         partByShape[id] = part.get();
         shapes[part.get()] = shape;
+        offsets[part.get()] = localFrame;
         setAssembly(part, shared_from_this());
     }
 
@@ -102,6 +103,25 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
 
     this->bodyId =
         intf.CreateAndAddBody(bodySettings, JPH::EActivation::Activate);
+    intf.SetUserData(bodyId, reinterpret_cast<uint64_t>(this));
 
     this->rootPart = rootPart.get();
+}
+
+void PhysicsAssemblyImpl::syncPartProperties() {
+    JPH::BodyInterface& intf = world->system()->GetBodyInterface();
+
+    JPH::Vec3 jPos;
+    JPH::Quat jRot;
+    intf.GetPositionAndRotation(bodyId, jPos, jRot);
+    CFrame bodyFrame = CFrame(convert<Vector3>(jPos), convert<glm::quat>(jRot));
+    Vector3 rotVelocity = convert<Vector3>(intf.GetAngularVelocity(bodyId)); // TODO: (tgr) double check that this uses the right units (ie deg/rad)
+
+    for (auto& [part, localFrame] : offsets) {
+        // TODO: (tgr) fire update signals
+        CFrame partFrame = bodyFrame * localFrame;
+        part->cframe = partFrame;
+        part->rotVelocity = rotVelocity;
+        part->velocity = convert<Vector3>(intf.GetPointVelocity(bodyId, convert<JPH::Vec3>(partFrame.Position())));
+    }
 }

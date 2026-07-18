@@ -40,10 +40,10 @@ void PhysicsWorldImpl::Step(float deltaTime) {
     JPH::BodyIDVector bodies;
     _system->GetActiveBodies(JPH::EBodyType::RigidBody, bodies);
     for (JPH::BodyID bodyId : bodies) {
-        PhysicsBody& body =
-            *reinterpret_cast<PhysicsBody*>(bodyIntf.GetUserData(bodyId));
+        PhysicsAssemblyImpl& body =
+            *reinterpret_cast<PhysicsAssemblyImpl*>(bodyIntf.GetUserData(bodyId));
 
-        // TODO: (tgr) Sync with constituent parts
+        body.syncPartProperties();
     }
 }
 
