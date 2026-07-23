@@ -195,7 +195,7 @@ void BasePart::onUpdated(std::string property, Value, Value) {
 
     // When position, rotation, cframe, size, or shape are updated, we need to
     // destroy and reconstruct the shape
-    if (reset) {
+    if (reset && physicsAssembly() != nullptr) {
         // BreakJoints();
         // MakeJoints();
         // rebuildAssembly();

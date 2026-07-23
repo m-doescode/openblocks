@@ -17,8 +17,7 @@ Skybox::Skybox(std::array<std::string, 6> faces, unsigned int format) {
                                         &width, &height, &nrChannels, 0);
 
         if (!data) {
-            Logger::fatalErrorf("Failed to load texture '%s'",
-                                faces[i].c_str());
+            Logger::fatalError("Failed to load texture '{}'", faces[i]);
             panic();
         }
 

@@ -41,7 +41,8 @@ rawSetToSmartPtrVec(std::set<BasePart*>& set) {
 template <typename _Type, template <typename> class _Container>
 void eraseIfFound(_Container<_Type>& container, const _Type& key) {
     auto it = std::find(container.begin(), container.end(), key);
-    if (it == container.end()) return;
+    if (it == container.end())
+        return;
     container.erase(it);
 }
 
@@ -83,7 +84,7 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
 #ifdef OB_ASSEMBLY_DEBUG
     Logger::debug("Building assembly");
     for (auto& part : parts) {
-        Logger::debugf("  -- %s", part->name.c_str());
+        Logger::debug("  -- {}", part->name);
     }
 #endif
 
@@ -121,8 +122,8 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
     auto compoundShape = compoundShapeSettings.Create();
 
     if (compoundShape.HasError()) {
-        Logger::fatalErrorf("Error while creating compound shape: %s",
-                            compoundShape.GetError().c_str());
+        Logger::fatalError("Error while creating compound shape: {}",
+                           compoundShape.GetError());
     }
 
     JPH::BodyCreationSettings bodySettings(
@@ -137,10 +138,13 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
     this->rootShape = compoundShape.Get();
 }
 
-void PhysicsAssemblyImpl::mergeAssemblies(PhysicsWorldImpl* world, std::set<std::shared_ptr<PhysicsAssembly>> assemblies) {
+void PhysicsAssemblyImpl::mergeAssemblies(
+    PhysicsWorldImpl* world,
+    std::set<std::shared_ptr<PhysicsAssembly>> assemblies) {
     std::vector<std::shared_ptr<BasePart>> parts;
     for (auto& assembly : assemblies) {
-        auto members = std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly)->members;
+        auto members =
+            std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly)->members;
         for (auto& member : members) {
             members.push_back(member);
         }
@@ -149,11 +153,13 @@ void PhysicsAssemblyImpl::mergeAssemblies(PhysicsWorldImpl* world, std::set<std:
     rebuildFromParts(world, parts);
 }
 
-void PhysicsAssemblyImpl::mergeOrBuildPartWithNeighbors(PhysicsWorldImpl* world, std::shared_ptr<BasePart> part) {
+void PhysicsAssemblyImpl::mergeOrBuildPartWithNeighbors(
+    PhysicsWorldImpl* world, std::shared_ptr<BasePart> part) {
     std::vector<std::shared_ptr<BasePart>> parts;
     auto assemblies = part->GetAdjacentAssemblies();
     for (auto& assembly : assemblies) {
-        auto members = std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly)->members;
+        auto members =
+            std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly)->members;
         for (auto& member : members) {
             members.push_back(member);
         }
@@ -175,7 +181,8 @@ void PhysicsAssemblyImpl::rebuild() {
     rebuildFromParts(_world, parts);
 }
 
-void PhysicsAssemblyImpl::rebuildFromParts(PhysicsWorldImpl* world, std::vector<std::shared_ptr<BasePart>> parts) {
+void PhysicsAssemblyImpl::rebuildFromParts(
+    PhysicsWorldImpl* world, std::vector<std::shared_ptr<BasePart>> parts) {
     // While parts is not empty, take the first part, find all connected parts,
     // then build a new assembly using it
     while (!parts.empty()) {
@@ -200,14 +207,16 @@ void PhysicsAssemblyImpl::rebuildFromParts(PhysicsWorldImpl* world, std::vector<
 //         parts.insert(assemblies.begin(), assemblies.end());
 //     }
 
-//     // While parts is not empty, take the first part, find all connected parts,
+//     // While parts is not empty, take the first part, find all connected
+//     parts,
 //     // then build a new assembly using it
 //     while (!parts.empty()) {
 //         auto part = *parts.begin();
 
 //         auto connectedParts = part->GetConnectedPartsForAssembly();
 //         // TODO: Is this guaranteed to work?
-//         parts.erase(connectedParts.parts.begin(), connectedParts.parts.end());
+//         parts.erase(connectedParts.parts.begin(),
+//         connectedParts.parts.end());
 
 //         auto assembly = std::make_shared<PhysicsAssemblyImpl>(world);
 //         assembly->build(rawSetToSmartPtrVec(connectedParts.parts));

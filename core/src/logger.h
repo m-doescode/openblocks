@@ -1,8 +1,8 @@
 #pragma once
 
+#include <format>
 #include <functional>
 #include <memory>
-#include <ostream>
 #include <string>
 
 class Script;
@@ -44,37 +44,40 @@ inline void fatalError(std::string message) {
 }
 inline void trace(std::string message) { log(message, LogLevel::TRACE); };
 
-template <typename... Args>
-void scriptLogf(std::string format, LogLevel logLevel, ScriptSource source,
-                Args&&... args) {
-    char message[200];
-    snprintf(message, sizeof(message) - 1, format.c_str(), args...);
-    log(message, logLevel, source);
-}
+}; // namespace Logger
 
-template <typename... Args>
-void logf(std::string format, LogLevel logLevel, Args&&... args) {
-    scriptLogf(format, logLevel, {}, args...);
-}
+// Variadic formatted log functions
 
-template <typename... Args>
-inline void infof(std::string format, Args&&... args) {
-    logf(format, LogLevel::INFO, args...);
+namespace Logger {
+template <typename... _Args>
+    requires(sizeof...(_Args) > 0)
+inline void log(std::format_string<const _Args&...> format, LogLevel logLevel, ScriptSource source = {},
+                const _Args&... args) {
+    log(std::format(format, args...), logLevel, source);
 }
-template <typename... Args>
-inline void debugf(std::string format, Args&&... args) {
-    logf(format, LogLevel::DEBUG, args...);
+template <typename... _Args>
+    requires(sizeof...(_Args) > 0)
+inline void info(std::format_string<const _Args&...> format, const _Args&... args) {
+    info(std::format(format, args...));
 }
-template <typename... Args>
-inline void warningf(std::string format, Args&&... args) {
-    logf(format, LogLevel::WARNING, args...);
+template <typename... _Args>
+    requires(sizeof...(_Args) > 0)
+inline void debug(std::format_string<const _Args&...> format, const _Args&... args) {
+    debug(std::format(format, args...));
 }
-template <typename... Args>
-inline void errorf(std::string format, Args&&... args) {
-    logf(format, LogLevel::ERROR, args...);
+template <typename... _Args>
+    requires(sizeof...(_Args) > 0)
+inline void warning(std::format_string<const _Args&...> format, const _Args&... args) {
+    warning(std::format(format, args...));
 }
-template <typename... Args>
-inline void fatalErrorf(std::string format, Args&&... args) {
-    logf(format, LogLevel::FATAL_ERROR, args...);
+template <typename... _Args>
+    requires(sizeof...(_Args) > 0)
+inline void error(std::format_string<const _Args&...> format, const _Args&... args) {
+    error(std::format(format, args...));
+}
+template <typename... _Args>
+    requires(sizeof...(_Args) > 0)
+inline void fatalError(std::format_string<const _Args&...> format, const _Args&... args) {
+    fatalError(std::format(format, args...));
 }
 }; // namespace Logger

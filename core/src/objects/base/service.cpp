@@ -9,10 +9,9 @@
 void Service::OnParentUpdated(nullable std::shared_ptr<Instance> oldParent,
                               nullable std::shared_ptr<Instance> newParent) {
     if (!newParent || newParent->GetType() != DataModel::Type()) {
-        Logger::fatalErrorf("Service %s was parented to object of type %s",
-                            GetType().className.c_str(),
-                            newParent ? newParent->GetType().className.c_str()
-                                      : "NULL");
+        Logger::fatalError("Service {} was parented to object of type {}",
+                           GetType().className,
+                           newParent ? newParent->GetType().className : "NULL");
         panic();
     }
 

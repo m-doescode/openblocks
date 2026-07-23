@@ -209,15 +209,14 @@ bool ExplorerModel::moveRows(const QModelIndex& sourceParentIdx, int sourceRow,
             ? static_cast<Instance*>(destinationParentIdx.internalPointer())
             : rootItem.get();
 
-    Logger::infof("Moved %d from %s", count, sourceParent->name.c_str());
+    Logger::info("Moved {} from {}", count, sourceParent->name);
 
     if (size_t(sourceRow + count) >= sourceParent->GetChildren().size()) {
-        Logger::fatalErrorf("Attempt to move rows %d-%d from %s (%s) while it "
-                            "only has %zu children.",
-                            sourceRow, sourceRow + count,
-                            sourceParent->name.c_str(),
-                            sourceParent->GetType().className.c_str(),
-                            sourceParent->GetChildren().size());
+        Logger::fatalError("Attempt to move rows {}-{} from {} ({}) while it "
+                           "only has {} children.",
+                           sourceRow, sourceRow + count, sourceParent->name,
+                           sourceParent->GetType().className,
+                           sourceParent->GetChildren().size());
         return false;
     }
 

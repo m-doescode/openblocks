@@ -51,9 +51,8 @@ int main() {
         Logger::fatalError("Failed to initialize OpenGL context");
         panic();
     } else {
-        Logger::debugf("Initialized GL context version %d.%d",
-                       GLAD_VERSION_MAJOR(version),
-                       GLAD_VERSION_MINOR(version));
+        Logger::debug("Initialized GL context version {}.{}",
+                      GLAD_VERSION_MAJOR(version), GLAD_VERSION_MINOR(version));
     }
 
     physics::init();
@@ -106,7 +105,7 @@ int main() {
 }
 
 void errorCatcher(int id, const char* str) {
-    Logger::fatalErrorf("GLFW Error: [%d] %s", id, str);
+    Logger::fatalError("GLFW Error: [{}] {}", id, str);
 }
 
 float lastTime;

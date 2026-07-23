@@ -13,8 +13,8 @@ static TypeMeta getTypeMeta(const Value& val) {
 
 std::string Value::ToString() const {
     if (!getTypeMeta(*this).descriptor->toString) {
-        Logger::fatalErrorf("Data type %s does not implement toString",
-                            getTypeMeta(*this).descriptor->name.c_str());
+        Logger::fatalError("Data type {} does not implement toString",
+                            getTypeMeta(*this).descriptor->name);
     }
 
     return getTypeMeta(*this).descriptor->toString(*this);
@@ -22,8 +22,8 @@ std::string Value::ToString() const {
 
 void Value::Serialize(pugi::xml_node node) const {
     if (!getTypeMeta(*this).descriptor->serialize) {
-        Logger::fatalErrorf("Data type %s does not implement serializer",
-                            getTypeMeta(*this).descriptor->name.c_str());
+        Logger::fatalError("Data type {} does not implement serializer",
+                            getTypeMeta(*this).descriptor->name);
     }
 
     getTypeMeta(*this).descriptor->serialize(*this, node);
@@ -32,8 +32,8 @@ void Value::Serialize(pugi::xml_node node) const {
 result<Value, DataParseError> Value::Deserialize(pugi::xml_node node,
                                                  const TypeMeta meta) {
     if (!meta.descriptor->deserialize) {
-        Logger::fatalErrorf("Data type %s does not implement deserializer",
-                            meta.descriptor->name.c_str());
+        Logger::fatalError("Data type {} does not implement deserializer",
+                            meta.descriptor->name);
     }
 
     return meta.descriptor->deserialize(node, meta);
@@ -41,8 +41,8 @@ result<Value, DataParseError> Value::Deserialize(pugi::xml_node node,
 
 void Value::PushLuaValue(lua_State* state) const {
     if (!getTypeMeta(*this).descriptor->pushLuaValue) {
-        Logger::fatalErrorf("Data type %s does not implement pushLuaValue",
-                            getTypeMeta(*this).descriptor->name.c_str());
+        Logger::fatalError("Data type {} does not implement pushLuaValue",
+                            getTypeMeta(*this).descriptor->name);
     }
 
     getTypeMeta(*this).descriptor->pushLuaValue(*this, state);

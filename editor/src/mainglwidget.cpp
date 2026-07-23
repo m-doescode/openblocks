@@ -37,9 +37,8 @@ void MainGLWidget::initializeGL() {
         Logger::fatalError("Failed to initialize OpenGL context");
         panic();
     } else {
-        Logger::debugf("Initialized GL context version %d.%d",
-                       GLAD_VERSION_MAJOR(version),
-                       GLAD_VERSION_MINOR(version));
+        Logger::debug("Initialized GL context version {}.{}",
+                      GLAD_VERSION_MAJOR(version), GLAD_VERSION_MINOR(version));
     }
     renderInit(width(), height());
 }
@@ -154,8 +153,9 @@ void MainGLWidget::handleObjectDrag(QMouseEvent* evt) {
     auto camera = gWorkspace()->GetCamera();
     glm::vec3 pointDir = camera->GetScreenDirection(
         glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
-    std::optional<const physics::RaycastResult> rayHit = gWorkspace()->CastRayNearest(
-        gWorkspace()->GetCamera()->cframe.Position(), pointDir, 50000);
+    std::optional<const physics::RaycastResult> rayHit =
+        gWorkspace()->CastRayNearest(
+            gWorkspace()->GetCamera()->cframe.Position(), pointDir, 50000);
     initialAssembly.SetCollisionsEnabled(true);
 
     if (!rayHit)
@@ -426,8 +426,9 @@ void MainGLWidget::handleCursorChange(QMouseEvent* evt) {
         return;
     };
 
-    std::optional<const physics::RaycastResult> rayHit = gWorkspace()->CastRayNearest(
-        camera->cframe.Position(), pointDir, 50000);
+    std::optional<const physics::RaycastResult> rayHit =
+        gWorkspace()->CastRayNearest(camera->cframe.Position(), pointDir,
+                                     50000);
 
     // Interact mode
     if (mainWindow()->selectedTool == TOOL_INTERACT) {
@@ -522,8 +523,9 @@ bool MainGLWidget::handleInteractClick(QMouseEvent* evt) {
         glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
 
     // raycast part
-    std::optional<const physics::RaycastResult> rayHit = gWorkspace()->CastRayNearest(
-        camera->cframe.Position(), pointDir, 50000);
+    std::optional<const physics::RaycastResult> rayHit =
+        gWorkspace()->CastRayNearest(camera->cframe.Position(), pointDir,
+                                     50000);
     if (!rayHit || !rayHit->hitPart)
         return true;
     std::shared_ptr<BasePart> part = rayHit->hitPart;
@@ -549,8 +551,9 @@ bool MainGLWidget::handleInteractHover(QMouseEvent* evt) {
         glm::vec2(position.x(), position.y()), glm::vec2(width(), height()));
 
     // raycast part
-    std::optional<const physics::RaycastResult> rayHit = gWorkspace()->CastRayNearest(
-        camera->cframe.Position(), pointDir, 50000);
+    std::optional<const physics::RaycastResult> rayHit =
+        gWorkspace()->CastRayNearest(camera->cframe.Position(), pointDir,
+                                     50000);
     if (!rayHit || !rayHit->hitPart)
         return true;
     std::shared_ptr<BasePart> part = rayHit->hitPart;
@@ -583,8 +586,9 @@ bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
 
     // raycast part
     std::shared_ptr<Selection> selection = gDataModel->GetService<Selection>();
-    std::optional<const physics::RaycastResult> rayHit = gWorkspace()->CastRayNearest(
-        camera->cframe.Position(), pointDir, 50000);
+    std::optional<const physics::RaycastResult> rayHit =
+        gWorkspace()->CastRayNearest(camera->cframe.Position(), pointDir,
+                                     50000);
     if (!rayHit || !rayHit->hitPart) {
         selection->Set({});
         return false;
@@ -626,10 +630,12 @@ bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
             EnumType::SurfaceType.FromValue((int)surface).value();
         EnumItem oldSurface =
             part->GetProperty(surfacePropertyName).expect().get<EnumItem>();
-        part->SetProperty(surfacePropertyName, Value::from(newSurface)).expect();
+        part->SetProperty(surfacePropertyName, Value::from(newSurface))
+            .expect();
 
         M_mainWindow->undoManager.PushState({UndoStatePropertyChanged{
-            part, surfacePropertyName, Value::from(oldSurface), Value::from(newSurface)}});
+            part, surfacePropertyName, Value::from(oldSurface),
+            Value::from(newSurface)}});
 
         if (mainWindow()->editSoundEffects &&
             resolveAssetPath("assets/excluded/electronicpingshort.wav") != "")
@@ -696,9 +702,9 @@ void MainGLWidget::mousePressEvent(QMouseEvent* evt) {
             initialAssembly = PartSelection::FromSelection(
                 gDataModel->GetService<Selection>());
             initialFrame = initialAssembly.assemblyOrigin();
-            initialTransforms =
-                PartSelection::FromSelection(gDataModel->GetService<Selection>())
-                    .GetCurrentTransforms();
+            initialTransforms = PartSelection::FromSelection(
+                                    gDataModel->GetService<Selection>())
+                                    .GetCurrentTransforms();
             isMouseDragging = true;
             draggingHandle = handle;
             startLinearTransform(evt);
@@ -734,13 +740,17 @@ void MainGLWidget::mouseReleaseEvent(QMouseEvent* evt) {
 
         for (auto t : initialTransforms) {
             historyState.push_back(UndoStatePropertyChanged{
-                t.part, "CFrame", Value::from(t.cframe), Value::from(t.part->cframe)});
+                t.part, "CFrame", Value::from(t.cframe),
+                Value::from(t.part->cframe)});
             historyState.push_back(
-                UndoStatePropertyChanged{t.part, "Size", Value::from(t.size), Value::from(t.part->size)});
+                UndoStatePropertyChanged{t.part, "Size", Value::from(t.size),
+                                         Value::from(t.part->size)});
             historyState.push_back(UndoStatePropertyChanged{
-                t.part, "Velocity", Value::from(t.velocity), Value::from(t.part->velocity)});
+                t.part, "Velocity", Value::from(t.velocity),
+                Value::from(t.part->velocity)});
             historyState.push_back(UndoStatePropertyChanged{
-                t.part, "RotVelocity", Value::from(t.rotVelocity), Value::from(t.part->rotVelocity)});
+                t.part, "RotVelocity", Value::from(t.rotVelocity),
+                Value::from(t.part->rotVelocity)});
         }
 
         M_mainWindow->undoManager.PushState(historyState);
@@ -826,8 +836,8 @@ void MainGLWidget::keyPressEvent(QKeyEvent* evt) {
                 .size = glm::vec3(1, 1, 1),
                 .color = glm::vec3(1.0f, 0.5f, 0.31f),
             }));
-//TODO: (tgr) Physics refactor (sync)
-//        gWorkspace()->SyncPartPhysics(lastPart);
+        // TODO: (tgr) Physics refactor (sync)
+        //         gWorkspace()->SyncPartPhysics(lastPart);
         lastPart->name = "Part" + std::to_string(partId++);
         M_mainWindow->undoManager.PushState(
             {UndoStateInstanceCreated{lastPart, gWorkspace()}});

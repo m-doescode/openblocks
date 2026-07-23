@@ -28,7 +28,7 @@ Texture3D::Texture3D(const char* texturePath, unsigned int tileWidth,
                                     &width, &height, &nrChannels, 0);
 
     if (!data) {
-        Logger::fatalErrorf("Failed to load texture '%s'", texturePath);
+        Logger::fatalError("Failed to load texture '{}'", texturePath);
         panic();
     }
 

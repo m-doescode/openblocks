@@ -51,10 +51,9 @@ public:
             return std::get<success_state>(value).success;
         std::visit(
             [&](auto&& it) {
-                Logger::fatalErrorf(
-                    "Unwrapped a result with error value: [%s] %s\n\t%s",
-                    it.errorType().c_str(), it.message().c_str(),
-                    errMsg.c_str());
+                Logger::fatalError(
+                    "Unwrapped a result with error value: [{}] {}\n\t{}",
+                    it.errorType(), it.message(), errMsg);
             },
             error().value());
         panic();

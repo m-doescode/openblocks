@@ -24,7 +24,7 @@ void CommandEdit::executeCommand() {
     std::string command = this->text().toStdString();
 
     // Output
-    Logger::infof("> %s", command.c_str());
+    Logger::info("> {}", command);
 
     // Select all so that the user can type over it
     this->selectAll();

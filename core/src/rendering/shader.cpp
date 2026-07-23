@@ -28,8 +28,8 @@ unsigned int compileShader(std::string path, GLenum type) {
     if (success != 1) {
         char infoLog[256];
         glGetShaderInfoLog(shader, 512, NULL, infoLog);
-        Logger::fatalErrorf("Fragment shader %s failed to compile: [%d]: %s",
-                            path.c_str(), success, infoLog);
+        Logger::fatalError("Fragment shader {} failed to compile: [{}]: {}",
+                           path, success, infoLog);
         panic();
     }
 
@@ -52,7 +52,7 @@ Shader::Shader(std::string vertexShaderPath, std::string fragmentShaderPath) {
     if (success != 1) {
         char infoLog[256];
         glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-        Logger::fatalErrorf("Shader program failed to link: [%d]: %s", success,
+        Logger::fatalError("Shader program failed to link: [{}]: {}", success,
                             infoLog);
         panic();
     }

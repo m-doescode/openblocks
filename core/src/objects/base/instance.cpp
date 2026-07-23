@@ -527,9 +527,8 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
         std::string propertyName = propertyNode.attribute("name").value();
         auto meta_ = object->GetPropertyMeta(propertyName);
         if (!meta_) {
-            Logger::fatalErrorf("Attempt to set unknown property '%s' of %s",
-                                propertyName.c_str(),
-                                object->GetType().className.c_str());
+            Logger::fatalError("Attempt to set unknown property '{}' of {}",
+                               propertyName, object->GetType().className);
             continue;
         }
         auto meta = meta_.expect();

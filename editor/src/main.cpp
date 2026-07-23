@@ -24,8 +24,8 @@ int main(int argc, char* argv[]) {
     // WASAPI initialization
     ma_result res = ma_engine_init(NULL, &miniaudio);
     if (res != MA_SUCCESS) {
-        Logger::fatalErrorf("Failed to initialize Miniaudio withe error [%d]",
-                            res);
+        Logger::fatalError("Failed to initialize Miniaudio withe error [{}]",
+                           (int)res);
         panic();
     }
 

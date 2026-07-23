@@ -15,9 +15,9 @@
 #include "objects/service/script/serverscriptservice.h"
 #include "objects/service/workspace.h"
 #include "panic.h"
+#include "types/ref.h"
 #include "types/value.h"
 #include "version.h"
-#include "types/ref.h"
 
 INSTANCE_IMPL(DataModel)
 
@@ -108,15 +108,15 @@ std::shared_ptr<DataModel> DataModel::LoadFromFile(std::string path) {
         // TODO: Make this push its children into the first service, or however
         // it is actually done in the thing for parity
         if (newModel->services.count(className) != 0) {
-            Logger::fatalErrorf("Service %s defined multiple times in file",
-                                className.c_str());
+            Logger::fatalError("Service {} defined multiple times in file",
+                               className);
             continue;
         }
 
         auto result = Instance::Deserialize(childNode, state);
         if (result.isError()) {
-            Logger::errorf("Failed to deserialize service: %s",
-                           result.errorMessage()->c_str());
+            Logger::error("Failed to deserialize service: {}",
+                          result.errorMessage().value());
             continue;
         }
 

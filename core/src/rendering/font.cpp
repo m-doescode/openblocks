@@ -1,7 +1,7 @@
 #include <memory>
 
-#include <ft2build.h>
 #include <glad/gl.h>
+#include <ft2build.h>
 #include <glm/ext/matrix_clip_space.hpp>
 
 #include "font.h"
@@ -23,7 +23,7 @@ unsigned int textVAO, textVBO;
 
 void fontInit() {
     if (FT_Error err = FT_Init_FreeType(&freetype)) {
-        Logger::fatalErrorf("Failed to initialize Freetype: [%d]", err);
+        Logger::fatalError("Failed to initialize Freetype: [{}]", err);
         panic();
     }
 
@@ -48,7 +48,7 @@ void fontInit() {
 
 void fontFinish() {
     if (FT_Error err = FT_Done_FreeType(freetype)) {
-        Logger::fatalErrorf("Failed to free Freetype: [%d]", err);
+        Logger::fatalError("Failed to free Freetype: [{}]", err);
         panic();
     }
 }
@@ -80,8 +80,7 @@ std::shared_ptr<Font> loadFont(std::string fontName) {
 
     FT_Face face;
     if (FT_Error err = FT_New_Face(freetype, fontPath.c_str(), 0, &face)) {
-        Logger::fatalErrorf("Failed to create font '%s': [%d]",
-                            fontName.c_str(), err);
+        Logger::fatalError("Failed to create font '{}': [{}]", fontName, err);
         panic();
     }
 
@@ -100,8 +99,8 @@ std::shared_ptr<Font> loadFont(std::string fontName) {
     for (unsigned char c = 0; c < 128; c++) {
         // load character glyph
         if (FT_Error err = FT_Load_Char(face, c, FT_LOAD_DEFAULT)) {
-            Logger::errorf("Failed to load glyph %d in font '%s': [%d]", c,
-                           fontName.c_str(), err);
+            Logger::error("Failed to load glyph {} in font '{}': [{}]", c,
+                          fontName, err);
             continue;
         }
 

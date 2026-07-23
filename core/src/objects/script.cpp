@@ -133,7 +133,7 @@ int script_errhandler(lua_State* L) {
         // Find script source
         std::shared_ptr<Script> source = getfsource(L, &dbg);
 
-        Logger::scriptLogf("'%s', Line %d", Logger::LogLevel::TRACE,
+        Logger::log("'{}', Line {}", Logger::LogLevel::TRACE,
                            {source, dbg.currentline}, dbg.source,
                            dbg.currentline);
     }
