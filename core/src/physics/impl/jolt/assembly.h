@@ -2,6 +2,8 @@
 
 #include <map>
 #include <memory>
+#include <set>
+#include <vector>
 
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Body/Body.h>
@@ -14,18 +16,28 @@
 
 namespace physics::jolt {
 class PhysicsAssemblyImpl : public PhysicsAssembly {
-    PhysicsWorldImpl* world;
+    PhysicsWorldImpl* _world;
 
     JPH::Shape* rootShape;
     JPH::BodyID bodyId;
     std::map<BasePart*, CFrame> offsets;
     std::map<uint32_t, BasePart*> partByShape; // from userdata field
+    std::vector<BasePart*> members;
     BasePart* rootPart;
     uint32_t lastShapeId = 0;
 
 public:
     PhysicsAssemblyImpl(PhysicsWorldImpl* world);
     ~PhysicsAssemblyImpl() override;
+
+    // static void rebuildAssemblies(PhysicsWorldImpl* world, std::set<PhysicsAssemblyImpl*> assemblies);
+    static void rebuildFromParts(PhysicsWorldImpl* world, std::vector<std::shared_ptr<BasePart>> parts);
+
+    static void mergeAssemblies(PhysicsWorldImpl* world, std::set<std::shared_ptr<PhysicsAssembly>>);
+    static void mergeOrBuildPartWithNeighbors(PhysicsWorldImpl* world, std::shared_ptr<BasePart>);
+    void rebuild() override;
+
+    inline physics::PhysicsWorld& world() override { return *_world; }
 
     /** Syncs the Jolt body's properties to its constituent parts */
     void syncPartProperties();

@@ -5,6 +5,8 @@
 class BasePart;
 
 namespace physics {
+class PhysicsWorld;
+
 class PhysicsAssembly : public std::enable_shared_from_this<PhysicsAssembly> {
 protected:
     void setAssembly(std::shared_ptr<BasePart>,
@@ -14,5 +16,9 @@ public:
     virtual ~PhysicsAssembly() = default;
 
     bool ignoredFromRaycast = false;
+
+    virtual physics::PhysicsWorld& world() = 0;
+
+    virtual void rebuild() = 0;
 };
 } // namespace physics

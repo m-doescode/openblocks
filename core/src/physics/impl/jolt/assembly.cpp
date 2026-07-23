@@ -1,5 +1,7 @@
 #include <algorithm>
 #include <memory>
+#include <set>
+#include <vector>
 
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
@@ -21,9 +23,27 @@
 #include "logger.h"
 #include "objects/part/basepart.h"
 #include "objects/part/part.h"
+#include "physics/impl/jolt/world.h"
+
+#define OB_ASSEMBLY_DEBUG
 
 using namespace physics;
 using namespace physics::jolt;
+
+std::vector<std::shared_ptr<BasePart>>
+rawSetToSmartPtrVec(std::set<BasePart*>& set) {
+    std::vector<std::shared_ptr<BasePart>> vec;
+    std::transform(set.begin(), set.end(), std::back_inserter(vec),
+                   [](auto& it) { return it->template shared<BasePart>(); });
+    return vec;
+}
+
+template <typename _Type, template <typename> class _Container>
+void eraseIfFound(_Container<_Type>& container, const _Type& key) {
+    auto it = std::find(container.begin(), container.end(), key);
+    if (it == container.end()) return;
+    container.erase(it);
+}
 
 // Makes a shape for a part
 static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart) {
@@ -55,11 +75,18 @@ static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart) {
 }
 
 PhysicsAssemblyImpl::PhysicsAssemblyImpl(PhysicsWorldImpl* world)
-    : world(world) {}
+    : _world(world) {}
 
 PhysicsAssemblyImpl::~PhysicsAssemblyImpl() = default;
 
 void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
+#ifdef OB_ASSEMBLY_DEBUG
+    Logger::debug("Building assembly");
+    for (auto& part : parts) {
+        Logger::debugf("  -- %s", part->name.c_str());
+    }
+#endif
+
     // Currently, we don't split bodies made up of multiple anchored parts. This
     // is probably okay (?)
     bool anchored = std::any_of(parts.begin(), parts.end(),
@@ -72,7 +99,7 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
     // TODO: Use an algorithm to determine the root part
     auto rootPart = parts[0];
 
-    JPH::BodyInterface& intf = world->system()->GetBodyInterface();
+    JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
 
     JPH::MutableCompoundShapeSettings compoundShapeSettings;
 
@@ -87,6 +114,7 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
             convert<JPH::Quat>(localFrame), shape, id);
         partByShape[id] = part.get();
         offsets[part.get()] = localFrame;
+        members.push_back(part.get());
         setAssembly(part, shared_from_this());
     }
 
@@ -109,25 +137,106 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
     this->rootShape = compoundShape.Get();
 }
 
+void PhysicsAssemblyImpl::mergeAssemblies(PhysicsWorldImpl* world, std::set<std::shared_ptr<PhysicsAssembly>> assemblies) {
+    std::vector<std::shared_ptr<BasePart>> parts;
+    for (auto& assembly : assemblies) {
+        auto members = std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly)->members;
+        for (auto& member : members) {
+            members.push_back(member);
+        }
+    }
+
+    rebuildFromParts(world, parts);
+}
+
+void PhysicsAssemblyImpl::mergeOrBuildPartWithNeighbors(PhysicsWorldImpl* world, std::shared_ptr<BasePart> part) {
+    std::vector<std::shared_ptr<BasePart>> parts;
+    auto assemblies = part->GetAdjacentAssemblies();
+    for (auto& assembly : assemblies) {
+        auto members = std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly)->members;
+        for (auto& member : members) {
+            members.push_back(member);
+        }
+    }
+
+    if (std::find(parts.begin(), parts.end(), part) == parts.end()) {
+        parts.push_back(part);
+    }
+
+    rebuildFromParts(world, parts);
+}
+
+void PhysicsAssemblyImpl::rebuild() {
+    std::vector<std::shared_ptr<BasePart>> parts;
+    for (auto& member : members) {
+        members.push_back(member);
+    }
+
+    rebuildFromParts(_world, parts);
+}
+
+void PhysicsAssemblyImpl::rebuildFromParts(PhysicsWorldImpl* world, std::vector<std::shared_ptr<BasePart>> parts) {
+    // While parts is not empty, take the first part, find all connected parts,
+    // then build a new assembly using it
+    while (!parts.empty()) {
+        auto part = *parts.begin();
+
+        std::shared_ptr<BasePart> rootPart;
+        std::vector<std::shared_ptr<BasePart>> members;
+        part->GetConnectedPartsForAssembly(members, rootPart);
+        for (auto& member : members) {
+            eraseIfFound(parts, member);
+        }
+
+        auto assembly = std::make_shared<PhysicsAssemblyImpl>(world);
+        assembly->build(members);
+    }
+}
+
+// void PhysicsAssemblyImpl::rebuildAssemblies(
+//     PhysicsWorldImpl* world, std::set<PhysicsAssemblyImpl*> assemblies) {
+//     std::set<BasePart*> parts;
+//     for (auto& assembly : assemblies) {
+//         parts.insert(assemblies.begin(), assemblies.end());
+//     }
+
+//     // While parts is not empty, take the first part, find all connected parts,
+//     // then build a new assembly using it
+//     while (!parts.empty()) {
+//         auto part = *parts.begin();
+
+//         auto connectedParts = part->GetConnectedPartsForAssembly();
+//         // TODO: Is this guaranteed to work?
+//         parts.erase(connectedParts.parts.begin(), connectedParts.parts.end());
+
+//         auto assembly = std::make_shared<PhysicsAssemblyImpl>(world);
+//         assembly->build(rawSetToSmartPtrVec(connectedParts.parts));
+//     }
+// }
+
 void PhysicsAssemblyImpl::syncPartProperties() {
-    JPH::BodyInterface& intf = world->system()->GetBodyInterface();
+    JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
 
     JPH::Vec3 jPos;
     JPH::Quat jRot;
     intf.GetPositionAndRotation(bodyId, jPos, jRot);
     CFrame bodyFrame = CFrame(convert<Vector3>(jPos), convert<glm::quat>(jRot));
-    Vector3 rotVelocity = convert<Vector3>(intf.GetAngularVelocity(bodyId)); // TODO: (tgr) double check that this uses the right units (ie deg/rad)
+    Vector3 rotVelocity = convert<Vector3>(
+        intf.GetAngularVelocity(bodyId)); // TODO: (tgr) double check that this
+                                          // uses the right units (ie deg/rad)
 
     for (auto& [part, localFrame] : offsets) {
         // TODO: (tgr) fire update signals
         CFrame partFrame = bodyFrame * localFrame;
         part->cframe = partFrame;
         part->rotVelocity = rotVelocity;
-        part->velocity = convert<Vector3>(intf.GetPointVelocity(bodyId, convert<JPH::Vec3>(partFrame.Position())));
+        part->velocity = convert<Vector3>(intf.GetPointVelocity(
+            bodyId, convert<JPH::Vec3>(partFrame.Position())));
     }
 }
 
-std::shared_ptr<BasePart> PhysicsAssemblyImpl::partFromSubShapeID(JPH::SubShapeID id) {
+std::shared_ptr<BasePart>
+PhysicsAssemblyImpl::partFromSubShapeID(JPH::SubShapeID id) {
     uint32_t key = rootShape->GetSubShapeUserData(id);
     return partByShape[key]->shared<BasePart>();
 }

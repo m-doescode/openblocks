@@ -1,7 +1,9 @@
 #pragma once
 
 #include <memory>
+#include <set>
 
+#include "physics/assembly.h"
 #include "types/vector.h"
 #include "utils.h"
 
@@ -23,11 +25,17 @@ public:
 
     virtual void Step(float deltaTime) = 0;
 
-    // /** Marks an assembly as dirty, it will be rebuilt next tick */
-    // virtual void MarkAssemblyDirty(std::shared_ptr<BasePart>) = 0;
+    /* Splits an assembly into others */
+    virtual void SplitAssembly(std::shared_ptr<PhysicsAssembly>) = 0;
 
-    /** Joins a part to an existing assembly, or creates a new one for it */
-    virtual void JoinToAssembly(std::shared_ptr<BasePart>) = 0;
+    /* Merges different assemblies into one */
+    virtual void MergeAssemblies(std::set<std::shared_ptr<PhysicsAssembly>>) = 0;
+
+    /* Merges a part with all of its connected neighbors*/
+    virtual void MergeOrBuildPartWithNeighbors(std::shared_ptr<BasePart>) = 0;
+
+    /* Removes a part from its assembly, splitting it if necessary */
+    virtual void RemovePartFromAssembly(std::shared_ptr<BasePart>) = 0;
 
     virtual std::optional<const RaycastResult>
     CastRayNearest(Vector3 point, Vector3 rotation, float maxLength) = 0;

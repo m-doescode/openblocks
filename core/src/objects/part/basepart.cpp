@@ -18,6 +18,7 @@
 #include "objects/joint/snap.h"
 #include "objects/joint/weld.h"
 #include "objects/service/jointsservice.h"
+#include "physics/assembly.h"
 #include "rendering/renderer.h"
 #include "types/base.h"
 #include "types/cframe.h"
@@ -150,8 +151,7 @@ BasePart::BasePart(PartConstructParams params)
       size(params.size), color(params.color), anchored(params.anchored),
       locked(params.locked) {}
 
-BasePart::~BasePart() {
-}
+BasePart::~BasePart() {}
 
 void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
                                  nullable std::shared_ptr<Instance> newParent) {
@@ -171,13 +171,16 @@ void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
 void BasePart::OnWorkspaceAdded(
     nullable std::shared_ptr<Workspace> oldWorkspace,
     std::shared_ptr<Workspace> newWorkspace) {
-    // TODO: (tgr) remove from previous world
-    newWorkspace->physicsWorld()->JoinToAssembly(shared<BasePart>());
+    newWorkspace->physicsWorld()->MergeOrBuildPartWithNeighbors(shared<BasePart>());
 }
 
 void BasePart::OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) {
-    BreakJoints();
+    // TODO: do this
+    // BreakJoints();
+
+    oldWorkspace->physicsWorld()->RemovePartFromAssembly(shared<BasePart>());
 }
+
 
 void BasePart::onUpdated(std::string property, Value, Value) {
     bool reset = property == "Position" || property == "Rotation" ||
@@ -190,21 +193,22 @@ void BasePart::onUpdated(std::string property, Value, Value) {
         size = glm::max((glm::vec3)size, glm::vec3(0.1f, 0.1f, 0.1f));
     }
 
-    // TODO: (tgr) Physics refactor (sync)
-    // if (workspace() != nullptr)
-    //     workspace()->SyncPartPhysics(
-    //         std::dynamic_pointer_cast<BasePart>(this->shared_from_this()));
-
-    // When position/rotation/size is manually edited, break all joints, they
-    // don't apply anymore
-    if (reset)
-        BreakJoints();
+    // When position, rotation, cframe, size, or shape are updated, we need to
+    // destroy and reconstruct the shape
+    if (reset) {
+        // BreakJoints();
+        // MakeJoints();
+        // rebuildAssembly();
+        // TODO: physics
+        physicsAssembly()->world().RemovePartFromAssembly(shared<BasePart>());
+    }
 }
 
 void BasePart::onParamUpdated(std::string property, Value, Value) {
     // Send signal to joints to update themselves
     for (std::weak_ptr<JointInstance> joint : joints) {
-        if (joint.expired() || joint.lock()->part0.expired() || joint.lock()->part0.lock().get() != this)
+        if (joint.expired() || joint.lock()->part0.expired() ||
+            joint.lock()->part0.lock().get() != this)
             continue;
 
         joint.lock()->OnPartParamsUpdated();
@@ -487,16 +491,23 @@ void BasePart::MakeJoints() {
     }
 }
 
+void BasePart::GetConnectedPartsForAssembly(std::vector<std::shared_ptr<BasePart>>& members, std::shared_ptr<BasePart>& rootPart) {
+    // TODO: (tgr) Implement root part calculation
+    members = GetConnectedParts();
+    rootPart = members[0];
+}
+
 std::vector<std::shared_ptr<BasePart>> BasePart::GetConnectedParts() {
     std::set<std::shared_ptr<BasePart>> exploredParts;
-    std::vector<std::shared_ptr<BasePart>> nextToExplore = { shared<BasePart>() };
+    std::vector<std::shared_ptr<BasePart>> nextToExplore = {shared<BasePart>()};
 
     while (!nextToExplore.empty()) {
         auto copy = nextToExplore;
         nextToExplore.clear();
         for (auto& explorePart : copy) {
             for (auto& joint_w : explorePart->joints) {
-                if (joint_w.expired()) continue;
+                if (joint_w.expired())
+                    continue;
                 auto joint = joint_w.lock();
 
                 // TODO: (tgr)
@@ -521,10 +532,25 @@ std::vector<std::shared_ptr<BasePart>> BasePart::GetConnectedParts() {
     }
 
     std::vector<std::shared_ptr<BasePart>> connectedParts;
-    std::transform(exploredParts.begin(), exploredParts.end(), std::back_inserter(connectedParts),  [](auto& it) { return it; });
+    std::transform(exploredParts.begin(), exploredParts.end(),
+                   std::back_inserter(connectedParts),
+                   [](auto& it) { return it; });
     return connectedParts;
 }
 
+std::set<std::shared_ptr<physics::PhysicsAssembly>> BasePart::GetAdjacentAssemblies() {
+    std::set<std::shared_ptr<physics::PhysicsAssembly>> assemblies;
+
+    for (auto& joint_w : GetJoints()) {
+        if (joint_w.expired()) continue;
+        auto joint = joint_w.lock();
+
+        auto part = joint->other(shared<BasePart>());
+        assemblies.insert(part->physicsAssembly());
+    }
+
+    return assemblies;
+}
 
 void BasePart::UpdateNoBreakJoints() {
     // TODO: (tgr) Physics refactor (sync)

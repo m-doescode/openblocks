@@ -1,4 +1,8 @@
+#include <algorithm>
+#include <iterator>
 #include <memory>
+#include <set>
+#include <vector>
 
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Body/BodyInterface.h>
@@ -6,6 +10,7 @@
 #include <Jolt/Physics/Collision/CastResult.h>
 #include <Jolt/Physics/Collision/RayCast.h>
 
+#include "logger.h"
 #include "objects/part/basepart.h"
 #include "physics.h"
 #include "physics/impl/jolt/assembly.h"
@@ -54,16 +59,44 @@ void PhysicsWorldImpl::Step(float deltaTime) {
 //     // part.GetConnectedParts();
 // }
 
-void PhysicsWorldImpl::JoinToAssembly(std::shared_ptr<BasePart> part) {
-    auto parts = part->GetConnectedParts();
-    auto assembly = std::make_shared<PhysicsAssemblyImpl>(this);
-    assembly->build(parts);
+// void PhysicsWorldImpl::BuildAssembly(std::shared_ptr<BasePart> part) {
+//     auto parts = part->GetConnectedParts();
+//     auto assembly = std::make_shared<PhysicsAssemblyImpl>(this);
+//     assembly->build(parts);
+// }
+
+// void PhysicsWorldImpl::RebuildAssemblies(
+//     std::set<PhysicsAssembly*> assembliesIn) {
+//     std::set<PhysicsAssemblyImpl*> assemblies;
+//     std::transform(assembliesIn.begin(), assembliesIn.end(),
+//                    std::inserter(assemblies, assemblies.begin()), [](auto&
+//                    it) {
+//                        return dynamic_cast<PhysicsAssemblyImpl*>(it);
+//                    });
+//     PhysicsAssemblyImpl::rebuildAssemblies(this, assemblies);
+// }
+
+void PhysicsWorldImpl::SplitAssembly(std::shared_ptr<PhysicsAssembly> assembly) {
+    assembly->rebuild();
+}
+
+void PhysicsWorldImpl::MergeAssemblies(std::set<std::shared_ptr<PhysicsAssembly>> assemblies) {
+    PhysicsAssemblyImpl::mergeAssemblies(this, assemblies);
+}
+
+void PhysicsWorldImpl::MergeOrBuildPartWithNeighbors(std::shared_ptr<BasePart> part) {
+    PhysicsAssemblyImpl::mergeOrBuildPartWithNeighbors(this, part);
+}
+
+void PhysicsWorldImpl::RemovePartFromAssembly(std::shared_ptr<BasePart> part) {
+    return part->physicsAssembly()->rebuild();
 }
 
 namespace {
 class RayCastBodyFilter : public JPH::BodyFilter {
     bool ShouldCollideLocked(const JPH::Body& inBody) const override {
-        PhysicsAssemblyImpl& assembly = *reinterpret_cast<PhysicsAssemblyImpl*>(inBody.GetUserData());
+        PhysicsAssemblyImpl& assembly =
+            *reinterpret_cast<PhysicsAssemblyImpl*>(inBody.GetUserData());
 
         // Ignore specifically "hidden" parts from raycast
         // TODO: Replace this with a better system... Please.
