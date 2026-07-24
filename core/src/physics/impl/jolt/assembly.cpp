@@ -76,12 +76,15 @@ static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart) {
 }
 
 PhysicsAssemblyImpl::PhysicsAssemblyImpl(PhysicsWorldImpl* world)
-    : _world(world) {}
+    : _world(world), _world_weak(std::dynamic_pointer_cast<PhysicsWorldImpl>(
+                         world->shared_from_this())) {}
 
 PhysicsAssemblyImpl::~PhysicsAssemblyImpl() {
-    JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
-    intf.RemoveBody(bodyId);
-    intf.DestroyBody(bodyId);
+    if (!_world_weak.expired()) {
+        JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
+        intf.RemoveBody(bodyId);
+        intf.DestroyBody(bodyId);
+    }
 }
 
 void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {

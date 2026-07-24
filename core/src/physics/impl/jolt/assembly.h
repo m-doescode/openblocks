@@ -17,6 +17,7 @@
 namespace physics::jolt {
 class PhysicsAssemblyImpl : public PhysicsAssembly {
     PhysicsWorldImpl* _world;
+    std::weak_ptr<PhysicsWorldImpl> _world_weak;
 
     JPH::Shape* rootShape;
     JPH::BodyID bodyId;
