@@ -78,7 +78,11 @@ static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart) {
 PhysicsAssemblyImpl::PhysicsAssemblyImpl(PhysicsWorldImpl* world)
     : _world(world) {}
 
-PhysicsAssemblyImpl::~PhysicsAssemblyImpl() = default;
+PhysicsAssemblyImpl::~PhysicsAssemblyImpl() {
+    JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
+    intf.RemoveBody(bodyId);
+    intf.DestroyBody(bodyId);
+}
 
 void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
 #ifdef OB_ASSEMBLY_DEBUG
@@ -146,7 +150,7 @@ void PhysicsAssemblyImpl::mergeAssemblies(
         auto members =
             std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly)->members;
         for (auto& member : members) {
-            members.push_back(member);
+            parts.push_back(member->shared<BasePart>());
         }
     }
 
@@ -161,7 +165,7 @@ void PhysicsAssemblyImpl::mergeOrBuildPartWithNeighbors(
         auto members =
             std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly)->members;
         for (auto& member : members) {
-            members.push_back(member);
+            parts.push_back(member->shared<BasePart>());
         }
     }
 
@@ -175,7 +179,7 @@ void PhysicsAssemblyImpl::mergeOrBuildPartWithNeighbors(
 void PhysicsAssemblyImpl::rebuild() {
     std::vector<std::shared_ptr<BasePart>> parts;
     for (auto& member : members) {
-        members.push_back(member);
+        parts.push_back(member->shared<BasePart>());
     }
 
     rebuildFromParts(_world, parts);
