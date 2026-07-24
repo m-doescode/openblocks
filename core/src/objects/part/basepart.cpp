@@ -510,8 +510,7 @@ std::vector<std::shared_ptr<BasePart>> BasePart::GetConnectedParts() {
                     continue;
                 auto joint = joint_w.lock();
 
-                // TODO: (tgr)
-                // if (!joint.IsActive()) continue;
+                if (!joint->isValid()) continue;
 
                 if (!joint->part0.expired()) {
                     auto part = joint->part0.lock();
@@ -544,6 +543,8 @@ std::set<std::shared_ptr<physics::PhysicsAssembly>> BasePart::GetAdjacentAssembl
     for (auto& joint_w : GetJoints()) {
         if (joint_w.expired()) continue;
         auto joint = joint_w.lock();
+
+        if (!joint->isValid()) continue;
 
         auto part = joint->other(shared<BasePart>());
         assemblies.insert(part->physicsAssembly());
