@@ -50,6 +50,16 @@ bool JointInstance::isValid() {
     return true;
 }
 
+nullable std::shared_ptr<Workspace> JointInstance::jointWorkspace2() {
+    if (workspace() != nullptr)
+        return workspace();
+
+    if (GetParent() != nullptr && GetParent()->IsA<JointsService>())
+        return dataModel()->GetService<Workspace>();
+
+    return nullptr;
+}
+
 void JointInstance::OnAncestryChanged(nullable std::shared_ptr<Instance>,
                                       nullable std::shared_ptr<Instance>) {
     Update();
@@ -61,7 +71,20 @@ void JointInstance::OnPhysicsStep(float deltaTime) {}
 
 bool JointInstance::isDrivenJoint() { return false; }
 
-void JointInstance::Update() {
+void JointInstance::Update(std::string property, Value prev, Value next) {
+    if (property == "Part0" || property == "Part1") {
+        auto prevPart = prev.to<std::shared_ptr<Instance>>();
+        auto nextPart = next.to<std::shared_ptr<Instance>>();
+        if (prevPart != nullptr)
+            prevPart->CastTo<BasePart>()
+                .expect("Previous value was not a part")
+                ->untrackJoint(shared<JointInstance>());
+        if (nextPart != nullptr)
+            nextPart->CastTo<BasePart>()
+                .expect("Next value was not a part")
+                ->trackJoint(shared<JointInstance>());
+    }
+
     if (isValid() != lastValid) {
         if (isValid())
             OnBecomeValid();

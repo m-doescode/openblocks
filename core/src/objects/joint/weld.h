@@ -4,9 +4,9 @@
 
 #include "objectmodel/macro.h"
 #include "objects/base/instance.h"
-#include "objects/joint/jointinstance.h"
+#include "objects/joint/rigidjoint.h"
 
-class Weld : public JointInstance {
+class Weld : public RigidJoint {
     INSTANCE_HEADER
 
     virtual void buildJoint() override;

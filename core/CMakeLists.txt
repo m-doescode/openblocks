@@ -47,6 +47,7 @@ target_sources(openblocks-core PRIVATE
     src/objects/joint/jointinstance.cpp
     src/objects/joint/rotate.cpp
     src/objects/joint/snap.cpp
+    src/objects/joint/rigidjoint.cpp
     src/objects/joint/rotatev.cpp
     src/objects/joint/motor6d.cpp
     src/objects/pvinstance.cpp

@@ -19,6 +19,8 @@ protected:
     // The workspace the joint was created in, if it exists
     std::weak_ptr<Workspace> jointWorkspace;
 
+    nullable std::shared_ptr<Workspace> jointWorkspace2();
+
     bool lastValid = false;
 
     void OnAncestryChanged(nullable std::shared_ptr<Instance>,
@@ -26,7 +28,7 @@ protected:
 
     nullable std::shared_ptr<Workspace>
         workspaceOfPart(std::shared_ptr<BasePart>);
-    inline void onUpdated(std::string property, Value, Value) { Update(); };
+    inline void onUpdated(std::string property, Value prev, Value next) { Update(property, prev, next); };
 
     virtual void buildJoint() = 0;
     virtual bool isDrivenJoint();
@@ -35,7 +37,7 @@ protected:
     virtual void OnBecomeInvalid();
 
 public:
-    void Update();
+    void Update(std::string = "", Value = {}, Value = {});
     virtual void OnPartParamsUpdated();
 
     nullable std::shared_ptr<BasePart> other(notnull std::shared_ptr<BasePart>);
