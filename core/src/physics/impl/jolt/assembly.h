@@ -22,10 +22,8 @@ class PhysicsAssemblyImpl : public PhysicsAssembly {
     JPH::Shape* rootShape;
     JPH::BodyID bodyId;
     std::map<BasePart*, CFrame> offsets;
-    std::map<uint32_t, BasePart*> partByShape; // from userdata field
     std::vector<BasePart*> members;
     BasePart* rootPart;
-    uint32_t lastShapeId = 0;
 
 public:
     PhysicsAssemblyImpl(PhysicsWorldImpl* world);

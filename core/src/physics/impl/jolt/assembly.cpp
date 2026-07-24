@@ -114,13 +114,14 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
     // Create and add shape for all parts
     for (auto& part : parts) {
         JPH::Shape* shape = makeShape(part);
+        shape->SetUserData(reinterpret_cast<uint64_t>(part.get()));
 
-        uint32_t id = lastShapeId++;
         CFrame localFrame = rootPart->cframe.Inverse() * part->cframe;
+        // Note: The user data parameter in this function is deceptive, because
+        // it is actually different from the one set within shapes
         compoundShapeSettings.AddShape(
             convert<JPH::Vec3>(localFrame.Position()),
-            convert<JPH::Quat>(localFrame), shape, id);
-        partByShape[id] = part.get();
+            convert<JPH::Quat>(localFrame), shape);
         offsets[part.get()] = localFrame;
         members.push_back(part.get());
         setAssembly(part, shared_from_this());
@@ -253,8 +254,8 @@ void PhysicsAssemblyImpl::syncPartProperties() {
 
 std::shared_ptr<BasePart>
 PhysicsAssemblyImpl::partFromSubShapeID(JPH::SubShapeID id) {
-    uint32_t key = rootShape->GetSubShapeUserData(id);
-    return partByShape[key]->shared<BasePart>();
+    uint64_t userData = rootShape->GetSubShapeUserData(id);
+    return reinterpret_cast<BasePart*>(userData)->shared<BasePart>();
 }
 
 const JPH::Shape* PhysicsAssemblyImpl::shapeFromSubShapeID(JPH::SubShapeID id) {

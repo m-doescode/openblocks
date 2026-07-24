@@ -39,7 +39,7 @@
             "type": "lldb",
             "request": "launch",
             "name": "Debug",
-            "program": "${workspaceFolder}/build/bin/editor",
+            "program": "${workspaceFolder}/build/editor/openblocks-editor",
             "args": [],
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "buildDebug"

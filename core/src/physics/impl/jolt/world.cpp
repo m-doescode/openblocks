@@ -132,6 +132,7 @@ PhysicsWorldImpl::CastRayNearest(Vector3 point, Vector3 rotation,
     JPH::BodyID hitBodyId = result.mBodyID;
     PhysicsAssemblyImpl& assembly = *reinterpret_cast<PhysicsAssemblyImpl*>(
         interface.GetUserData(hitBodyId));
+    const JPH::Shape* rootShape = interface.GetShape(hitBodyId);
     const JPH::Shape* shape = assembly.shapeFromSubShapeID(result.mSubShapeID2);
     std::shared_ptr<BasePart> part =
         assembly.partFromSubShapeID(result.mSubShapeID2);
@@ -140,7 +141,7 @@ PhysicsWorldImpl::CastRayNearest(Vector3 point, Vector3 rotation,
     // specific point
     Vector3 hitPosition =
         point + rotation.Unit() * (maxLength * result.mFraction);
-    JPH::Vec3 surfaceNormal = shape->GetSurfaceNormal(
+    JPH::Vec3 surfaceNormal = rootShape->GetSurfaceNormal(
         result.mSubShapeID2,
         convert<JPH::Vec3>(part->cframe.Inverse() * hitPosition));
     Vector3 worldNormal =
