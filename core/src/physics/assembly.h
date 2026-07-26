@@ -20,5 +20,9 @@ public:
     virtual physics::PhysicsWorld& world() = 0;
 
     virtual void rebuild() = 0;
+
+    // Constraints
+    virtual void setKeepUpright(bool) = 0;
+    virtual bool keepUpright() = 0;
 };
 } // namespace physics

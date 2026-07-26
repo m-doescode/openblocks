@@ -104,6 +104,7 @@ DECLINST(ScriptContext);
 DECLINST(ServerScriptService);
 DECLINST(Selection);
 DECLINST(CameraController);
+DECLINST(CharacterController);
 
 std::map<std::string, const InstanceType*> INSTANCE_MAP = {
     {"Instance", &Instance::Type()},
@@ -134,4 +135,5 @@ std::map<std::string, const InstanceType*> INSTANCE_MAP = {
     {"ServerScriptService", &ServerScriptService::Type()},
     {"Selection", &Selection::Type()},
     {"CameraController", &CameraController::Type()},
+    {"CharacterController", &CharacterController::Type()},
 };

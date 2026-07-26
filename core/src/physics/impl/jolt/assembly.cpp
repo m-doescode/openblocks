@@ -15,6 +15,7 @@
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
 #include <Jolt/Physics/EActivation.h>
 
+#include "Jolt/Physics/Body/AllowedDOFs.h"
 #include "Jolt/Physics/Collision/Shape/SubShapeID.h"
 #include "assembly.h"
 #include "convert.h"
@@ -261,4 +262,23 @@ PhysicsAssemblyImpl::partFromSubShapeID(JPH::SubShapeID id) {
 const JPH::Shape* PhysicsAssemblyImpl::shapeFromSubShapeID(JPH::SubShapeID id) {
     JPH::SubShapeID remainder;
     return rootShape->GetLeafShape(id, remainder);
+}
+
+static const JPH::EAllowedDOFs lockedDof =
+    JPH::EAllowedDOFs::TranslationX | JPH::EAllowedDOFs::TranslationY |
+    JPH::EAllowedDOFs::TranslationZ | JPH::EAllowedDOFs::RotationY;
+
+void PhysicsAssemblyImpl::setKeepUpright(bool upright) {
+    JPH::BodyLockWrite lock(_world->system()->GetBodyLockInterface(), bodyId);
+
+    auto& body = lock.GetBody();
+    body.GetMotionProperties()->SetMassProperties(
+        upright ? lockedDof : JPH::EAllowedDOFs::All,
+        body.GetShape()->GetMassProperties());
+}
+
+bool PhysicsAssemblyImpl::keepUpright() {
+    JPH::BodyLockRead lock(_world->system()->GetBodyLockInterface(), bodyId);
+
+    return lock.GetBody().GetMotionProperties()->GetAllowedDOFs() == lockedDof;
 }

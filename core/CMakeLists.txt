@@ -70,6 +70,7 @@ target_sources(openblocks-core PRIVATE
     src/objects/message.cpp
     src/objects/hint.cpp
     src/objects/service/cameracontroller.cpp
+    src/objects/service/charactercontroller.cpp
     src/objects/service/selection.cpp
     src/objects/base/service.cpp
     src/objects/base/instance.cpp

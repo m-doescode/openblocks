@@ -1,0 +1,34 @@
+#pragma once
+
+#include <memory>
+
+#include "objectmodel/macro.h"
+#include "objects/base/service.h"
+
+class CharacterController : public Service {
+    INSTANCE_HEADER
+public:
+    enum class Action { FORWARD, BACKWARDS, RIGHT, LEFT, JUMP };
+
+protected:
+    std::weak_ptr<Instance> _character;
+
+    void InitService() override;
+    bool initialized = false;
+
+    void GameTick() override;
+
+public:
+    void setCharacter(std::shared_ptr<Instance>);
+    inline std::shared_ptr<Instance> character() {
+        return _character.expired() ? nullptr : _character.lock();
+    }
+
+    static inline std::shared_ptr<Instance> Create() {
+        return new_instance<CharacterController>();
+    };
+
+    void InputMovement(Action direction, float deltaTime);
+
+    void MakeCharacter();
+};

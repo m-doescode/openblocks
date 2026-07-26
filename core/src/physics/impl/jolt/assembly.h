@@ -43,5 +43,8 @@ public:
     void build(std::vector<std::shared_ptr<BasePart>> parts);
     std::shared_ptr<BasePart> partFromSubShapeID(JPH::SubShapeID);
     const JPH::Shape* shapeFromSubShapeID(JPH::SubShapeID);
+
+    void setKeepUpright(bool) override;
+    bool keepUpright() override;
 };
 } // namespace physics::jolt

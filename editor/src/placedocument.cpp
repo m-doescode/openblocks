@@ -20,6 +20,7 @@
 #include "mainglwidget.h"
 #include "mainwindow.h"
 #include "objects/part/part.h"
+#include "objects/service/charactercontroller.h"
 #include "objects/service/script/scriptcontext.h"
 #include "objects/service/selection.h"
 #include "placedocument.h"
@@ -51,6 +52,8 @@ void PlaceDocument::setRunState(RunState newState) {
         gDataModel = newModel;
         gDataModel->Init(true);
         updateSelectionListeners(gDataModel->GetService<Selection>());
+
+        gDataModel->GetService<CharacterController>()->MakeCharacter();
     } else if (newState == RUN_PAUSED && _runState == RUN_RUNNING) {
         _runState = RUN_PAUSED;
     } else if (newState == RUN_STOPPED) {
