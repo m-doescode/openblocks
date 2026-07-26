@@ -51,6 +51,10 @@ void CameraController::InputMovement(Direction direction, float deltaTime) {
     glm::vec3 cameraUp(0, 1, 0);
     Vector3 destPos;
 
+    // Prevent motion while orbiting
+    if (!camera->cameraSubject.expired() && direction != Direction::IN && direction != Direction::OUT)
+        return;
+
     switch (direction) {
     case Direction::FORWARD:
         targetPos += speed * cameraFront;
