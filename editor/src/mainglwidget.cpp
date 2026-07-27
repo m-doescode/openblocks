@@ -15,6 +15,7 @@
 #include "objects/part/clickdetector.h"
 #include "objects/part/part.h"
 #include "objects/service/cameracontroller.h"
+#include "objects/service/charactercontroller.h"
 #include "objects/service/selection.h"
 #include "partselection.h"
 #include "rendering/assets.h"
@@ -785,17 +786,28 @@ void MainGLWidget::updateCycle() {
                           .count();
     lastTime = std::chrono::steady_clock::now();
     auto cameraController = gDataModel->GetService<CameraController>();
+    auto characterController = gDataModel->GetService<CharacterController>();
 
-    if (moveZ)
+    if (moveZ) {
         cameraController->InputMovement(
             moveZ == 1 ? CameraController::Direction::FORWARD
                        : CameraController::Direction::BACKWARDS,
             deltaTime);
-    if (moveX)
+        characterController->InputMovement(
+            moveZ == 1 ? CharacterController::Action::FORWARD
+                       : CharacterController::Action::BACKWARDS,
+            deltaTime);
+    }
+    if (moveX) {
         cameraController->InputMovement(
             moveX == 1 ? CameraController::Direction::LEFT
                        : CameraController::Direction::RIGHT,
             deltaTime);
+        characterController->InputMovement(
+            moveX == 1 ? CharacterController::Action::LEFT
+                       : CharacterController::Action::RIGHT,
+            deltaTime);
+    }
     if (moveYw)
         cameraController->InputMovement(moveYw == 1
                                             ? CameraController::Direction::UP

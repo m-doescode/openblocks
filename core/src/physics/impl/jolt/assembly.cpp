@@ -264,6 +264,16 @@ const JPH::Shape* PhysicsAssemblyImpl::shapeFromSubShapeID(JPH::SubShapeID id) {
     return rootShape->GetLeafShape(id, remainder);
 }
 
+CFrame PhysicsAssemblyImpl::cframe() {
+    JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
+
+    JPH::Vec3 pos;
+    JPH::Quat rot;
+    intf.GetPositionAndRotation(bodyId, pos, rot);
+
+    return convert<CFrame>(rot) + convert<Vector3>(pos);
+}
+
 static const JPH::EAllowedDOFs lockedDof =
     JPH::EAllowedDOFs::TranslationX | JPH::EAllowedDOFs::TranslationY |
     JPH::EAllowedDOFs::TranslationZ | JPH::EAllowedDOFs::RotationY;
@@ -281,4 +291,10 @@ bool PhysicsAssemblyImpl::keepUpright() {
     JPH::BodyLockRead lock(_world->system()->GetBodyLockInterface(), bodyId);
 
     return lock.GetBody().GetMotionProperties()->GetAllowedDOFs() == lockedDof;
+}
+
+void PhysicsAssemblyImpl::addImpulse(Vector3 impulse) {
+    JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
+
+    intf.AddLinearVelocity(bodyId, convert<JPH::Vec3>(impulse));
 }

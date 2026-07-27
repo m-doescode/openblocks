@@ -2,6 +2,9 @@
 
 #include <memory>
 
+#include "types/cframe.h"
+#include "types/vector.h"
+
 class BasePart;
 
 namespace physics {
@@ -22,7 +25,11 @@ public:
     virtual void rebuild() = 0;
 
     // Constraints
+    virtual CFrame cframe() = 0;
+
     virtual void setKeepUpright(bool) = 0;
     virtual bool keepUpright() = 0;
+
+    virtual void addImpulse(Vector3) = 0;
 };
 } // namespace physics

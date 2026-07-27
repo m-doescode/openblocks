@@ -4,6 +4,7 @@
 
 #include "objectmodel/macro.h"
 #include "objects/base/service.h"
+#include "physics/assembly.h"
 
 class CharacterController : public Service {
     INSTANCE_HEADER
@@ -17,6 +18,8 @@ protected:
     bool initialized = false;
 
     void GameTick() override;
+
+    nullable std::shared_ptr<physics::PhysicsAssembly> characterAssembly();
 
 public:
     void setCharacter(std::shared_ptr<Instance>);
