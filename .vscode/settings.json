@@ -1,5 +1,15 @@
 {
 	"cmake.debugConfig": {
 		"cwd": "${workspaceFolder}"
+	},
+	"files.watcherExclude": {
+		".git/objects/**": true,
+		".git/subtree-cache/**": true,
+		".hg/store/**": true,
+		"*/.git/objects/**": true,
+		"*/.git/subtree-cache/**": true,
+		"*/.hg/store/**": true,
+		".cache/**": true,
+		"build*/**": true,
 	}
 }
