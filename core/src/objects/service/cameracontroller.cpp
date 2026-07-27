@@ -31,8 +31,10 @@ void CameraController::RenderTick() {
     if (!camera->cameraSubject.expired()) {
         auto subject = camera->cameraSubject.lock();
         if (subject->IsA<BasePart>()) {
-            camera->focus =
-                std::dynamic_pointer_cast<BasePart>(subject)->cframe;
+            auto subjectFrame = std::dynamic_pointer_cast<BasePart>(subject)->cframe;
+
+            camera->cframe = camera->cframe - camera->focus.Position() + subjectFrame.Position();
+            camera->focus = subjectFrame;
         }
     }
 
