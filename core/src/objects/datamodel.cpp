@@ -48,20 +48,20 @@ void DataModel::Init(bool runMode) {
     }
 
     // Deterministic run order
-    if (!runMode)
-        return;
+    if (!runMode) return;
 
-    if (auto service = FindService<Workspace>())
-        service->OnRun();
-    if (auto service = FindService<ServerScriptService>())
-        service->OnRun();
+    if (auto service = FindService<Workspace>()) service->OnRun();
+    if (auto service = FindService<ServerScriptService>()) service->OnRun();
 }
 
 void DataModel::TickServices(bool running) {
     for (auto&& [_, service] : this->services) {
+        if (running) service->GameTick();
+        // Run render tick after game tick to fix this bug:
+        // Camera's focus CFrame is set to track Part's position, because
+        // RenderTick was executing *before* GameTick, this would cause it to
+        // lag behind
         service->RenderTick();
-        if (running)
-            service->GameTick();
     }
 }
 
@@ -173,15 +173,13 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
     for (std::string property : GetProperties()) {
         PropertyMeta meta = GetPropertyMeta(property).expect();
 
-        if (meta.flags & (PROP_READONLY | PROP_NOSAVE))
-            continue;
+        if (meta.flags & (PROP_READONLY | PROP_NOSAVE)) continue;
 
         // Update std::shared_ptr<Instance> properties using map above
         if (meta.type.descriptor == &InstanceRef::TYPE) {
             std::weak_ptr<Instance> refWeak =
                 GetProperty(property).expect().to<std::shared_ptr<Instance>>();
-            if (refWeak.expired())
-                continue;
+            if (refWeak.expired()) continue;
 
             auto ref = refWeak.lock();
             auto remappedRef =
@@ -219,8 +217,7 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
     // Clone services
     for (std::shared_ptr<Instance> child : GetChildren()) {
         auto result = child->Clone(state);
-        if (!result)
-            continue;
+        if (!result) continue;
 
         newModel->AddChild(result);
 

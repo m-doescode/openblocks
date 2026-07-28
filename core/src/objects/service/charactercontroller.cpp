@@ -63,7 +63,7 @@ void CharacterController::InputMovement(Action action, float deltaTime) {
     auto camera = gWorkspace()->currentCamera.lock();
 
     if (action == Action::JUMP) {
-
+        assembly->setCharacterVelocity(Vector3(0, 100, 0));
     } else {
         Vector3 directionVector;
         switch (action) {
@@ -100,6 +100,8 @@ void CharacterController::InputMovement(Action action, float deltaTime) {
 }
 
 void CharacterController::MakeCharacter() {
+    auto workspace = dataModel()->GetService<Workspace>();
+
     auto character = Model::New();
     auto torso = Part::New();
     auto humanoid = Humanoid::New();
@@ -108,11 +110,12 @@ void CharacterController::MakeCharacter() {
     torso->cframe = Vector3(0, 5, 0);
     torso->SetParent(character);
     humanoid->SetParent(character);
-    character->SetParent(gWorkspace());
+    character->SetParent(workspace);
 
     setCharacter(character);
     if (!gWorkspace()->currentCamera.expired()) {
         auto camera = gWorkspace()->currentCamera.lock();
+        camera->cframe = CFrame(10, 0, 0);
         camera->cameraSubject = torso;
         camera->mode = Camera::Mode::Orbit;
     }

@@ -838,6 +838,11 @@ void MainGLWidget::keyPressEvent(QKeyEvent* evt) {
     else if (evt->key() == Qt::Key_Q)
         moveYw = -1;
 
+    if (evt->key() == Qt::Key_Space) {
+        auto characterController = gDataModel->GetService<CharacterController>();
+        characterController->InputMovement(CharacterController::Action::JUMP, 0);
+    }
+
     if (evt->key() == Qt::Key_F) {
         gWorkspace()->AddChild(
             lastPart = Part::New({

@@ -101,9 +101,9 @@ void PlaceDocument::timerEvent(QTimerEvent* evt) {
         return;
     }
 
+    gDataModel->TickServices(_runState == RUN_RUNNING);
     placeWidget->repaint();
     placeWidget->updateCycle();
-    gDataModel->TickServices(_runState == RUN_RUNNING);
     if (_runState != RUN_RUNNING)
         return;
     gDataModel->GetService<ScriptContext>()->RunSleepingThreads();
