@@ -56,5 +56,8 @@ public:
     void setCharacterVelocity(Vector3) override;
     CFrame characterRotation() override;
     void setCharacterRotation(CFrame) override;
+
+    void setVelocityFromPart(std::shared_ptr<BasePart> part, Vector3 velocity) override;
+    void setRotVelocityFromPart(std::shared_ptr<BasePart> part, Vector3 velocity) override;
 };
 } // namespace physics::jolt

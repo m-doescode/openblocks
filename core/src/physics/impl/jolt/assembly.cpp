@@ -345,3 +345,11 @@ void PhysicsAssemblyImpl::setCharacterRotation(CFrame cframe) {
     if (!physChar) return;
     physChar->SetRotation(convert<JPH::Quat>(cframe));
 }
+
+void PhysicsAssemblyImpl::setVelocityFromPart(std::shared_ptr<BasePart> part, Vector3 velocity) {
+    // TODO:
+}
+
+void PhysicsAssemblyImpl::setRotVelocityFromPart(std::shared_ptr<BasePart> part, Vector3 velocity) {
+    // TODO:
+}
