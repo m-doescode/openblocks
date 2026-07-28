@@ -11,6 +11,8 @@ class Humanoid : public Instance {
 public:
     ~Humanoid() = default;
 
+    void OnParentUpdated(nullable std::shared_ptr<Instance> oldParent, nullable std::shared_ptr<Instance> newParent) override;
+
     static inline std::shared_ptr<Humanoid> New() {
         return new_instance<Humanoid>();
     };

@@ -163,8 +163,7 @@ void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
     //         std::dynamic_pointer_cast<BasePart>(this->shared_from_this()));
 
     // Destroy joints
-    if (!workspace())
-        BreakJoints();
+    if (!workspace()) BreakJoints();
 
     // TODO: Sleeping bodies that touch this one also need to be updated
 }
@@ -172,7 +171,8 @@ void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
 void BasePart::OnWorkspaceAdded(
     nullable std::shared_ptr<Workspace> oldWorkspace,
     std::shared_ptr<Workspace> newWorkspace) {
-    newWorkspace->physicsWorld()->MergeOrBuildPartWithNeighbors(shared<BasePart>());
+    newWorkspace->physicsWorld()->MergeOrBuildPartWithNeighbors(
+        shared<BasePart>());
 }
 
 void BasePart::OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) {
@@ -181,7 +181,6 @@ void BasePart::OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) {
 
     oldWorkspace->physicsWorld()->RemovePartFromAssembly(shared<BasePart>());
 }
-
 
 void BasePart::onUpdated(std::string property, Value, Value) {
     bool reset = property == "Position" || property == "Rotation" ||
@@ -242,8 +241,7 @@ Vector3 BasePart::GetAABB() {
 
 void BasePart::BreakJoints() {
     for (std::weak_ptr<JointInstance> joint : joints) {
-        if (joint.expired())
-            continue;
+        if (joint.expired()) continue;
         joint.lock()->Destroy();
     }
 }
@@ -383,10 +381,8 @@ nullable std::shared_ptr<JointInstance> makeJointFromSurfaces(SurfaceType a,
          (b == SurfaceType::Studs || b == SurfaceType::Inlet ||
           b == SurfaceType::Universal)))
         return Snap::New();
-    if (a == SurfaceType::Hinge)
-        return Rotate::New();
-    if (a == SurfaceType::Motor)
-        return RotateV::New();
+    if (a == SurfaceType::Hinge) return Rotate::New();
+    if (a == SurfaceType::Motor) return RotateV::New();
     return nullptr;
 }
 
@@ -398,16 +394,13 @@ void BasePart::MakeJoints() {
     // center of other part to local via surface cframe of this part Make sure z
     // of transformed center is not greater than 0.05
 
-    if (!workspace())
-        return;
+    if (!workspace()) return;
 
     // TEMPORARY
     // TODO: Use more efficient algorithm to *actually* find nearby parts)
     for (auto&& obj : workspace()->GetDescendants()) {
-        if (obj == shared_from_this())
-            continue; // Skip ourselves
-        if (!obj->IsA<BasePart>())
-            continue;
+        if (obj == shared_from_this()) continue; // Skip ourselves
+        if (!obj->IsA<BasePart>()) continue;
         std::shared_ptr<BasePart> otherPart = obj->CastTo<BasePart>().expect();
 
         for (Vector3 myFace : FACES) {
@@ -438,8 +431,7 @@ void BasePart::MakeJoints() {
                 if (!checkSurfacesTouching(surfaceFrame, size, myFace,
                                            otherFace, otherPart))
                     continue; // Surface do not overlap
-                if (!checkJointContinuity(otherPart))
-                    continue;
+                if (!checkJointContinuity(otherPart)) continue;
 
                 SurfaceType mySurface = surfaceFromFace(faceFromNormal(myFace));
                 SurfaceType otherSurface =
@@ -473,8 +465,7 @@ void BasePart::MakeJoints() {
                 CFrame contact1 = otherPart->cframe.Inverse() * contactPoint;
 
                 auto joint_ = makeJointFromSurfaces(mySurface, otherSurface);
-                if (!joint_)
-                    continue;
+                if (!joint_) continue;
                 std::shared_ptr<JointInstance> joint = joint_;
                 joint->part0 = shared<BasePart>();
                 joint->part1 = otherPart->shared<BasePart>();
@@ -492,7 +483,9 @@ void BasePart::MakeJoints() {
     }
 }
 
-void BasePart::GetConnectedPartsForAssembly(std::vector<std::shared_ptr<BasePart>>& members, std::shared_ptr<BasePart>& rootPart) {
+void BasePart::GetConnectedPartsForAssembly(
+    std::vector<std::shared_ptr<BasePart>>& members,
+    std::shared_ptr<BasePart>& rootPart) {
     // 0 - Normal part
     // 1 - Part named "Torso"
     // 2 - Anchored part
@@ -500,8 +493,8 @@ void BasePart::GetConnectedPartsForAssembly(std::vector<std::shared_ptr<BasePart
 
     // TODO:
     std::set<std::shared_ptr<JointInstance>> exploredRigidJoints;
-    std::set<std::shared_ptr<BasePart>> explored = { shared<BasePart>() };
-    std::vector<std::shared_ptr<BasePart>> nextToExplore = { shared<BasePart>() };
+    std::set<std::shared_ptr<BasePart>> explored = {shared<BasePart>()};
+    std::vector<std::shared_ptr<BasePart>> nextToExplore = {shared<BasePart>()};
 
     while (!nextToExplore.empty()) {
         auto copy = nextToExplore;
@@ -550,8 +543,7 @@ std::vector<std::shared_ptr<BasePart>> BasePart::GetConnectedParts() {
         nextToExplore.clear();
         for (auto& explorePart : copy) {
             for (auto& joint_w : explorePart->joints) {
-                if (joint_w.expired())
-                    continue;
+                if (joint_w.expired()) continue;
                 auto joint = joint_w.lock();
 
                 if (!joint->isValid()) continue;
@@ -589,7 +581,8 @@ std::vector<std::shared_ptr<JointInstance>> BasePart::GetJoints() {
     return sharedJoints;
 }
 
-std::set<std::shared_ptr<physics::PhysicsAssembly>> BasePart::GetAdjacentAssemblies() {
+std::set<std::shared_ptr<physics::PhysicsAssembly>>
+BasePart::GetAdjacentAssemblies() {
     std::set<std::shared_ptr<physics::PhysicsAssembly>> assemblies;
 
     for (auto& joint : GetJoints()) {
@@ -618,8 +611,7 @@ void BasePart::trackJoint(std::shared_ptr<JointInstance> joint) {
         }
 
         // If the joint is already tracked, skip
-        if (it->lock() == joint)
-            return;
+        if (it->lock() == joint) return;
         it++;
     }
 

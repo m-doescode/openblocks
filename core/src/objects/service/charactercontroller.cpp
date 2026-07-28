@@ -4,6 +4,7 @@
 #include "charactercontroller.h"
 #include "common.h"
 #include "logger.h"
+#include "objects/humanoid.h"
 #include "objects/model.h"
 #include "objects/part/basepart.h"
 #include "objects/part/part.h"
@@ -70,10 +71,12 @@ void CharacterController::InputMovement(Action direction, float deltaTime) {
 void CharacterController::MakeCharacter() {
     auto character = Model::New();
     auto torso = Part::New();
+    auto humanoid = Humanoid::New();
     torso->name = "Torso";
     torso->size = Vector3(2, 2, 1);
     torso->cframe = Vector3(0, 5, 0);
     torso->SetParent(character);
+    humanoid->SetParent(character);
     character->SetParent(gWorkspace());
 
     setCharacter(character);
