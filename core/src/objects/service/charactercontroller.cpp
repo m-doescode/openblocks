@@ -58,9 +58,7 @@ void CharacterController::GameTick() {
     Vector3 yMotion = assembly->characterVelocity() * Vector3(0, 1, 0);
 
     // Jumping
-    // if (assembly->characterOnGround())
-    if (jumping)
-        yMotion += Vector3(0, 10, 0);
+    if (jumping && assembly->characterOnGround()) yMotion += Vector3(0, 50, 0);
 
     Vector3 zDirection =
         assembly->cframe().Inverse() *
@@ -70,8 +68,8 @@ void CharacterController::GameTick() {
         (camera->cframe.RightVector() * Vector3(1, 0, 1)).Unit();
 
     assembly->setCharacterVelocity(
-        yMotion +
-        (zDirection * zMotion + xDirection * xMotion) * humanoid()->walkSpeed);
+        yMotion + (zDirection * zMotion + xDirection * xMotion) *
+                      humanoid()->walkSpeed);
 
     // Lerp rotation toward direction
     Vector3 curAngles = assembly->characterRotation().ToEulerAnglesXYZ();

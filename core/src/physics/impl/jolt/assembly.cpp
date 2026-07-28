@@ -85,6 +85,7 @@ PhysicsAssemblyImpl::~PhysicsAssemblyImpl() {
     if (!_world_weak.expired()) {
         if (physChar) {
             physChar->RemoveFromPhysicsSystem();
+            _world->RemoveCharacter(physChar);
             delete physChar;
         } else {
             JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
@@ -163,6 +164,7 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts,
             convert<JPH::Quat>(rootPart->cframe),
             reinterpret_cast<uint64_t>(this), _world->system());
         physChar->AddToPhysicsSystem(JPH::EActivation::Activate);
+        _world->AddCharacter(physChar);
     }
 
     this->rootPart = rootPart.get();

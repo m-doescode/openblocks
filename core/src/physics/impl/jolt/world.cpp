@@ -10,6 +10,7 @@
 #include <Jolt/Physics/Collision/CastResult.h>
 #include <Jolt/Physics/Collision/RayCast.h>
 
+#include "Jolt/Physics/Character/Character.h"
 #include "logger.h"
 #include "objects/part/basepart.h"
 #include "physics.h"
@@ -53,6 +54,11 @@ void PhysicsWorldImpl::Step(float deltaTime) {
 
         body.syncPartProperties();
     }
+    
+    // Post-simulate characters
+    for (JPH::Character* character : activeCharacters) {
+        character->PostSimulation(0.01f);
+    }
 }
 
 // void PhysicsWorldImpl::MarkAssemblyDirty(std::shared_ptr<BasePart> part) {
@@ -76,15 +82,18 @@ void PhysicsWorldImpl::Step(float deltaTime) {
 //     PhysicsAssemblyImpl::rebuildAssemblies(this, assemblies);
 // }
 
-void PhysicsWorldImpl::SplitAssembly(std::shared_ptr<PhysicsAssembly> assembly) {
+void PhysicsWorldImpl::SplitAssembly(
+    std::shared_ptr<PhysicsAssembly> assembly) {
     assembly->rebuild();
 }
 
-void PhysicsWorldImpl::MergeAssemblies(std::set<std::shared_ptr<PhysicsAssembly>> assemblies) {
+void PhysicsWorldImpl::MergeAssemblies(
+    std::set<std::shared_ptr<PhysicsAssembly>> assemblies) {
     PhysicsAssemblyImpl::mergeAssemblies(this, assemblies);
 }
 
-void PhysicsWorldImpl::MergeOrBuildPartWithNeighbors(std::shared_ptr<BasePart> part) {
+void PhysicsWorldImpl::MergeOrBuildPartWithNeighbors(
+    std::shared_ptr<BasePart> part) {
     PhysicsAssemblyImpl::mergeOrBuildPartWithNeighbors(this, part);
 }
 
@@ -100,8 +109,7 @@ class RayCastBodyFilter : public JPH::BodyFilter {
 
         // Ignore specifically "hidden" parts from raycast
         // TODO: Replace this with a better system... Please.
-        if (assembly.ignoredFromRaycast)
-            return false;
+        if (assembly.ignoredFromRaycast) return false;
 
         return true;
     }
@@ -124,8 +132,7 @@ PhysicsWorldImpl::CastRayNearest(Vector3 point, Vector3 rotation,
     bool hitFound = query.CastRay(ray, result, {}, {}, bodyFilter);
 
     // No matches found, return empty
-    if (!hitFound)
-        return std::nullopt;
+    if (!hitFound) return std::nullopt;
 
     // Next we cast a ray to find the hit surface and its world position and
     // normal
@@ -152,4 +159,13 @@ PhysicsWorldImpl::CastRayNearest(Vector3 point, Vector3 rotation,
         .worldNormal = worldNormal,
         .hitPart = part,
     };
+}
+
+void PhysicsWorldImpl::AddCharacter(JPH::Character* character) {
+    activeCharacters.push_back(character);
+}
+
+void PhysicsWorldImpl::RemoveCharacter(JPH::Character* character) {
+    activeCharacters.erase(
+        std::find(activeCharacters.begin(), activeCharacters.end(), character));
 }

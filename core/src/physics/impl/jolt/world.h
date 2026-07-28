@@ -1,20 +1,27 @@
 #pragma once
 
+#include <vector>
+
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 
 #include "physics/impl/jolt/filter.h"
 #include "physics/world.h"
 
+namespace JPH {
+class Character;
+}
+
 namespace physics::jolt {
 class PhysicsWorldImpl : public PhysicsWorld {
     JPH::PhysicsSystem* _system;
+    std::vector<JPH::Character*> activeCharacters;
 
     // Filters
     BroadPhaseLayerInterface broadLayers;
     ObjectLayerPairFilter objectLayerFilter;
     ObjectBroadPhaseFilter objectBroadFilter;
-    
+
 public:
     PhysicsWorldImpl();
     ~PhysicsWorldImpl() override;
@@ -30,5 +37,8 @@ public:
 
     std::optional<const RaycastResult>
     CastRayNearest(Vector3 point, Vector3 rotation, float maxLength) override;
+
+    void AddCharacter(JPH::Character*);
+    void RemoveCharacter(JPH::Character*);
 };
 } // namespace physics::jolt
