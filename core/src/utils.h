@@ -1,6 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <exception>
+#include <iterator>
 #include <memory>
 #if defined(__clang__)
 #pragma clang diagnostic ignored "-Wnullability-extension"
@@ -41,3 +43,31 @@ template <typename _Type> struct nn : public _Type {
 
 template <typename _ValueType>
 using nn_shared_ptr = nn<std::shared_ptr<_ValueType>>;
+
+// Algorithm
+
+namespace util {
+template <typename _Type>
+concept has_begin_and_end = requires(_Type t) {
+    t.begin();
+    t.end();
+};
+
+template <typename _Type>
+concept container_of_weak_ptrs = requires(_Type t) { t[0].expired(); };
+
+template <typename _Container>
+auto remove_if_expired(_Container& container)
+    requires has_begin_and_end<_Container> && container_of_weak_ptrs<_Container>
+{
+    return std::remove_if(container.begin(), container.end(),
+                          [](auto& item) { return item.expired(); });
+}
+
+template <typename _ContainerWeak, typename _ContainerShared>
+auto transform_weak_vec_to_shared(_ContainerWeak& inContainer, _ContainerShared& outContainer)
+    requires has_begin_and_end<_ContainerWeak> && container_of_weak_ptrs<_ContainerWeak>
+{
+    return std::transform(inContainer.begin(), inContainer.end(), std::back_inserter(outContainer), [](auto& item) { return item.lock(); });
+}
+} // namespace util

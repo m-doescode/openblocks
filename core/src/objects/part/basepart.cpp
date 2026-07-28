@@ -24,6 +24,7 @@
 #include "types/cframe.h"
 #include "types/color3.h"
 #include "types/vector.h"
+#include "utils.h"
 
 INSTANCE_IMPL(BasePart)
 
@@ -492,9 +493,52 @@ void BasePart::MakeJoints() {
 }
 
 void BasePart::GetConnectedPartsForAssembly(std::vector<std::shared_ptr<BasePart>>& members, std::shared_ptr<BasePart>& rootPart) {
-    // TODO: (tgr) Implement root part calculation
-    members = GetConnectedParts();
-    rootPart = members[0];
+    // 0 - Normal part
+    // 1 - Part named "Torso"
+    // 2 - Anchored part
+    int rootPartPriority = -1;
+
+    // TODO:
+    std::set<std::shared_ptr<JointInstance>> exploredRigidJoints;
+    std::set<std::shared_ptr<BasePart>> explored = { shared<BasePart>() };
+    std::vector<std::shared_ptr<BasePart>> nextToExplore = { shared<BasePart>() };
+
+    while (!nextToExplore.empty()) {
+        auto copy = nextToExplore;
+        nextToExplore.clear();
+        for (auto& part : copy) {
+            members.push_back(part);
+
+            int myPriority = 0;
+            if (part->name == "Torso") myPriority = 1;
+            if (part->anchored) myPriority = 2;
+
+            // Set root part
+            if (myPriority > rootPartPriority) {
+                rootPart = part;
+                rootPartPriority = myPriority;
+            }
+
+            // Find other parts from joints
+            for (auto& joint : part->GetJoints()) {
+                // Ignore invalid joints
+                if (!joint->isValid()) continue;
+
+                auto otherPart = joint->other(part);
+                if (otherPart->workspace() != part->workspace()) continue;
+
+                // Already explored
+                if (explored.contains(otherPart)) continue;
+
+                nextToExplore.push_back(otherPart);
+                explored.insert(otherPart);
+
+                if (!exploredRigidJoints.contains(joint)) {
+                    // TODO:
+                }
+            }
+        }
+    }
 }
 
 std::vector<std::shared_ptr<BasePart>> BasePart::GetConnectedParts() {
@@ -537,13 +581,18 @@ std::vector<std::shared_ptr<BasePart>> BasePart::GetConnectedParts() {
     return connectedParts;
 }
 
+std::vector<std::shared_ptr<JointInstance>> BasePart::GetJoints() {
+    // for (auto& joint : joints) joint.expired();
+    joints.erase(util::remove_if_expired(joints), joints.end());
+    std::vector<std::shared_ptr<JointInstance>> sharedJoints;
+    util::transform_weak_vec_to_shared(joints, sharedJoints);
+    return sharedJoints;
+}
+
 std::set<std::shared_ptr<physics::PhysicsAssembly>> BasePart::GetAdjacentAssemblies() {
     std::set<std::shared_ptr<physics::PhysicsAssembly>> assemblies;
 
-    for (auto& joint_w : GetJoints()) {
-        if (joint_w.expired()) continue;
-        auto joint = joint_w.lock();
-
+    for (auto& joint : GetJoints()) {
         if (!joint->isValid()) continue;
 
         auto part = joint->other(shared<BasePart>());

@@ -40,7 +40,7 @@ public:
 
     /** Syncs the Jolt body's properties to its constituent parts */
     void syncPartProperties();
-    void build(std::vector<std::shared_ptr<BasePart>> parts);
+    void build(std::vector<std::shared_ptr<BasePart>> parts, std::shared_ptr<BasePart> rootPart);
     std::shared_ptr<BasePart> partFromSubShapeID(JPH::SubShapeID);
     const JPH::Shape* shapeFromSubShapeID(JPH::SubShapeID);
 

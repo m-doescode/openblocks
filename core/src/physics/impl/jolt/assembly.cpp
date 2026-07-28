@@ -88,9 +88,9 @@ PhysicsAssemblyImpl::~PhysicsAssemblyImpl() {
     }
 }
 
-void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
+void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts, std::shared_ptr<BasePart> rootPart) {
 #ifdef OB_ASSEMBLY_DEBUG
-    Logger::debug("Building assembly");
+    Logger::debug("Building assembly. Root: {}", rootPart->name);
     for (auto& part : parts) {
         Logger::debug("  -- {}", part->name);
     }
@@ -104,9 +104,6 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts) {
     auto motionType =
         anchored ? JPH::EMotionType::Static : JPH::EMotionType::Dynamic;
     auto objectLayer = anchored ? Layers::ANCHORED : Layers::DYNAMIC;
-
-    // TODO: Use an algorithm to determine the root part
-    auto rootPart = parts[0];
 
     JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
 
@@ -205,7 +202,7 @@ void PhysicsAssemblyImpl::rebuildFromParts(
         }
 
         auto assembly = std::make_shared<PhysicsAssemblyImpl>(world);
-        assembly->build(members);
+        assembly->build(members, rootPart);
     }
 }
 
