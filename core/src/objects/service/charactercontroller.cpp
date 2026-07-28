@@ -7,7 +7,6 @@
 
 #include "charactercontroller.h"
 #include "common.h"
-#include "logger.h"
 #include "objects/humanoid.h"
 #include "objects/model.h"
 #include "objects/part/basepart.h"
@@ -72,14 +71,19 @@ void CharacterController::GameTick() {
 
     assembly->setCharacterVelocity(yMotion + direction * humanoid()->walkSpeed);
 
-    // Lerp rotation toward direction
-    Vector3 curAngles = assembly->characterRotation().ToEulerAnglesXYZ();
-    float targetRotY = camera->cframe.ToEulerAnglesXYZ().Y();
-    float currentRotY = curAngles.Y();
-    float newRotY = std::lerp(currentRotY, targetRotY, 0.5f);
+    if (std::abs(zMotion) > 0.0001 || std::abs(xMotion) > 0.0001) {
+        // Lerp rotation toward direction
+        auto assemblyRot = assembly->characterRotation();
+        auto assemblyAngles = assemblyRot.ToEulerAnglesYXZ();
+        auto cameraAngles = camera->cframe.ToEulerAnglesYXZ();
+        auto targetAngle = cameraAngles.Y() + std::atan(xMotion / zMotion);
 
-    assembly->setCharacterRotation(CFrame::FromEulerAnglesXYZ(
-        Vector3(curAngles.X(), curAngles.Y(), curAngles.Z())));
+        // TODO: Use a better lerp function
+        auto finalAngle = std::lerp(assemblyAngles.Y(), targetAngle, 0.5f);
+        assembly->setCharacterRotation(
+            CFrame::FromEulerAnglesXYZ(Vector3(0, finalAngle, 0)));
+    }
+
     // Is this slow?
     // assembly->setKeepUpright(true);
 }

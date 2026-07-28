@@ -203,12 +203,16 @@ void BasePart::onUpdated(std::string property, Value, Value) {
         physicsAssembly()->world().RemovePartFromAssembly(shared<BasePart>());
     }
 
-    // Update velocity or rotVelocity
-    if (property == "Velocity")
-        physicsAssembly().setVelocityFromPart(shared<BasePart>(), velocity);
+    if (physicsAssembly()) {
+        // Update velocity or rotVelocity
+        if (property == "Velocity")
+            physicsAssembly()->setVelocityFromPart(shared<BasePart>(),
+                                                   velocity);
 
-    if (property == "RotVelocity")
-        physicsAssembly().setRotVelocityFromPart(shared<BasePart>(), rotVelocity);
+        if (property == "RotVelocity")
+            physicsAssembly()->setRotVelocityFromPart(shared<BasePart>(),
+                                                      rotVelocity);
+    }
 }
 
 void BasePart::onParamUpdated(std::string property, Value, Value) {
