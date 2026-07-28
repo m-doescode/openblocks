@@ -76,6 +76,7 @@ target_sources(openblocks-core PRIVATE
     src/objects/base/instance.cpp
     src/objects/folder.cpp
     src/objects/model.cpp
+    src/objects/humanoid.cpp
     
     # Scripting
     src/objects/service/script/serverscriptservice.cpp

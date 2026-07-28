@@ -105,6 +105,7 @@ DECLINST(ServerScriptService);
 DECLINST(Selection);
 DECLINST(CameraController);
 DECLINST(CharacterController);
+DECLINST(Humanoid);
 
 std::map<std::string, const InstanceType*> INSTANCE_MAP = {
     {"Instance", &Instance::Type()},
@@ -125,6 +126,7 @@ std::map<std::string, const InstanceType*> INSTANCE_MAP = {
     {"Hint", &Hint::Type()},
     {"ClickDetector", &ClickDetector::Type()},
     {"Camera", &Camera::Type()},
+    {"Humanoid", &Humanoid::Type()},
     // { "Folder", &Folder::Type() },
 
     // Services
