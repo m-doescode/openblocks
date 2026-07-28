@@ -157,7 +157,7 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts,
             new JPH::CharacterSettings;
         charSettings->mFriction = 1.f;
         charSettings->mShape = compoundShape.Get();
-        charSettings->mAllowedDOFs |= JPH::EAllowedDOFs::RotationY;
+        // charSettings->mAllowedDOFs |= JPH::EAllowedDOFs::RotationY;
         physChar = new JPH::Character(
             charSettings, convert<JPH::Vec3>(rootPart->position()),
             convert<JPH::Quat>(rootPart->cframe),
@@ -317,6 +317,16 @@ bool PhysicsAssemblyImpl::keepUpright() {
     JPH::BodyLockRead lock(_world->system()->GetBodyLockInterface(), bodyId);
 
     return lock.GetBody().GetMotionProperties()->GetAllowedDOFs() == lockedDof;
+}
+
+bool PhysicsAssemblyImpl::characterOnGround() {
+    if (!physChar) return false;
+    return physChar->GetGroundState() < JPH::Character::EGroundState::NotSupported;
+}
+
+Vector3 PhysicsAssemblyImpl::characterVelocity() {
+    if (!physChar) return {};
+    return convert<Vector3>(physChar->GetLinearVelocity());
 }
 
 void PhysicsAssemblyImpl::setCharacterVelocity(Vector3 impulse) {

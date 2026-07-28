@@ -1,4 +1,5 @@
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 
@@ -49,11 +50,42 @@ void CharacterController::GameTick() {
     auto assembly = characterAssembly();
     if (!assembly) return;
 
+    Vector3 moveByTick;
+
+    if (gWorkspace()->currentCamera.expired()) return;
+    auto camera = gWorkspace()->currentCamera.lock();
+
+    Vector3 yMotion = assembly->characterVelocity() * Vector3(0, 1, 0);
+
+    // Jumping
+    // if (assembly->characterOnGround())
+    if (jumping)
+        yMotion += Vector3(0, 10, 0);
+
+    Vector3 zDirection =
+        assembly->cframe().Inverse() *
+        (camera->cframe.LookVector() * Vector3(1, 0, 1)).Unit();
+    Vector3 xDirection =
+        assembly->cframe().Inverse() *
+        (camera->cframe.RightVector() * Vector3(1, 0, 1)).Unit();
+
+    assembly->setCharacterVelocity(
+        yMotion +
+        (zDirection * zMotion + xDirection * xMotion) * humanoid()->walkSpeed);
+
+    // Lerp rotation toward direction
+    Vector3 curAngles = assembly->characterRotation().ToEulerAnglesXYZ();
+    float targetRotY = camera->cframe.ToEulerAnglesXYZ().Y();
+    float currentRotY = curAngles.Y();
+    float newRotY = std::lerp(currentRotY, targetRotY, 0.5f);
+
+    assembly->setCharacterRotation(CFrame::FromEulerAnglesXYZ(
+        Vector3(curAngles.X(), curAngles.Y(), curAngles.Z())));
     // Is this slow?
     // assembly->setKeepUpright(true);
 }
 
-void CharacterController::InputMovement(Action action, float deltaTime) {
+void CharacterController::InputAction(Action action, bool down) {
     auto assembly = characterAssembly();
     if (!assembly) return;
 
@@ -62,41 +94,26 @@ void CharacterController::InputMovement(Action action, float deltaTime) {
     if (gWorkspace()->currentCamera.expired()) return;
     auto camera = gWorkspace()->currentCamera.lock();
 
-    if (action == Action::JUMP) {
-        assembly->setCharacterVelocity(Vector3(0, 100, 0));
-    } else {
-        Vector3 directionVector;
-        switch (action) {
-        case Action::FORWARD:
-            directionVector = camera->cframe.LookVector();
-            break;
-        case Action::BACKWARDS:
-            directionVector = -camera->cframe.LookVector();
-            break;
-        case Action::RIGHT:
-            directionVector = camera->cframe.RightVector();
-            break;
-        case Action::LEFT:
-            directionVector = -camera->cframe.RightVector();
-            break;
-        default:
-            util::unreachable();
-        }
-
-        auto worldMove = (directionVector * Vector3(1, 0, 1)).Unit();
-        moveByTick = assembly->cframe().Inverse() * worldMove;
-
-        assembly->setCharacterVelocity(moveByTick * humanoid()->walkSpeed);
-
-        // Lerp rotation toward direction
-        Vector3 curAngles = assembly->characterRotation().ToEulerAnglesXYZ();
-        float targetRotY = camera->cframe.ToEulerAnglesXYZ().Y();
-        float currentRotY = curAngles.Y();
-        float newRotY = std::lerp(currentRotY, targetRotY, 0.5f);
-
-        assembly->setCharacterRotation(CFrame::FromEulerAnglesXYZ(
-            Vector3(curAngles.X(), curAngles.Y(), curAngles.Z())));
+    Vector3 directionVector;
+    switch (action) {
+    case Action::FORWARD:
+        zMotion += down ? 1 : -1;
+        break;
+    case Action::BACKWARDS:
+        zMotion -= down ? 1 : -1;
+        break;
+    case Action::RIGHT:
+        xMotion += down ? 1 : -1;
+        break;
+    case Action::LEFT:
+        xMotion -= down ? 1 : -1;
+        break;
+    case Action::JUMP:
+        jumping = down;
     }
+
+    zMotion = std::clamp(zMotion, -1.f, 1.f);
+    xMotion = std::clamp(xMotion, -1.f, 1.f);
 }
 
 void CharacterController::MakeCharacter() {

@@ -12,6 +12,10 @@ class CharacterController : public Service {
 public:
     enum class Action { FORWARD, BACKWARDS, RIGHT, LEFT, JUMP };
 
+    float zMotion = 0.f;
+    float xMotion = 0.f;
+    bool jumping = false;
+
 protected:
     std::weak_ptr<Instance> _character;
 
@@ -33,7 +37,7 @@ public:
         return new_instance<CharacterController>();
     };
 
-    void InputMovement(Action direction, float deltaTime);
+    void InputAction(Action action, bool down);
 
     void MakeCharacter();
 };

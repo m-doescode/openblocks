@@ -793,7 +793,7 @@ void MainGLWidget::updateCycle() {
             moveZ == 1 ? CameraController::Direction::FORWARD
                        : CameraController::Direction::BACKWARDS,
             deltaTime);
-        characterController->InputMovement(
+        characterController->InputAction(
             moveZ == 1 ? CharacterController::Action::FORWARD
                        : CharacterController::Action::BACKWARDS,
             deltaTime);
@@ -802,10 +802,6 @@ void MainGLWidget::updateCycle() {
         cameraController->InputMovement(
             moveX == 1 ? CameraController::Direction::LEFT
                        : CameraController::Direction::RIGHT,
-            deltaTime);
-        characterController->InputMovement(
-            moveX == 1 ? CharacterController::Action::LEFT
-                       : CharacterController::Action::RIGHT,
             deltaTime);
     }
     if (moveYw)
@@ -817,12 +813,14 @@ void MainGLWidget::updateCycle() {
 
 int partId = 1;
 void MainGLWidget::keyPressEvent(QKeyEvent* evt) {
+    auto characterController = gDataModel->GetService<CharacterController>();
     auto camera = gWorkspace()->GetCamera();
     if (evt->key() == Qt::Key_Semicolon)
         camera->mode = camera->mode == Camera::Mode::FirstPerson
                            ? Camera::Mode::Orbit
                            : Camera::Mode::FirstPerson;
 
+    // Camera controls
     if (evt->key() == Qt::Key_W)
         moveZ = 1;
     else if (evt->key() == Qt::Key_S)
@@ -838,10 +836,17 @@ void MainGLWidget::keyPressEvent(QKeyEvent* evt) {
     else if (evt->key() == Qt::Key_Q)
         moveYw = -1;
 
-    if (evt->key() == Qt::Key_Space) {
-        auto characterController = gDataModel->GetService<CharacterController>();
-        characterController->InputMovement(CharacterController::Action::JUMP, 0);
-    }
+    // Character controls
+    if (evt->key() == Qt::Key_W)
+        characterController->InputAction(CharacterController::Action::FORWARD, true);
+    if (evt->key() == Qt::Key_S)
+        characterController->InputAction(CharacterController::Action::BACKWARDS, true);
+    if (evt->key() == Qt::Key_D)
+        characterController->InputAction(CharacterController::Action::RIGHT, true);
+    if (evt->key() == Qt::Key_A)
+        characterController->InputAction(CharacterController::Action::LEFT, true);
+    if (evt->key() == Qt::Key_Space)
+        characterController->InputAction(CharacterController::Action::JUMP, true);
 
     if (evt->key() == Qt::Key_F) {
         gWorkspace()->AddChild(
@@ -871,6 +876,8 @@ void MainGLWidget::keyPressEvent(QKeyEvent* evt) {
 }
 
 void MainGLWidget::keyReleaseEvent(QKeyEvent* evt) {
+    auto characterController = gDataModel->GetService<CharacterController>();
+    
     if (evt->key() == Qt::Key_W || evt->key() == Qt::Key_S)
         moveZ = 0;
     else if (evt->key() == Qt::Key_A || evt->key() == Qt::Key_D)
@@ -880,6 +887,18 @@ void MainGLWidget::keyReleaseEvent(QKeyEvent* evt) {
 
     if (evt->key() == Qt::Key_N)
         adjustFov = false;
+
+    // Character controls
+    if (evt->key() == Qt::Key_W)
+        characterController->InputAction(CharacterController::Action::FORWARD, false);
+    if (evt->key() == Qt::Key_S)
+        characterController->InputAction(CharacterController::Action::BACKWARDS, false);
+    if (evt->key() == Qt::Key_D)
+        characterController->InputAction(CharacterController::Action::RIGHT, false);
+    if (evt->key() == Qt::Key_A)
+        characterController->InputAction(CharacterController::Action::LEFT, false);
+    if (evt->key() == Qt::Key_Space)
+        characterController->InputAction(CharacterController::Action::JUMP, false);
 }
 
 MainWindow* MainGLWidget::mainWindow() {
