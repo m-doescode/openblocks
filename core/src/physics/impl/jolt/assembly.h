@@ -9,6 +9,7 @@
 #include <Jolt/Physics/Body/Body.h>
 #include <Jolt/Physics/Collision/Shape/CompoundShape.h>
 #include <Jolt/Physics/Collision/Shape/SubShapeID.h>
+#include <Jolt/Physics/Character/Character.h>
 
 #include "objects/part/basepart.h"
 #include "physics/assembly.h"
@@ -24,6 +25,7 @@ class PhysicsAssemblyImpl : public PhysicsAssembly {
     std::map<BasePart*, CFrame> offsets;
     std::vector<BasePart*> members;
     BasePart* rootPart;
+    JPH::Character* physChar;
 
 public:
     PhysicsAssemblyImpl(PhysicsWorldImpl* world);

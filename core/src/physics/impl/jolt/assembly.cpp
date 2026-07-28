@@ -4,19 +4,20 @@
 #include <vector>
 
 #include <Jolt/Jolt.h>
+#include <Jolt/Physics/Body/AllowedDOFs.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
 #include <Jolt/Physics/Body/BodyInterface.h>
 #include <Jolt/Physics/Body/MotionType.h>
+#include <Jolt/Physics/Character/Character.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/CylinderShape.h>
 #include <Jolt/Physics/Collision/Shape/MutableCompoundShape.h>
 #include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
 #include <Jolt/Physics/Collision/Shape/Shape.h>
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
+#include <Jolt/Physics/Collision/Shape/SubShapeID.h>
 #include <Jolt/Physics/EActivation.h>
 
-#include "Jolt/Physics/Body/AllowedDOFs.h"
-#include "Jolt/Physics/Collision/Shape/SubShapeID.h"
 #include "assembly.h"
 #include "convert.h"
 #include "enum/part.h"
@@ -42,8 +43,7 @@ rawSetToSmartPtrVec(std::set<BasePart*>& set) {
 template <typename _Type, template <typename> class _Container>
 void eraseIfFound(_Container<_Type>& container, const _Type& key) {
     auto it = std::find(container.begin(), container.end(), key);
-    if (it == container.end())
-        return;
+    if (it == container.end()) return;
     container.erase(it);
 }
 
@@ -78,23 +78,35 @@ static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart) {
 
 PhysicsAssemblyImpl::PhysicsAssemblyImpl(PhysicsWorldImpl* world)
     : _world(world), _world_weak(std::dynamic_pointer_cast<PhysicsWorldImpl>(
-                         world->shared_from_this())) {}
+                         world->shared_from_this())),
+      physChar(nullptr) {}
 
 PhysicsAssemblyImpl::~PhysicsAssemblyImpl() {
     if (!_world_weak.expired()) {
-        JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
-        intf.RemoveBody(bodyId);
-        intf.DestroyBody(bodyId);
+        if (physChar) {
+            physChar->RemoveFromPhysicsSystem();
+            delete physChar;
+        } else {
+            JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
+            intf.RemoveBody(bodyId);
+            intf.DestroyBody(bodyId);
+        }
     }
 }
 
-void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts, std::shared_ptr<BasePart> rootPart) {
+void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts,
+                                std::shared_ptr<BasePart> rootPart) {
 #ifdef OB_ASSEMBLY_DEBUG
     Logger::debug("Building assembly. Root: {}", rootPart->name);
     for (auto& part : parts) {
         Logger::debug("  -- {}", part->name);
     }
 #endif
+
+    // Perform different logic if this is a character assembly
+    bool isCharacter =
+        rootPart->name == "Torso" && rootPart->GetParent() != nullptr &&
+        rootPart->GetParent()->FindFirstChildWhichIsA("Humanoid") != nullptr;
 
     // Currently, we don't split bodies made up of multiple anchored parts. This
     // is probably okay (?)
@@ -132,13 +144,24 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts, st
                            compoundShape.GetError());
     }
 
-    JPH::BodyCreationSettings bodySettings(
-        compoundShape.Get(), convert<JPH::Vec3>(rootPart->position()),
-        convert<JPH::Quat>(rootPart->cframe), motionType, objectLayer);
+    if (!isCharacter) {
+        JPH::BodyCreationSettings bodySettings(
+            compoundShape.Get(), convert<JPH::Vec3>(rootPart->position()),
+            convert<JPH::Quat>(rootPart->cframe), motionType, objectLayer);
 
-    this->bodyId =
-        intf.CreateAndAddBody(bodySettings, JPH::EActivation::Activate);
-    intf.SetUserData(bodyId, reinterpret_cast<uint64_t>(this));
+        this->bodyId =
+            intf.CreateAndAddBody(bodySettings, JPH::EActivation::Activate);
+        intf.SetUserData(bodyId, reinterpret_cast<uint64_t>(this));
+    } else {
+        JPH::Ref<JPH::CharacterSettings> charSettings =
+            new JPH::CharacterSettings;
+        charSettings->mShape = compoundShape.Get();
+        physChar = new JPH::Character(
+            charSettings, convert<JPH::Vec3>(rootPart->position()),
+            convert<JPH::Quat>(rootPart->cframe),
+            reinterpret_cast<uint64_t>(this), _world->system());
+        physChar->AddToPhysicsSystem(JPH::EActivation::Activate);
+    }
 
     this->rootPart = rootPart.get();
     this->rootShape = compoundShape.Get();
@@ -234,7 +257,11 @@ void PhysicsAssemblyImpl::syncPartProperties() {
 
     JPH::Vec3 jPos;
     JPH::Quat jRot;
-    intf.GetPositionAndRotation(bodyId, jPos, jRot);
+    if (physChar) {
+        physChar->GetPositionAndRotation(jPos, jRot);
+    } else {
+        intf.GetPositionAndRotation(bodyId, jPos, jRot);
+    }
     CFrame bodyFrame = CFrame(convert<Vector3>(jPos), convert<glm::quat>(jRot));
     Vector3 rotVelocity = convert<Vector3>(
         intf.GetAngularVelocity(bodyId)); // TODO: (tgr) double check that this
@@ -291,7 +318,8 @@ bool PhysicsAssemblyImpl::keepUpright() {
 }
 
 void PhysicsAssemblyImpl::addImpulse(Vector3 impulse) {
-    JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
+    // JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
 
-    intf.AddLinearVelocity(bodyId, convert<JPH::Vec3>(impulse));
+    // intf.AddLinearVelocity(bodyId, convert<JPH::Vec3>(impulse));
+    physChar->SetLinearVelocity(convert<JPH::Vec3>(impulse));
 }
