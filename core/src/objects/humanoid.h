@@ -11,6 +11,8 @@ class Humanoid : public Instance {
 public:
     ~Humanoid() = default;
 
+    float walkSpeed = 16.f;
+
     void OnParentUpdated(nullable std::shared_ptr<Instance> oldParent, nullable std::shared_ptr<Instance> newParent) override;
 
     static inline std::shared_ptr<Humanoid> New() {

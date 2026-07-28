@@ -23,8 +23,8 @@ class PhysicsAssemblyImpl : public PhysicsAssembly {
     JPH::Shape* rootShape;
     JPH::BodyID bodyId;
     std::map<BasePart*, CFrame> offsets;
-    std::vector<BasePart*> members;
     BasePart* rootPart;
+    std::vector<BasePart*> members;
     JPH::Character* physChar;
 
 public:
@@ -51,6 +51,8 @@ public:
     void setKeepUpright(bool) override;
     bool keepUpright() override;
 
-    void addImpulse(Vector3) override;
+    void setCharacterVelocity(Vector3) override;
+    CFrame characterRotation() override;
+    void setCharacterRotation(CFrame) override;
 };
 } // namespace physics::jolt

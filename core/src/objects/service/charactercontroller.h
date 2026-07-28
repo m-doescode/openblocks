@@ -4,6 +4,7 @@
 
 #include "objectmodel/macro.h"
 #include "objects/base/service.h"
+#include "objects/humanoid.h"
 #include "physics/assembly.h"
 
 class CharacterController : public Service {
@@ -20,6 +21,7 @@ protected:
     void GameTick() override;
 
     nullable std::shared_ptr<physics::PhysicsAssembly> characterAssembly();
+    nullable std::shared_ptr<Humanoid> humanoid();
 
 public:
     void setCharacter(std::shared_ptr<Instance>);

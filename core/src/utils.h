@@ -4,6 +4,7 @@
 #include <exception>
 #include <iterator>
 #include <memory>
+#include "panic.h"
 #if defined(__clang__)
 #pragma clang diagnostic ignored "-Wnullability-extension"
 #define nullable _Nullable
@@ -70,4 +71,9 @@ auto transform_weak_vec_to_shared(_ContainerWeak& inContainer, _ContainerShared&
 {
     return std::transform(inContainer.begin(), inContainer.end(), std::back_inserter(outContainer), [](auto& item) { return item.lock(); });
 }
+
+// Other utils
+
+[[noreturn]] inline void unreachable() { panic(); }
+
 } // namespace util
