@@ -67,9 +67,10 @@ void CharacterController::GameTick() {
         assembly->cframe().Inverse() *
         (camera->cframe.RightVector() * Vector3(1, 0, 1)).Unit();
 
-    assembly->setCharacterVelocity(
-        yMotion + (zDirection * zMotion + xDirection * xMotion) *
-                      humanoid()->walkSpeed);
+    auto direction = (zDirection * zMotion + xDirection * xMotion);
+    if (direction.Magnitude() > 0.0001) direction = direction.Unit();
+
+    assembly->setCharacterVelocity(yMotion + direction * humanoid()->walkSpeed);
 
     // Lerp rotation toward direction
     Vector3 curAngles = assembly->characterRotation().ToEulerAnglesXYZ();
