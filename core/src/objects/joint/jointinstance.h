@@ -5,6 +5,7 @@
 #include "objectmodel/macro.h"
 #include "objects/base/instance.h"
 #include "types/cframe.h"
+#include "utils.h"
 
 class BasePart;
 class Workspace;
@@ -48,6 +49,12 @@ public:
     std::weak_ptr<BasePart> _part1;
     CFrame c0;
     CFrame c1;
+
+    inline std::shared_ptr<BasePart> part0() { return util::lock_or_null(_part0); }
+    inline std::shared_ptr<BasePart> part1() { return util::lock_or_null(_part1); }
+
+    virtual void setPart0(std::shared_ptr<BasePart>);
+    virtual void setPart1(std::shared_ptr<BasePart>);
 
     virtual void OnPhysicsStep(float deltaTime);
 

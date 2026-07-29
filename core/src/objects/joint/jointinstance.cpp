@@ -15,10 +15,10 @@ InstanceType JointInstance::__buildType() {
     return make_instance_type<JointInstance>(
         "JointInstance", INSTANCE_NOTCREATABLE,
 
-        def_property("Part0", &JointInstance::_part0, 0,
-                     &JointInstance::onUpdated),
-        def_property("Part1", &JointInstance::_part1, 0,
-                     &JointInstance::onUpdated),
+        def_property("Part0", &JointInstance::part0, &JointInstance::setPart0,
+                     0, &JointInstance::onUpdated),
+        def_property("Part1", &JointInstance::part1, &JointInstance::setPart1,
+                     0, &JointInstance::onUpdated),
         def_property("C0", &JointInstance::c0, 0, &JointInstance::onUpdated),
         def_property("C1", &JointInstance::c1, 0, &JointInstance::onUpdated));
 }
@@ -41,24 +41,25 @@ bool JointInstance::isValid() {
         (parent.expired() || !parent.lock()->IsA<JointsService>()))
         return false;
 
-    if (_part0.expired() || _part0.lock()->workspace() == nullptr)
-        return false;
+    if (_part0.expired() || _part0.lock()->workspace() == nullptr) return false;
 
-    if (_part1.expired() || _part1.lock()->workspace() == nullptr)
-        return false;
+    if (_part1.expired() || _part1.lock()->workspace() == nullptr) return false;
 
     return true;
 }
 
 nullable std::shared_ptr<Workspace> JointInstance::jointWorkspace2() {
-    if (workspace() != nullptr)
-        return workspace();
+    if (workspace() != nullptr) return workspace();
 
     if (GetParent() != nullptr && GetParent()->IsA<JointsService>())
         return dataModel()->GetService<Workspace>();
 
     return nullptr;
 }
+
+void JointInstance::setPart0(std::shared_ptr<BasePart> part) { _part0 = part; }
+
+void JointInstance::setPart1(std::shared_ptr<BasePart> part) { _part1 = part; }
 
 void JointInstance::OnAncestryChanged(nullable std::shared_ptr<Instance>,
                                       nullable std::shared_ptr<Instance>) {

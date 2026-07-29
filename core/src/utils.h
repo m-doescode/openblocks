@@ -4,6 +4,7 @@
 #include <exception>
 #include <iterator>
 #include <memory>
+
 #include "panic.h"
 #if defined(__clang__)
 #pragma clang diagnostic ignored "-Wnullability-extension"
@@ -66,14 +67,23 @@ auto remove_if_expired(_Container& container)
 }
 
 template <typename _ContainerWeak, typename _ContainerShared>
-auto transform_weak_vec_to_shared(_ContainerWeak& inContainer, _ContainerShared& outContainer)
-    requires has_begin_and_end<_ContainerWeak> && container_of_weak_ptrs<_ContainerWeak>
+auto transform_weak_vec_to_shared(_ContainerWeak& inContainer,
+                                  _ContainerShared& outContainer)
+    requires has_begin_and_end<_ContainerWeak> &&
+             container_of_weak_ptrs<_ContainerWeak>
 {
-    return std::transform(inContainer.begin(), inContainer.end(), std::back_inserter(outContainer), [](auto& item) { return item.lock(); });
+    return std::transform(inContainer.begin(), inContainer.end(),
+                          std::back_inserter(outContainer),
+                          [](auto& item) { return item.lock(); });
 }
 
 // Other utils
 
 [[noreturn]] inline void unreachable() { panic(); }
+
+template <typename _Type>
+std::shared_ptr<_Type> lock_or_null(const std::weak_ptr<_Type>& ptr) {
+    return ptr.expired() ? nullptr : ptr.lock();
+}
 
 } // namespace util
