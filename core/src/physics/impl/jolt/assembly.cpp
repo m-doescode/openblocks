@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <iterator>
 #include <memory>
 #include <set>
 #include <vector>
@@ -23,6 +24,7 @@
 #include "enum/part.h"
 #include "layers.h"
 #include "logger.h"
+#include "objects/joint/jointinstance.h"
 #include "objects/part/basepart.h"
 #include "objects/part/part.h"
 #include "physics/impl/jolt/world.h"
@@ -95,8 +97,10 @@ PhysicsAssemblyImpl::~PhysicsAssemblyImpl() {
     }
 }
 
-void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts,
-                                std::shared_ptr<BasePart> rootPart) {
+void PhysicsAssemblyImpl::build(
+    std::vector<std::shared_ptr<BasePart>> parts,
+    std::shared_ptr<BasePart> rootPart,
+    std::vector<std::shared_ptr<JointInstance>> internalJoints) {
 #ifdef OB_ASSEMBLY_DEBUG
     Logger::debug("Building assembly. Root: {}", rootPart->name);
     for (auto& part : parts) {
@@ -169,40 +173,49 @@ void PhysicsAssemblyImpl::build(std::vector<std::shared_ptr<BasePart>> parts,
 
     this->rootPart = rootPart.get();
     this->rootShape = compoundShape.Get();
+    this->internalJoints = internalJoints;
 }
 
 void PhysicsAssemblyImpl::mergeAssemblies(
     PhysicsWorldImpl* world,
     std::set<std::shared_ptr<PhysicsAssembly>> assemblies) {
     std::vector<std::shared_ptr<BasePart>> parts;
+    std::set<std::shared_ptr<JointInstance>> internalJoints;
     for (auto& assembly : assemblies) {
-        auto members =
-            std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly)->members;
+        auto assemblyImpl =
+            std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly);
+        auto members = assemblyImpl->members;
         for (auto& member : members) {
             parts.push_back(member->shared<BasePart>());
         }
+        internalJoints.insert(assemblyImpl->internalJoints.begin(),
+                              assemblyImpl->internalJoints.end());
     }
 
-    rebuildFromParts(world, parts);
+    rebuildFromParts(world, parts, util::set_to_vec(internalJoints));
 }
 
 void PhysicsAssemblyImpl::mergeOrBuildPartWithNeighbors(
     PhysicsWorldImpl* world, std::shared_ptr<BasePart> part) {
     std::vector<std::shared_ptr<BasePart>> parts;
+    std::set<std::shared_ptr<JointInstance>> internalJoints;
     auto assemblies = part->GetAdjacentAssemblies();
     for (auto& assembly : assemblies) {
-        auto members =
-            std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly)->members;
+        auto assemblyImpl =
+            std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly);
+        auto members = assemblyImpl->members;
         for (auto& member : members) {
             parts.push_back(member->shared<BasePart>());
         }
+        internalJoints.insert(assemblyImpl->internalJoints.begin(),
+                              assemblyImpl->internalJoints.end());
     }
 
     if (std::find(parts.begin(), parts.end(), part) == parts.end()) {
         parts.push_back(part);
     }
 
-    rebuildFromParts(world, parts);
+    rebuildFromParts(world, parts, util::set_to_vec(internalJoints));
 }
 
 void PhysicsAssemblyImpl::rebuild() {
@@ -211,11 +224,14 @@ void PhysicsAssemblyImpl::rebuild() {
         parts.push_back(member->shared<BasePart>());
     }
 
-    rebuildFromParts(_world, parts);
+    rebuildFromParts(_world, parts, internalJoints);
 }
 
 void PhysicsAssemblyImpl::rebuildFromParts(
-    PhysicsWorldImpl* world, std::vector<std::shared_ptr<BasePart>> parts) {
+    PhysicsWorldImpl* world, std::vector<std::shared_ptr<BasePart>> parts,
+    std::vector<std::shared_ptr<JointInstance>> formerInternalJoints) {
+    std::set<std::shared_ptr<JointInstance>> newlyActiveJoints;
+
     // While parts is not empty, take the first part, find all connected parts,
     // then build a new assembly using it
     while (!parts.empty()) {
@@ -230,13 +246,38 @@ void PhysicsAssemblyImpl::rebuildFromParts(
 
         std::shared_ptr<BasePart> rootPart;
         std::vector<std::shared_ptr<BasePart>> members;
-        part->GetConnectedPartsForAssembly(members, rootPart);
+        std::vector<std::shared_ptr<JointInstance>> internalJoints;
+        std::vector<std::shared_ptr<JointInstance>> externalJoints;
+        part->GetConnectedPartsForAssembly(members, rootPart, internalJoints,
+                                           externalJoints);
         for (auto& member : members) {
             eraseIfFound(parts, member);
         }
 
+        newlyActiveJoints.insert(internalJoints.begin(), internalJoints.end());
+
         auto assembly = std::make_shared<PhysicsAssemblyImpl>(world);
-        assembly->build(members, rootPart);
+        assembly->build(members, rootPart, internalJoints);
+
+        // Update external joints
+        for (auto& joint : externalJoints) {
+            // TODO:
+            // joint->notifyAssemblyChanged();
+        }
+    }
+
+    std::vector<std::shared_ptr<JointInstance>> inactiveJoints;
+    std::set_difference(formerInternalJoints.begin(),
+                        formerInternalJoints.end(), newlyActiveJoints.begin(),
+                        newlyActiveJoints.end(),
+                        std::back_inserter(inactiveJoints));
+
+    for (auto& joint : newlyActiveJoints) {
+        joint->setActive(true);
+    }
+
+    for (auto& joint : inactiveJoints) {
+        joint->setActive(false);
     }
 }
 

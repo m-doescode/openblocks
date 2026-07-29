@@ -496,14 +496,16 @@ void BasePart::MakeJoints() {
 
 void BasePart::GetConnectedPartsForAssembly(
     std::vector<std::shared_ptr<BasePart>>& members,
-    std::shared_ptr<BasePart>& rootPart) {
+    std::shared_ptr<BasePart>& rootPart,
+    std::vector<std::shared_ptr<JointInstance>>& internalJoints,
+        std::vector<std::shared_ptr<JointInstance>>& externalJoints) {
     // 0 - Normal part
     // 1 - Part named "Torso"
     // 2 - Anchored part
     int rootPartPriority = -1;
 
-    // TODO:
-    std::set<std::shared_ptr<JointInstance>> exploredRigidJoints;
+    std::set<std::shared_ptr<JointInstance>> exploredInternalJoints;
+    std::set<std::shared_ptr<JointInstance>> exploredExternalJoints;
     std::set<std::shared_ptr<BasePart>> explored = {shared<BasePart>()};
     std::vector<std::shared_ptr<BasePart>> nextToExplore = {shared<BasePart>()};
 
@@ -528,6 +530,14 @@ void BasePart::GetConnectedPartsForAssembly(
                 // Ignore invalid joints
                 if (!joint->isValid()) continue;
 
+                if (!joint->isRigid() && !exploredExternalJoints.contains(joint)) {
+                    externalJoints.push_back(joint);
+                    exploredExternalJoints.insert(joint);
+                }
+
+                // Only consider rigid joints
+                if (!joint->isRigid()) continue;
+
                 auto otherPart = joint->other(part);
                 if (otherPart->workspace() != part->workspace()) continue;
 
@@ -537,8 +547,9 @@ void BasePart::GetConnectedPartsForAssembly(
                 nextToExplore.push_back(otherPart);
                 explored.insert(otherPart);
 
-                if (!exploredRigidJoints.contains(joint)) {
-                    // TODO:
+                if (!exploredInternalJoints.contains(joint)) {
+                    internalJoints.push_back(joint);
+                    exploredInternalJoints.insert(joint);
                 }
             }
         }

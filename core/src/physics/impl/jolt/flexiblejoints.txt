@@ -1,0 +1,21 @@
+Flexible joints
+
+Actions: Created/destroyed, connected/disconnected, assemblies created/destroyed
+
+Destroyed (or disconnected):
+    If constraint is set, destroy it
+    Remove from assemblies' external joints
+
+Created (or connected):
+    If valid, build constraint from two assemblies. Deduce attachment points from c0 and c1
+    Add to assemblies' external joints
+
+Assembly is destroyed:
+    Call update on all external joints
+
+Assembly is built (potential external joints collected):
+    After building, call update on those external joints
+
+On update:
+    If it is now invalid, destroy
+    If valid (both if formerly or not), build/rebuild

@@ -23,13 +23,16 @@ protected:
     nullable std::shared_ptr<Workspace> jointWorkspace2();
 
     bool lastValid = false;
+    bool _active = false;
 
     void OnAncestryChanged(nullable std::shared_ptr<Instance>,
                            nullable std::shared_ptr<Instance>) override;
 
     nullable std::shared_ptr<Workspace>
         workspaceOfPart(std::shared_ptr<BasePart>);
-    inline void onUpdated(std::string property, Value prev, Value next) { Update(property, prev, next); };
+    inline void onUpdated(std::string property, Value prev, Value next) {
+        Update(property, prev, next);
+    };
 
     virtual void buildJoint() = 0;
     virtual bool isDrivenJoint();
@@ -43,6 +46,7 @@ public:
 
     nullable std::shared_ptr<BasePart> other(notnull std::shared_ptr<BasePart>);
     bool isValid();
+    inline virtual bool isRigid() { return false; }
 
     // TODO: (tgr) Make these private
     std::weak_ptr<BasePart> _part0;
@@ -55,6 +59,9 @@ public:
 
     virtual void setPart0(std::shared_ptr<BasePart>);
     virtual void setPart1(std::shared_ptr<BasePart>);
+
+    inline bool active() { return _active; }
+    void setActive(bool value);
 
     virtual void OnPhysicsStep(float deltaTime);
 

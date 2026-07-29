@@ -48,6 +48,12 @@ bool JointInstance::isValid() {
     return true;
 }
 
+void JointInstance::setActive(bool value) {
+    auto prev = _active;
+    _active = value;
+    Update("Active", Value::from(prev), Value::from(value));
+}
+
 nullable std::shared_ptr<Workspace> JointInstance::jointWorkspace2() {
     if (workspace() != nullptr) return workspace();
 

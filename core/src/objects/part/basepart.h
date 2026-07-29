@@ -107,7 +107,11 @@ public:
     inline auto physicsAssembly() { return _physicsAssembly; }
     std::vector<std::shared_ptr<JointInstance>> GetJoints();
     std::vector<std::shared_ptr<BasePart>> GetConnectedParts();
-    void GetConnectedPartsForAssembly(std::vector<std::shared_ptr<BasePart>>& members, std::shared_ptr<BasePart>& rootPart);
+    void GetConnectedPartsForAssembly(
+        std::vector<std::shared_ptr<BasePart>>& members,
+        std::shared_ptr<BasePart>& rootPart,
+        std::vector<std::shared_ptr<JointInstance>>& internalJoints,
+        std::vector<std::shared_ptr<JointInstance>>& externalJoints);
     std::set<std::shared_ptr<physics::PhysicsAssembly>> GetAdjacentAssemblies();
 
     inline SurfaceType GetSurfaceFromFace(NormalId face) {

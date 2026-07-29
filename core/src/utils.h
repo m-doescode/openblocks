@@ -4,6 +4,8 @@
 #include <exception>
 #include <iterator>
 #include <memory>
+#include <set>
+#include <vector>
 
 #include "panic.h"
 #if defined(__clang__)
@@ -75,6 +77,13 @@ auto transform_weak_vec_to_shared(_ContainerWeak& inContainer,
     return std::transform(inContainer.begin(), inContainer.end(),
                           std::back_inserter(outContainer),
                           [](auto& item) { return item.lock(); });
+}
+
+template <typename _Type>
+std::vector<_Type> set_to_vec(std::set<_Type> set) {
+    std::vector<_Type> vec;
+    vec.insert(vec.end(), set.begin(), set.end());
+    return vec;
 }
 
 // Other utils
