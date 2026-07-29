@@ -44,8 +44,8 @@ public:
     bool isValid();
 
     // TODO: (tgr) Make these private
-    std::weak_ptr<BasePart> part0;
-    std::weak_ptr<BasePart> part1;
+    std::weak_ptr<BasePart> _part0;
+    std::weak_ptr<BasePart> _part1;
     CFrame c0;
     CFrame c1;
 

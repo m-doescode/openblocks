@@ -32,8 +32,8 @@ TEST_CASE("Physics/Assemblies") {
         auto j = Weld::New();
 
         SECTION("Add both parts last") {
-            j->part0 = p0;
-            j->part1 = p1;
+            j->_part0 = p0;
+            j->_part1 = p1;
             j->Update("Part0", Value(nullptr), Value::from(p0));
             j->Update("Part1", Value(nullptr), Value::from(p1));
             j->SetParent(w);
@@ -58,8 +58,8 @@ TEST_CASE("Physics/Assemblies") {
                      p1->physicsAssembly() != nullptr &&
                      p0->physicsAssembly() != p1->physicsAssembly()));
 
-            j->part0 = p0;
-            j->part1 = p1;
+            j->_part0 = p0;
+            j->_part1 = p1;
             j->Update("Part0", Value(nullptr), Value::from(p0));
             j->Update("Part1", Value(nullptr), Value::from(p1));
             j->SetParent(w);
@@ -79,8 +79,8 @@ TEST_CASE("Physics/Assemblies") {
                      p1->physicsAssembly() != nullptr &&
                      p0->physicsAssembly() != p1->physicsAssembly()));
 
-            j->part0 = p0;
-            j->part1 = p1;
+            j->_part0 = p0;
+            j->_part1 = p1;
             j->Update("Part0", Value(nullptr), Value::from(p0));
             j->Update("Part1", Value(nullptr), Value::from(p1));
             REQUIRE((p0->physicsAssembly() != nullptr &&

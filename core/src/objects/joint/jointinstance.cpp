@@ -15,9 +15,9 @@ InstanceType JointInstance::__buildType() {
     return make_instance_type<JointInstance>(
         "JointInstance", INSTANCE_NOTCREATABLE,
 
-        def_property("Part0", &JointInstance::part0, 0,
+        def_property("Part0", &JointInstance::_part0, 0,
                      &JointInstance::onUpdated),
-        def_property("Part1", &JointInstance::part1, 0,
+        def_property("Part1", &JointInstance::_part1, 0,
                      &JointInstance::onUpdated),
         def_property("C0", &JointInstance::c0, 0, &JointInstance::onUpdated),
         def_property("C1", &JointInstance::c1, 0, &JointInstance::onUpdated));
@@ -29,10 +29,10 @@ JointInstance::~JointInstance() {}
 
 nullable std::shared_ptr<BasePart>
 JointInstance::other(notnull std::shared_ptr<BasePart> part) {
-    if (!part0.expired() && part0.lock() == part)
-        return part1.expired() ? nullptr : part1.lock();
-    if (!part1.expired() && part1.lock() == part)
-        return part0.expired() ? nullptr : part0.lock();
+    if (!_part0.expired() && _part0.lock() == part)
+        return _part1.expired() ? nullptr : _part1.lock();
+    if (!_part1.expired() && _part1.lock() == part)
+        return _part0.expired() ? nullptr : _part0.lock();
     return nullptr;
 }
 
@@ -41,10 +41,10 @@ bool JointInstance::isValid() {
         (parent.expired() || !parent.lock()->IsA<JointsService>()))
         return false;
 
-    if (part0.expired() || part0.lock()->workspace() == nullptr)
+    if (_part0.expired() || _part0.lock()->workspace() == nullptr)
         return false;
 
-    if (part1.expired() || part1.lock()->workspace() == nullptr)
+    if (_part1.expired() || _part1.lock()->workspace() == nullptr)
         return false;
 
     return true;

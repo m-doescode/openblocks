@@ -16,13 +16,13 @@ InstanceType Snap::__buildType() {
 Snap::~Snap() {}
 
 void Snap::buildJoint() {
-    std::shared_ptr<Workspace> workspace = workspaceOfPart(part0.lock());
+    std::shared_ptr<Workspace> workspace = workspaceOfPart(_part0.lock());
 
     // Update Part1's rotation and cframe prior to creating the joint as
     // reactphysics3d locks rotation based on how it used to be rather than
     // specifying an anchor rotation, so whatever.
-    CFrame newFrame = part0.lock()->cframe * (c0 * c1.Inverse());
-    part1.lock()->cframe = newFrame;
+    CFrame newFrame = _part0.lock()->cframe * (c0 * c1.Inverse());
+    _part1.lock()->cframe = newFrame;
 
     // TODO: (tgr) Physics refactor
     // PhysFixedJointInfo jointInfo(c0, c1);

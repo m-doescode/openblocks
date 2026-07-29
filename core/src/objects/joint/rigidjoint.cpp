@@ -4,8 +4,8 @@
 #include "objects/service/workspace.h"
 
 void RigidJoint::OnBecomeValid() {
-    auto p0 = part0.lock();
-    auto p1 = part1.lock();
+    auto p0 = _part0.lock();
+    auto p1 = _part1.lock();
 
     if (p0->physicsAssembly() == nullptr || p1->physicsAssembly() == nullptr)
         return;
@@ -18,8 +18,8 @@ void RigidJoint::OnBecomeValid() {
 }
 
 void RigidJoint::OnBecomeInvalid() {
-    auto p0 = part0.lock();
-    auto p1 = part1.lock();
+    auto p0 = _part0.lock();
+    auto p1 = _part1.lock();
 
     if (p0->physicsAssembly() == nullptr || p1->physicsAssembly() == nullptr)
         return;

@@ -218,8 +218,8 @@ void BasePart::onUpdated(std::string property, Value, Value) {
 void BasePart::onParamUpdated(std::string property, Value, Value) {
     // Send signal to joints to update themselves
     for (std::weak_ptr<JointInstance> joint : joints) {
-        if (joint.expired() || joint.lock()->part0.expired() ||
-            joint.lock()->part0.lock().get() != this)
+        if (joint.expired() || joint.lock()->_part0.expired() ||
+            joint.lock()->_part0.lock().get() != this)
             continue;
 
         joint.lock()->OnPartParamsUpdated();
@@ -478,8 +478,8 @@ void BasePart::MakeJoints() {
                 auto joint_ = makeJointFromSurfaces(mySurface, otherSurface);
                 if (!joint_) continue;
                 std::shared_ptr<JointInstance> joint = joint_;
-                joint->part0 = shared<BasePart>();
-                joint->part1 = otherPart->shared<BasePart>();
+                joint->_part0 = shared<BasePart>();
+                joint->_part1 = otherPart->shared<BasePart>();
                 joint->c0 = contact0;
                 joint->c1 = contact1;
                 // // If both parts touch directly, this can cause friction in
@@ -559,15 +559,15 @@ std::vector<std::shared_ptr<BasePart>> BasePart::GetConnectedParts() {
 
                 if (!joint->isValid()) continue;
 
-                if (!joint->part0.expired()) {
-                    auto part = joint->part0.lock();
+                if (!joint->_part0.expired()) {
+                    auto part = joint->_part0.lock();
                     if (!exploredParts.contains(part)) {
                         nextToExplore.push_back(part);
                     }
                 }
 
-                if (!joint->part1.expired()) {
-                    auto part = joint->part1.lock();
+                if (!joint->_part1.expired()) {
+                    auto part = joint->_part1.lock();
                     if (!exploredParts.contains(part)) {
                         nextToExplore.push_back(part);
                     }

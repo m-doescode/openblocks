@@ -22,13 +22,13 @@ static CFrame XYZToZXY(glm::vec3(0, 0, 0), -glm::vec3(1, 0, 0),
                        glm::vec3(0, 0, 1));
 
 void Motor6D::buildJoint() {
-    std::shared_ptr<Workspace> workspace = workspaceOfPart(part0.lock());
+    std::shared_ptr<Workspace> workspace = workspaceOfPart(_part0.lock());
 
     // Update Part1's rotation and cframe prior to creating the joint as
     // reactphysics3d locks rotation based on how it used to be rather than
     // specifying an anchor rotation, so whatever.
-    CFrame newFrame = part0.lock()->cframe * (c0 * c1.Inverse());
-    part1.lock()->cframe = newFrame;
+    CFrame newFrame = _part0.lock()->cframe * (c0 * c1.Inverse());
+    _part1.lock()->cframe = newFrame;
     // TODO: (tgr) Physics refactor
     // PhysStepperJointInfo jointInfo(c0, c1, desiredAngle, maxVelocity);
 
@@ -50,7 +50,7 @@ void Motor6D::OnPhysicsStep(float deltaTime) {
     }
 
     // Shouldn't in theory be necessary, but just in case.
-    if (part0.expired() || part1.expired())
+    if (_part0.expired() || _part1.expired())
         return;
 
     // TODO: (tgr) Physics refactor
