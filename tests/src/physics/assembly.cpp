@@ -2,11 +2,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "logger.h"
 #include "objects/joint/weld.h"
 #include "objects/part/part.h"
 #include "objects/service/workspace.h"
-#include "physicscommon.h"
 #include "testcommon.h"
 
 using namespace physics;
@@ -128,22 +126,29 @@ TEST_CASE("Physics/Assemblies") {
         REQUIRE(pA->physicsAssembly() == pC->physicsAssembly());
         REQUIRE(pA->physicsAssembly() == pD->physicsAssembly());
         REQUIRE(pA->physicsAssembly() != nullptr);
+        REQUIRE(j1->active());
+        REQUIRE(j2->active());
+        REQUIRE(j3->active());
 
         SECTION("Break into two") {
             j2->Destroy();
 
             // Ensure that A and B, C and D are part of the same assembly, but
             // A, B and C, D are not Also ensure that none are null
-            REQUIRE((pA->physicsAssembly() == pB->physicsAssembly() &&
-                     pC->physicsAssembly() == pD->physicsAssembly() &&
-                     pB->physicsAssembly() != pC->physicsAssembly() &&
-                     pA->physicsAssembly() != nullptr &&
-                     pC->physicsAssembly() != nullptr));
+            REQUIRE(pA->physicsAssembly() == pB->physicsAssembly());
+            REQUIRE(pC->physicsAssembly() == pD->physicsAssembly());
+            REQUIRE(pB->physicsAssembly() != pC->physicsAssembly());
+            REQUIRE(pA->physicsAssembly() != nullptr);
+            REQUIRE(pC->physicsAssembly() != nullptr);
+            REQUIRE(j1->active());
+            REQUIRE(!j2->active());
+            REQUIRE(j3->active());
         }
 
         // A-B-D-C
         SECTION("Re-attach differently") {
             j2->SetParent(nullptr);
+            REQUIRE(!j2->active());
             j2->setPart1(pD);
             j2->SetParent(w);
 
@@ -152,6 +157,9 @@ TEST_CASE("Physics/Assemblies") {
             REQUIRE(pA->physicsAssembly() == pC->physicsAssembly());
             REQUIRE(pA->physicsAssembly() == pD->physicsAssembly());
             REQUIRE(pA->physicsAssembly() != nullptr);
+            REQUIRE(j1->active());
+            REQUIRE(j2->active());
+            REQUIRE(j3->active());
         }
     }
 }
