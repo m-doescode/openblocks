@@ -7,9 +7,8 @@
 #include <glm/ext/quaternion_geometric.hpp>
 #include <pugixml.hpp>
 
-#include "types/base.h"
-#include "types/value.h"
 #include "error/data.h"
+#include "types/base.h"
 #include "vector.h"
 
 Vector3::Vector3() : vector(glm::vec3(0, 0, 0)) {};
@@ -88,6 +87,11 @@ bool Vector3::operator>=(Vector3 other) const {
     return X() >= other.X() && Y() >= other.Y() && Z() >= other.Z();
 }
 
+Vector3 Vector3::Lerp(Vector3 goal, float alpha) {
+    // https://gamedev.stackexchange.com/a/49185/195218
+    return *this * (1 - alpha) + goal * alpha;
+}
+
 Vector3 Vector3::Cross(Vector3 other) const {
     return glm::cross(this->vector, other.vector);
 }
@@ -114,20 +118,17 @@ result<Vector3, DataParseError> Vector3::FromString(std::string string) {
     float components[3];
 
     for (int i = 0; i < 3; i++) {
-        if (string.length() == 0)
-            return DataParseError(string, "Vector3");
+        if (string.length() == 0) return DataParseError(string, "Vector3");
         while (string[0] == ' ' && string.length() > 0)
             string.erase(0, 1);
         size_t nextPos = string.find(",");
-        if (nextPos == std::string::npos)
-            nextPos = string.length();
+        if (nextPos == std::string::npos) nextPos = string.length();
         std::string term = string.substr(0, nextPos);
         string.erase(0, nextPos + 1);
 
         char* cpos;
         float value = std::strtof(term.c_str(), &cpos);
-        if (cpos == term.c_str())
-            return DataParseError(string, "Vector3");
+        if (cpos == term.c_str()) return DataParseError(string, "Vector3");
 
         components[i] = value;
     }

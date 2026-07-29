@@ -33,13 +33,10 @@ public:
     inline float X() const { return vector.x; }
     inline float Y() const { return vector.y; }
     inline float Z() const { return vector.z; }
-    inline float Magnitude() const {
-        return glm::length(vector);
-    }
-    inline Vector3 Unit() const {
-        return glm::normalize(vector);
-    }
+    inline float Magnitude() const { return glm::length(vector); }
+    inline Vector3 Unit() const { return glm::normalize(vector); }
     inline Vector3 Abs() const { return glm::abs(vector); }
+    Vector3 Lerp(Vector3 goal, float alpha);
 
     Vector3 Cross(Vector3) const;
     float Dot(Vector3) const;

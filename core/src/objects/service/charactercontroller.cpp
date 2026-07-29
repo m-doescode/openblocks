@@ -76,15 +76,10 @@ void CharacterController::GameTick() {
 
     if (std::abs(zMotion) > 0.0001 || std::abs(xMotion) > 0.0001) {
         // Lerp rotation toward direction
-        auto assemblyRot = assembly->characterRotation();
-        auto assemblyAngles = assemblyRot.ToEulerAnglesYXZ();
-        auto cameraAngles = camera->cframe.ToEulerAnglesYXZ();
-        auto targetAngle = cameraAngles.Y() + std::atan(xMotion / zMotion);
-
-        // TODO: Use a better lerp function
-        auto finalAngle = std::lerp(assemblyAngles.Y(), targetAngle, 0.5f);
-        assembly->setCharacterRotation(
-            CFrame::FromEulerAnglesXYZ(Vector3(0, finalAngle, 0)));
+        Vector3 currentDirection = assembly->characterRotation().LookVector();
+        Vector3 targetDirection = (zDirection * zMotion + xDirection * xMotion).Unit();
+        Vector3 lerped = currentDirection.Lerp(targetDirection, 0.5f);
+        assembly->setCharacterRotation(CFrame({}, lerped, Vector3(0, 1, 0)));
     }
 
     // Is this slow?
