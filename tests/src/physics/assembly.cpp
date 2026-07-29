@@ -31,61 +31,61 @@ TEST_CASE("Physics/Assemblies") {
         auto p1 = Part::New();
         auto j = Weld::New();
 
-        // SECTION("Add both parts last") {
-        //     j->part0 = p0;
-        //     j->part1 = p1;
-        //     j->Update("Part0");
-        //     j->Update("Part1");
-        //     j->SetParent(w);
-        //     REQUIRE((p0->physicsAssembly() == nullptr &&
-        //              p1->physicsAssembly() == nullptr));
-        //     p0->SetParent(w);
-        //     REQUIRE((p0->physicsAssembly() != nullptr &&
-        //              p1->physicsAssembly() == nullptr));
-        //     p1->SetParent(w);
-        //     REQUIRE((p0->physicsAssembly() != nullptr &&
-        //              p0->physicsAssembly() == p1->physicsAssembly()));
-        // }
+        SECTION("Add both parts last") {
+            j->part0 = p0;
+            j->part1 = p1;
+            j->Update("Part0", Value(nullptr), Value::from(p0));
+            j->Update("Part1", Value(nullptr), Value::from(p1));
+            j->SetParent(w);
+            REQUIRE((p0->physicsAssembly() == nullptr &&
+                     p1->physicsAssembly() == nullptr));
+            p0->SetParent(w);
+            REQUIRE((p0->physicsAssembly() != nullptr &&
+                     p1->physicsAssembly() == nullptr));
+            p1->SetParent(w);
+            REQUIRE((p0->physicsAssembly() != nullptr &&
+                     p0->physicsAssembly() == p1->physicsAssembly()));
+        }
 
-        // SECTION("Add parts, connect parts, then add joint") {
-        //     REQUIRE((p0->physicsAssembly() == nullptr &&
-        //              p1->physicsAssembly() == nullptr));
-        //     p0->SetParent(w);
-        //     REQUIRE((p0->physicsAssembly() != nullptr &&
-        //              p1->physicsAssembly() == nullptr));
-        //     p1->SetParent(w);
-        //     REQUIRE((p0->physicsAssembly() != nullptr &&
-        //              p1->physicsAssembly() != nullptr &&
-        //              p0->physicsAssembly() != p1->physicsAssembly()));
+        SECTION("Add parts, connect parts, then add joint") {
+            REQUIRE((p0->physicsAssembly() == nullptr &&
+                     p1->physicsAssembly() == nullptr));
+            p0->SetParent(w);
+            REQUIRE((p0->physicsAssembly() != nullptr &&
+                     p1->physicsAssembly() == nullptr));
+            p1->SetParent(w);
+            REQUIRE((p0->physicsAssembly() != nullptr &&
+                     p1->physicsAssembly() != nullptr &&
+                     p0->physicsAssembly() != p1->physicsAssembly()));
 
-        //     j->part0 = p0;
-        //     j->part1 = p1;
-        //     j->Update("Part0");
-        //     j->Update("Part1");
-        //     j->SetParent(w);
-        //     REQUIRE((p0->physicsAssembly() != nullptr &&
-        //              p0->physicsAssembly() == p1->physicsAssembly()));
-        // }
+            j->part0 = p0;
+            j->part1 = p1;
+            j->Update("Part0", Value(nullptr), Value::from(p0));
+            j->Update("Part1", Value(nullptr), Value::from(p1));
+            j->SetParent(w);
+            REQUIRE((p0->physicsAssembly() != nullptr &&
+                     p0->physicsAssembly() == p1->physicsAssembly()));
+        }
 
-        // SECTION("Add parts, add joint, then connect parts") {
-        //     REQUIRE((p0->physicsAssembly() == nullptr &&
-        //              p1->physicsAssembly() == nullptr));
-        //     p0->SetParent(w);
-        //     REQUIRE((p0->physicsAssembly() != nullptr &&
-        //              p1->physicsAssembly() == nullptr));
-        //     p1->SetParent(w);
-        //     j->SetParent(w);
-        //     REQUIRE((p0->physicsAssembly() != nullptr &&
-        //              p1->physicsAssembly() != nullptr &&
-        //              p0->physicsAssembly() != p1->physicsAssembly()));
+        SECTION("Add parts, add joint, then connect parts") {
+            REQUIRE((p0->physicsAssembly() == nullptr &&
+                     p1->physicsAssembly() == nullptr));
+            p0->SetParent(w);
+            REQUIRE((p0->physicsAssembly() != nullptr &&
+                     p1->physicsAssembly() == nullptr));
+            p1->SetParent(w);
+            j->SetParent(w);
+            REQUIRE((p0->physicsAssembly() != nullptr &&
+                     p1->physicsAssembly() != nullptr &&
+                     p0->physicsAssembly() != p1->physicsAssembly()));
 
-        //     j->part0 = p0;
-        //     j->part1 = p1;
-        //     j->Update("Part0");
-        //     j->Update("Part1");
-        //     REQUIRE((p0->physicsAssembly() != nullptr &&
-        //              p0->physicsAssembly() == p1->physicsAssembly()));
-        // }
+            j->part0 = p0;
+            j->part1 = p1;
+            j->Update("Part0", Value(nullptr), Value::from(p0));
+            j->Update("Part1", Value(nullptr), Value::from(p1));
+            REQUIRE((p0->physicsAssembly() != nullptr &&
+                     p0->physicsAssembly() == p1->physicsAssembly()));
+        }
     }
 
     // SECTION("Join three") {
