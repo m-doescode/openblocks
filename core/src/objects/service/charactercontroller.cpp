@@ -59,6 +59,8 @@ void CharacterController::GameTick() {
     // Jumping
     if (jumping && assembly->characterOnGround()) yMotion += Vector3(0, 50, 0);
 
+    Vector3 groundMotion = assembly->characterGroundVelocity();
+
     Vector3 zDirection =
         assembly->cframe().Inverse() *
         (camera->cframe.LookVector() * Vector3(1, 0, 1)).Unit();
@@ -69,7 +71,8 @@ void CharacterController::GameTick() {
     auto direction = (zDirection * zMotion + xDirection * xMotion);
     if (direction.Magnitude() > 0.0001) direction = direction.Unit();
 
-    assembly->setCharacterVelocity(yMotion + direction * humanoid()->walkSpeed);
+    assembly->setCharacterVelocity(groundMotion + yMotion +
+                                   direction * humanoid()->walkSpeed);
 
     if (std::abs(zMotion) > 0.0001 || std::abs(xMotion) > 0.0001) {
         // Lerp rotation toward direction

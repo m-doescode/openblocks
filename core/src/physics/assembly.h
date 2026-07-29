@@ -30,6 +30,7 @@ public:
     virtual void setKeepUpright(bool) = 0;
     virtual bool keepUpright() = 0;
 
+    virtual Vector3 characterGroundVelocity() = 0;
     virtual bool characterOnGround() = 0;
     virtual Vector3 characterVelocity() = 0;
     virtual void setCharacterVelocity(Vector3) = 0;

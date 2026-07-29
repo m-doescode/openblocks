@@ -162,6 +162,9 @@ void PhysicsAssemblyImpl::build(
         JPH::BodyCreationSettings bodySettings(
             compoundShape.Get(), convert<JPH::Vec3>(rootPart->position()),
             convert<JPH::Quat>(rootPart->cframe), motionType, objectLayer);
+        bodySettings.mLinearVelocity = convert<JPH::Vec3>(rootPart->velocity);
+        bodySettings.mAngularVelocity =
+            convert<JPH::Vec3>(rootPart->rotVelocity);
 
         this->bodyId =
             intf.CreateAndAddBody(bodySettings, JPH::EActivation::Activate);
@@ -376,6 +379,11 @@ bool PhysicsAssemblyImpl::keepUpright() {
     JPH::BodyLockRead lock(_world->system()->GetBodyLockInterface(), bodyId);
 
     return lock.GetBody().GetMotionProperties()->GetAllowedDOFs() == lockedDof;
+}
+
+Vector3 PhysicsAssemblyImpl::characterGroundVelocity() {
+    if (!physChar) return {};
+    return convert<Vector3>(physChar->GetGroundVelocity());
 }
 
 bool PhysicsAssemblyImpl::characterOnGround() {

@@ -59,6 +59,7 @@ public:
     void setKeepUpright(bool) override;
     bool keepUpright() override;
 
+    Vector3 characterGroundVelocity() override;
     bool characterOnGround() override;
     Vector3 characterVelocity() override;
     void setCharacterVelocity(Vector3) override;
