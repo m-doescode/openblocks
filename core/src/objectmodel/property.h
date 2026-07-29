@@ -22,6 +22,8 @@ using MemberPropertyListener = void (C::*)(std::string name, Value oldValue,
                                            Value newValue);
 
 template <typename T, typename C> using PropertySupplier = std::function<T(C*)>;
+template <typename T, typename C>
+using PropertyConsumer = std::function<void(C*, T)>;
 
 struct InstanceProperty {
     std::string name;
@@ -85,6 +87,28 @@ InstanceProperty def_property(std::string name, PropertySupplier<T, C> supplier,
             [](std::shared_ptr<Instance> instance, Value value) {
                 Logger::fatalError("Property cannot be assigned");
                 panic();
+            },
+            listener};
+}
+
+// Define through getter/setter
+template <typename T, typename C>
+InstanceProperty def_property(std::string name, PropertySupplier<T, C> supplier,
+                              PropertyConsumer<T, C> consumer,
+                              PropertyFlags flags = 0,
+                              PropertyListener listener = {}) {
+    return {name,
+            type_meta_of<T>(),
+            flags | PROP_READONLY,
+            "",
+
+            [supplier](std::shared_ptr<Instance> instance) {
+                auto obj = std::dynamic_pointer_cast<C>(instance);
+                return Value::from(supplier(obj.get()));
+            },
+            [consumer](std::shared_ptr<Instance> instance, Value value) {
+                auto obj = std::dynamic_pointer_cast<C>(instance);
+                consumer(obj, value.to<T>());
             },
             listener};
 }

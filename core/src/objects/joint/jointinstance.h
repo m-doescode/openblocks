@@ -43,6 +43,7 @@ public:
     nullable std::shared_ptr<BasePart> other(notnull std::shared_ptr<BasePart>);
     bool isValid();
 
+    // TODO: (tgr) Make these private
     std::weak_ptr<BasePart> part0;
     std::weak_ptr<BasePart> part1;
     CFrame c0;
