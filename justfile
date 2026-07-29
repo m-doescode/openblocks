@@ -26,7 +26,7 @@ editor-dbg: build
     gdb -q ./build/editor/openblocks-editor
     
 test: build
-    ctest --test-dir=build
+    ctest --test-dir=build --output-on-failure
     
 test-v: build
     ctest --test-dir=build --rerun-failed --output-on-failure

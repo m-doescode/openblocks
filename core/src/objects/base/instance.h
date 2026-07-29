@@ -82,13 +82,6 @@ protected:
                      std::shared_ptr<Workspace> newWorkspace);
     virtual void OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace);
 
-    // The root data model this object is a descendant of
-    nullable std::shared_ptr<DataModel> dataModel();
-    // The root workspace this object is a descendant of
-    // NOTE: This value is not necessarily present if dataModel is present
-    // Objects under services other than workspace will NOT have this field set
-    nullable std::shared_ptr<Workspace> workspace();
-
 public:
     // Instance is abstract, so it should not implement GetType directly
     virtual const InstanceType& GetType() = 0;
@@ -97,6 +90,13 @@ public:
 
     // Signals
     SignalSource AncestryChanged;
+
+    // The root data model this object is a descendant of
+    nullable std::shared_ptr<DataModel> dataModel();
+    // The root workspace this object is a descendant of
+    // NOTE: This value is not necessarily present if dataModel is present
+    // Objects under services other than workspace will NOT have this field set
+    nullable std::shared_ptr<Workspace> workspace();
 
     template <typename T> inline std::shared_ptr<T> shared() {
         return std::dynamic_pointer_cast<T>(this->shared_from_this());

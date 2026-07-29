@@ -27,7 +27,7 @@
 #include "objects/part/part.h"
 #include "physics/impl/jolt/world.h"
 
-#define OB_ASSEMBLY_DEBUG
+// #define OB_ASSEMBLY_DEBUG
 
 using namespace physics;
 using namespace physics::jolt;
@@ -221,6 +221,13 @@ void PhysicsAssemblyImpl::rebuildFromParts(
     while (!parts.empty()) {
         auto part = *parts.begin();
 
+        // Part is removed from workspace, unset the assembly
+        if (part->workspace() == nullptr) {
+            setAssembly(part, nullptr);
+            parts.erase(parts.begin());
+            continue;
+        }
+
         std::shared_ptr<BasePart> rootPart;
         std::vector<std::shared_ptr<BasePart>> members;
         part->GetConnectedPartsForAssembly(members, rootPart);
@@ -323,7 +330,8 @@ bool PhysicsAssemblyImpl::keepUpright() {
 
 bool PhysicsAssemblyImpl::characterOnGround() {
     if (!physChar) return false;
-    return physChar->GetGroundState() < JPH::Character::EGroundState::NotSupported;
+    return physChar->GetGroundState() <
+           JPH::Character::EGroundState::NotSupported;
 }
 
 Vector3 PhysicsAssemblyImpl::characterVelocity() {
@@ -346,10 +354,12 @@ void PhysicsAssemblyImpl::setCharacterRotation(CFrame cframe) {
     physChar->SetRotation(convert<JPH::Quat>(cframe));
 }
 
-void PhysicsAssemblyImpl::setVelocityFromPart(std::shared_ptr<BasePart> part, Vector3 velocity) {
+void PhysicsAssemblyImpl::setVelocityFromPart(std::shared_ptr<BasePart> part,
+                                              Vector3 velocity) {
     // TODO:
 }
 
-void PhysicsAssemblyImpl::setRotVelocityFromPart(std::shared_ptr<BasePart> part, Vector3 velocity) {
+void PhysicsAssemblyImpl::setRotVelocityFromPart(std::shared_ptr<BasePart> part,
+                                                 Vector3 velocity) {
     // TODO:
 }

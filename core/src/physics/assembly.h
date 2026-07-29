@@ -12,7 +12,7 @@ class PhysicsWorld;
 
 class PhysicsAssembly : public std::enable_shared_from_this<PhysicsAssembly> {
 protected:
-    void setAssembly(std::shared_ptr<BasePart>,
+    static void setAssembly(std::shared_ptr<BasePart>,
                      std::shared_ptr<physics::PhysicsAssembly>);
 
 public:
