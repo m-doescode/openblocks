@@ -14,6 +14,7 @@
 #include <Jolt/Physics/Collision/Shape/CylinderShape.h>
 #include <Jolt/Physics/Collision/Shape/MutableCompoundShape.h>
 #include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
+#include <Jolt/Physics/Collision/Shape/ScaledShape.h>
 #include <Jolt/Physics/Collision/Shape/Shape.h>
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
 #include <Jolt/Physics/Collision/Shape/SubShapeID.h>
@@ -24,9 +25,12 @@
 #include "enum/part.h"
 #include "layers.h"
 #include "logger.h"
+#include "math_helper.h"
 #include "objects/joint/jointinstance.h"
 #include "objects/part/basepart.h"
 #include "objects/part/part.h"
+#include "objects/part/wedgepart.h"
+#include "physics/impl/jolt/shapes.h"
 #include "physics/impl/jolt/world.h"
 
 // #define OB_ASSEMBLY_DEBUG
@@ -79,11 +83,13 @@ static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart,
         }
     }
     // TODO: Re-add support for wedges
-    // else if (std::shared_ptr<WedgePart> part =
-    //                std::dynamic_pointer_cast<WedgePart>(basePart)) {
-    //     return new JPH::ScaledShape(wedgeShape,
-    //                                 convert<JPH::Vec3>(part->size / 2.f));
-    // }
+    else if (std::shared_ptr<WedgePart> part =
+                 std::dynamic_pointer_cast<WedgePart>(basePart)) {
+        auto innerShape = createWedgeShape();
+        innerShape->SetUserData(userData);
+        return new JPH::ScaledShape(innerShape,
+                                    convert<JPH::Vec3>(part->size / 2.f));
+    }
     return nullptr;
 }
 
@@ -174,6 +180,7 @@ void PhysicsAssemblyImpl::build(
             new JPH::CharacterSettings;
         charSettings->mFriction = 1.f;
         charSettings->mShape = compoundShape.Get();
+        charSettings->mMaxSlopeAngle = deg2rad(60.f);
         // charSettings->mAllowedDOFs |= JPH::EAllowedDOFs::RotationY;
         physChar = new JPH::Character(
             charSettings, convert<JPH::Vec3>(rootPart->position()),
@@ -292,29 +299,6 @@ void PhysicsAssemblyImpl::rebuildFromParts(
         joint->setActive(false);
     }
 }
-
-// void PhysicsAssemblyImpl::rebuildAssemblies(
-//     PhysicsWorldImpl* world, std::set<PhysicsAssemblyImpl*> assemblies) {
-//     std::set<BasePart*> parts;
-//     for (auto& assembly : assemblies) {
-//         parts.insert(assemblies.begin(), assemblies.end());
-//     }
-
-//     // While parts is not empty, take the first part, find all connected
-//     parts,
-//     // then build a new assembly using it
-//     while (!parts.empty()) {
-//         auto part = *parts.begin();
-
-//         auto connectedParts = part->GetConnectedPartsForAssembly();
-//         // TODO: Is this guaranteed to work?
-//         parts.erase(connectedParts.parts.begin(),
-//         connectedParts.parts.end());
-
-//         auto assembly = std::make_shared<PhysicsAssemblyImpl>(world);
-//         assembly->build(rawSetToSmartPtrVec(connectedParts.parts));
-//     }
-// }
 
 void PhysicsAssemblyImpl::syncPartProperties() {
     JPH::BodyInterface& intf = _world->system()->GetBodyInterface();

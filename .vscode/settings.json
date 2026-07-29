@@ -10,6 +10,7 @@
 		"*/.git/subtree-cache/**": true,
 		"*/.hg/store/**": true,
 		".cache/**": true,
-		"build*/**": true,
+		"build/**": true,
+		"build-mingw/**": true,
 	}
 }

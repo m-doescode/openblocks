@@ -2,10 +2,11 @@
 #include <Jolt/Core/Factory.h>
 #include <Jolt/Core/JobSystemThreadPool.h>
 #include <Jolt/Core/Memory.h>
-#include <Jolt/RegisterTypes.h>
 #include <Jolt/Physics/PhysicsSettings.h>
+#include <Jolt/RegisterTypes.h>
 
 #include "physics.h"
+#include "physics/impl/jolt/shapes.h"
 
 JPH::TempAllocator* physics::jolt::allocator;
 JPH::JobSystem* physics::jolt::jobSystem;
