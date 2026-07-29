@@ -82,76 +82,76 @@ TEST_CASE("Physics/Assemblies") {
         }
     }
 
-    // SECTION("Join three") {
-    //     auto pA = Part::New();
-    //     auto pB = Part::New();
-    //     auto pC = Part::New();
-    //     auto j1 = Weld::New();
-    //     auto j2 = Weld::New();
+    SECTION("Join three") {
+        auto pA = Part::New();
+        auto pB = Part::New();
+        auto pC = Part::New();
+        auto j1 = Weld::New();
+        auto j2 = Weld::New();
 
-    //     j1->part0 = pA;
-    //     j1->part1 = pB;
-    //     j2->part0 = pB;
-    //     j2->part1 = pC;
+        j1->setPart0(pA);
+        j1->setPart1(pB);
+        j2->setPart0(pB);
+        j2->setPart1(pC);
 
-    //     for (auto& inst :
-    //          std::vector<std::shared_ptr<Instance>>{pA, pB, pC, j1, j2})
-    //         inst->SetParent(w);
+        for (auto& inst :
+             std::vector<std::shared_ptr<Instance>>{pA, pB, pC, j1, j2})
+            inst->SetParent(w);
 
-    //     REQUIRE(pA->physicsAssembly() == pB->physicsAssembly());
-    //     REQUIRE(pA->physicsAssembly() == pC->physicsAssembly());
-    //     REQUIRE(pA->physicsAssembly() != nullptr);
-    // }
+        REQUIRE(pA->physicsAssembly() == pB->physicsAssembly());
+        REQUIRE(pA->physicsAssembly() == pC->physicsAssembly());
+        REQUIRE(pA->physicsAssembly() != nullptr);
+    }
 
-    // // A-1-B-2-C-3-D
-    // SECTION("Disconnect assembly") {
-    //     auto pA = Part::New();
-    //     auto pB = Part::New();
-    //     auto pC = Part::New();
-    //     auto pD = Part::New();
-    //     auto j1 = Weld::New();
-    //     auto j2 = Weld::New();
-    //     auto j3 = Weld::New();
+    // A-1-B-2-C-3-D
+    SECTION("Disconnect assembly") {
+        auto pA = Part::New();
+        auto pB = Part::New();
+        auto pC = Part::New();
+        auto pD = Part::New();
+        auto j1 = Weld::New();
+        auto j2 = Weld::New();
+        auto j3 = Weld::New();
 
-    //     j1->part0 = pA;
-    //     j1->part1 = pB;
-    //     j2->part0 = pB;
-    //     j2->part1 = pC;
-    //     j3->part0 = pC;
-    //     j3->part1 = pD;
+        j1->setPart0(pA);
+        j1->setPart1(pB);
+        j2->setPart0(pB);
+        j2->setPart1(pC);
+        j3->setPart0(pC);
+        j3->setPart1(pD);
 
-    //     for (auto& inst :
-    //          std::vector<std::shared_ptr<Instance>>{pA, pB, pC, pD, j1, j2, j3})
-    //         inst->SetParent(w);
+        for (auto& inst :
+             std::vector<std::shared_ptr<Instance>>{pA, pB, pC, pD, j1, j2, j3})
+            inst->SetParent(w);
 
-    //     REQUIRE(pA->physicsAssembly() == pB->physicsAssembly());
-    //     REQUIRE(pA->physicsAssembly() == pC->physicsAssembly());
-    //     REQUIRE(pA->physicsAssembly() == pD->physicsAssembly());
-    //     REQUIRE(pA->physicsAssembly() != nullptr);
+        REQUIRE(pA->physicsAssembly() == pB->physicsAssembly());
+        REQUIRE(pA->physicsAssembly() == pC->physicsAssembly());
+        REQUIRE(pA->physicsAssembly() == pD->physicsAssembly());
+        REQUIRE(pA->physicsAssembly() != nullptr);
 
-    //     SECTION("Break into two") {
-    //         j2->Destroy();
+        SECTION("Break into two") {
+            j2->Destroy();
 
-    //         // Ensure that A and B, C and D are part of the same assembly, but
-    //         // A, B and C, D are not Also ensure that none are null
-    //         REQUIRE((pA->physicsAssembly() == pB->physicsAssembly() &&
-    //                  pC->physicsAssembly() == pD->physicsAssembly() &&
-    //                  pB->physicsAssembly() != pC->physicsAssembly() &&
-    //                  pA->physicsAssembly() != nullptr &&
-    //                  pC->physicsAssembly() != nullptr));
-    //     }
+            // Ensure that A and B, C and D are part of the same assembly, but
+            // A, B and C, D are not Also ensure that none are null
+            REQUIRE((pA->physicsAssembly() == pB->physicsAssembly() &&
+                     pC->physicsAssembly() == pD->physicsAssembly() &&
+                     pB->physicsAssembly() != pC->physicsAssembly() &&
+                     pA->physicsAssembly() != nullptr &&
+                     pC->physicsAssembly() != nullptr));
+        }
 
-    //     // A-B-D-C
-    //     SECTION("Re-attach differently") {
-    //         j2->SetParent(nullptr);
-    //         j2->part1 = pD;
-    //         j2->SetParent(w);
+        // A-B-D-C
+        SECTION("Re-attach differently") {
+            j2->SetParent(nullptr);
+            j2->setPart1(pD);
+            j2->SetParent(w);
 
-    //         // Ensure all are of the same assembly and not null
-    //         REQUIRE(pA->physicsAssembly() == pB->physicsAssembly());
-    //         REQUIRE(pA->physicsAssembly() == pC->physicsAssembly());
-    //         REQUIRE(pA->physicsAssembly() == pD->physicsAssembly());
-    //         REQUIRE(pA->physicsAssembly() != nullptr);
-    //     }
-    // }
+            // Ensure all are of the same assembly and not null
+            REQUIRE(pA->physicsAssembly() == pB->physicsAssembly());
+            REQUIRE(pA->physicsAssembly() == pC->physicsAssembly());
+            REQUIRE(pA->physicsAssembly() == pD->physicsAssembly());
+            REQUIRE(pA->physicsAssembly() != nullptr);
+        }
+    }
 }
