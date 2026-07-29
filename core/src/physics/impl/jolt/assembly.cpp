@@ -50,23 +50,32 @@ void eraseIfFound(_Container<_Type>& container, const _Type& key) {
 }
 
 // Makes a shape for a part
-static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart) {
+static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart,
+                             uint64_t userData = 0) {
     if (std::shared_ptr<Part> part =
             std::dynamic_pointer_cast<Part>(basePart)) {
         switch (part->shape) {
-        case PartType::Block:
-            return new JPH::BoxShape(convert<JPH::Vec3>(part->size / 2.f),
-                                     JPH::cDefaultConvexRadius);
-        case PartType::Ball:
-            return new JPH::SphereShape(
+        case PartType::Block: {
+            auto shape = new JPH::BoxShape(convert<JPH::Vec3>(part->size / 2.f),
+                                           JPH::cDefaultConvexRadius);
+            shape->SetUserData(userData);
+            return shape;
+        }
+        case PartType::Ball: {
+            auto shape = new JPH::SphereShape(
                 glm::min(part->size.X(), part->size.Y(), part->size.Z()) / 2.f);
+            shape->SetUserData(userData);
+            return shape;
+        }
         case PartType::Cylinder:
+            auto innerShape = new JPH::CylinderShape(
+                part->size.X() / 2.f,
+                glm::min(part->size.Z(), part->size.Y()) / 2.f);
+            innerShape->SetUserData(userData);
             return new JPH::RotatedTranslatedShape(
                 JPH::Vec3(),
                 JPH::Quat::sEulerAngles(JPH::Vec3(0, 0, JPH::JPH_PI * 0.5)),
-                new JPH::CylinderShape(
-                    part->size.X() / 2.f,
-                    glm::min(part->size.Z(), part->size.Y()) / 2.f));
+                innerShape);
         }
     }
     // TODO: Re-add support for wedges
@@ -128,8 +137,8 @@ void PhysicsAssemblyImpl::build(
 
     // Create and add shape for all parts
     for (auto& part : parts) {
-        JPH::Shape* shape = makeShape(part);
-        shape->SetUserData(reinterpret_cast<uint64_t>(part.get()));
+        JPH::Shape* shape =
+            makeShape(part, reinterpret_cast<uint64_t>(part.get()));
 
         CFrame localFrame = rootPart->cframe.Inverse() * part->cframe;
         // Note: The user data parameter in this function is deceptive, because
