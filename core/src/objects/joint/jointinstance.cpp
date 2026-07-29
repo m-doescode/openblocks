@@ -57,9 +57,31 @@ nullable std::shared_ptr<Workspace> JointInstance::jointWorkspace2() {
     return nullptr;
 }
 
-void JointInstance::setPart0(std::shared_ptr<BasePart> part) { _part0 = part; }
+void JointInstance::setPart0(std::shared_ptr<BasePart> part) {
+    if (!_part0.expired()) _part0.lock()->untrackJoint(shared<JointInstance>());
+    _part0 = {};
+    OnBecomeInvalid();
 
-void JointInstance::setPart1(std::shared_ptr<BasePart> part) { _part1 = part; }
+    _part0 = part;
+    if (part != nullptr) part->trackJoint(shared<JointInstance>());
+    if (isValid()) {
+        OnBecomeValid();
+        lastValid = true;
+    }
+}
+
+void JointInstance::setPart1(std::shared_ptr<BasePart> part) {
+    if (!_part1.expired()) _part1.lock()->untrackJoint(shared<JointInstance>());
+    _part1 = {};
+    OnBecomeInvalid();
+
+    _part1 = part;
+    if (part != nullptr) part->trackJoint(shared<JointInstance>());
+    if (isValid()) {
+        OnBecomeValid();
+        lastValid = true;
+    }
+}
 
 void JointInstance::OnAncestryChanged(nullable std::shared_ptr<Instance>,
                                       nullable std::shared_ptr<Instance>) {
@@ -73,19 +95,6 @@ void JointInstance::OnPhysicsStep(float deltaTime) {}
 bool JointInstance::isDrivenJoint() { return false; }
 
 void JointInstance::Update(std::string property, Value prev, Value next) {
-    if (property == "Part0" || property == "Part1") {
-        auto prevPart = prev.to<std::shared_ptr<Instance>>();
-        auto nextPart = next.to<std::shared_ptr<Instance>>();
-        if (prevPart != nullptr)
-            prevPart->CastTo<BasePart>()
-                .expect("Previous value was not a part")
-                ->untrackJoint(shared<JointInstance>());
-        if (nextPart != nullptr)
-            nextPart->CastTo<BasePart>()
-                .expect("Next value was not a part")
-                ->trackJoint(shared<JointInstance>());
-    }
-
     if (isValid() != lastValid) {
         if (isValid())
             OnBecomeValid();

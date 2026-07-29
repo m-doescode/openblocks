@@ -50,8 +50,8 @@ public:
     CFrame c0;
     CFrame c1;
 
-    inline std::shared_ptr<BasePart> part0() { return util::lock_or_null(_part0); }
-    inline std::shared_ptr<BasePart> part1() { return util::lock_or_null(_part1); }
+    inline std::shared_ptr<BasePart> part0() { return _part0.lock(); }
+    inline std::shared_ptr<BasePart> part1() { return _part1.lock(); }
 
     virtual void setPart0(std::shared_ptr<BasePart>);
     virtual void setPart1(std::shared_ptr<BasePart>);

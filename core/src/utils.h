@@ -81,9 +81,18 @@ auto transform_weak_vec_to_shared(_ContainerWeak& inContainer,
 
 [[noreturn]] inline void unreachable() { panic(); }
 
-template <typename _Type>
-std::shared_ptr<_Type> lock_or_null(const std::weak_ptr<_Type>& ptr) {
-    return ptr.expired() ? nullptr : ptr.lock();
+namespace __detail {
+    auto lock(auto ptr) {
+        if constexpr (requires { ptr.lock(); })
+            return ptr.lock();
+        else
+            return ptr;
+    }
+} // namespace __detail
+
+template <typename _Type1, typename _Type2>
+bool ptr_equal(const _Type1& a, const _Type2& b) {
+    return __detail::lock(a) == __detail::lock(b);
 }
 
 } // namespace util
