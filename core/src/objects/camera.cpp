@@ -28,6 +28,7 @@ void Camera::UpdateView() {
     cframe = CFrame(cframe.Position(), focus.Position());
     Vector3 angles = cframe.ToEulerAnglesYXZ();
     yaw = rad2deg(angles.Y()), pitch = rad2deg(angles.X());
+    distance = (cframe.Position() - focus.Position()).Magnitude();
 }
 
 glm::mat4 Camera::GetCameraPerspective(float screenWidth, float screenHeight) {

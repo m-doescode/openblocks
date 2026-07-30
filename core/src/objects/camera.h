@@ -14,6 +14,7 @@ class Camera : public Instance {
 
     void onChanged(std::string name, Value oldValue, Value newValue);
     float pitch = 0, yaw = 0;
+    float distance = 10.f;
 
 public:
     enum class Mode { FirstPerson, Orbit };

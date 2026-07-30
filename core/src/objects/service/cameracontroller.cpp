@@ -1,4 +1,6 @@
 
+#include <algorithm>
+
 #include "cameracontroller.h"
 #include "math_helper.h"
 #include "objectmodel/type.h"
@@ -15,8 +17,7 @@ InstanceType CameraController::__buildType() {
 }
 
 void CameraController::InitService() {
-    if (initialized)
-        return;
+    if (initialized) return;
     initialized = true;
 }
 
@@ -24,21 +25,25 @@ void CameraController::InitService() {
 // Or should it? I don't know
 void CameraController::RenderTick() {
     auto cameraw = dataModel()->GetService<Workspace>()->currentCamera;
-    if (cameraw.expired())
-        return;
+    if (cameraw.expired()) return;
     auto camera = cameraw.lock();
 
     if (!camera->cameraSubject.expired()) {
         auto subject = camera->cameraSubject.lock();
         if (subject->IsA<BasePart>()) {
-            auto subjectFrame = std::dynamic_pointer_cast<BasePart>(subject)->cframe;
+            auto subjectFrame =
+                std::dynamic_pointer_cast<BasePart>(subject)->cframe;
 
-            camera->cframe = camera->cframe - camera->focus.Position() + subjectFrame.Position();
+            camera->cframe = camera->cframe - camera->focus.Position() +
+                             subjectFrame.Position();
             camera->focus = subjectFrame;
         }
     }
 
-    camera->UpdateView();
+    if (camera->mode == Camera::Mode::Orbit) {
+        camera->cframe = camera->cframe.Rotation() + camera->focus.Position() -
+                         camera->cframe.LookVector() * camera->distance;
+    }
 }
 
 void CameraController::InputMovement(Direction direction, float deltaTime) {
@@ -54,7 +59,8 @@ void CameraController::InputMovement(Direction direction, float deltaTime) {
     Vector3 destPos;
 
     // Prevent motion while orbiting
-    if (!camera->cameraSubject.expired() && direction != Direction::IN && direction != Direction::OUT)
+    if (!camera->cameraSubject.expired() && direction != Direction::IN &&
+        direction != Direction::OUT)
         return;
 
     switch (direction) {
@@ -78,28 +84,17 @@ void CameraController::InputMovement(Direction direction, float deltaTime) {
         break;
 
     case Direction::IN:
-        // Handle case of user zooming all the way in
-        if ((camera->cframe.Position() + camera->cframe.LookVector() -
-             camera->focus.Position())
-                .Dot(camera->cframe.LookVector()) > 0) {
-            break;
-        }
-
-        camera->cframe =
-            camera->cframe.Position() + camera->cframe.LookVector() * zoomSpeed;
+        camera->distance -= zoomSpeed;
         break;
     case Direction::OUT:
-        camera->cframe =
-            camera->cframe.Position() - camera->cframe.LookVector() * zoomSpeed;
+        camera->distance += zoomSpeed;
         break;
     }
 
+    camera->distance = std::clamp(camera->distance, 0.001f, 50.f);
     // TODO: Add third person orbiting as well
-    camera->cframe = camera->cframe.Rotation() +
-                     (camera->cframe.Position() - camera->focus.Position()) +
-                     targetPos;
+    camera->cframe = camera->cframe - camera->focus.Position() + targetPos;
     camera->focus = camera->focus.Rotation() + targetPos;
-    camera->UpdateView();
 }
 
 void CameraController::InputRotation(float deltaX, float deltaY) {
@@ -109,7 +104,6 @@ void CameraController::InputRotation(float deltaX, float deltaY) {
     deltaX *= this->mouseSensitivity;
     deltaY *= this->mouseSensitivity;
 
-    camera->UpdateView();
     float dist =
         (camera->cframe.Position() - camera->focus.Position()).Magnitude();
     float pitch = camera->pitch, yaw = camera->yaw;
@@ -118,10 +112,8 @@ void CameraController::InputRotation(float deltaX, float deltaY) {
     pitch += -deltaY;
 
     // Prevent world flipping if pitch exceeds 90deg
-    if (pitch > 89.0f)
-        pitch = 89.0f;
-    if (pitch < -89.0f)
-        pitch = -89.0f;
+    if (pitch > 89.0f) pitch = 89.0f;
+    if (pitch < -89.0f) pitch = -89.0f;
 
     camera->pitch = pitch, camera->yaw = yaw;
     Vector3 eulerAngles = Vector3(deg2rad(pitch), deg2rad(yaw), 0);
@@ -130,5 +122,4 @@ void CameraController::InputRotation(float deltaX, float deltaY) {
     Vector3 pos = camera->focus.Position() - angledFrame.LookVector() * dist;
 
     camera->cframe = CFrame(pos, camera->focus.Position(), Vector3(0, 1, 0));
-    camera->UpdateView();
 }
