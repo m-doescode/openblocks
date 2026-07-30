@@ -1,5 +1,6 @@
 
 #include <algorithm>
+#include <memory>
 
 #include "cameracontroller.h"
 #include "math_helper.h"
@@ -40,9 +41,23 @@ void CameraController::RenderTick() {
         }
     }
 
-    if (camera->mode == Camera::Mode::Orbit) {
+    // Cast ray to find minimum zoom distance that isn't obstructed
+    if (camera->mode == Camera::Mode::Orbit && camera->cameraSubject.lock() != nullptr) {
+        auto subject2 = std::dynamic_pointer_cast<BasePart>(camera->cameraSubject.lock());
+        auto workspace = dataModel()->GetService<Workspace>();
+        // TODO: Use filters instead of this ignore hack
+        subject2->physicsAssembly()->ignoredFromRaycast = true;
+        auto result = workspace->CastRayNearest(camera->focus.Position(),
+                                                -camera->cframe.LookVector(),
+                                                camera->distance);
+        subject2->physicsAssembly()->ignoredFromRaycast = false;
+        auto minDistance =
+            result == std::nullopt
+                ? camera->distance
+                : (result->worldPoint - camera->focus.Position()).Magnitude();
+
         camera->cframe = camera->cframe.Rotation() + camera->focus.Position() -
-                         camera->cframe.LookVector() * camera->distance;
+                         camera->cframe.LookVector() * minDistance;
     }
 }
 
