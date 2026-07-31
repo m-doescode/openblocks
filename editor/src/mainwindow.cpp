@@ -83,6 +83,7 @@ MainWindow::MainWindow(QWidget* parent)
     setMouseTracking(true);
 
     setWindowTitle(QString() + "Openblocks Editor " + BUILD_VERSION);
+    setWindowIcon(QIcon(QString::fromStdString(resolveAssetPath("assets/logo.png"))));
 
     ui->actionRedo->setShortcuts(
         {QKeySequence("Ctrl+Shift+Z"), QKeySequence("Ctrl+Y")});

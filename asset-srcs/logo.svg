@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="200"
+   height="200"
+   viewBox="0 0 52.916668 52.916668"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   sodipodi:docname="logo.svg"
+   inkscape:export-filename="logo.png"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="true"
+     inkscape:zoom="1.4645623"
+     inkscape:cx="29.018909"
+     inkscape:cy="99.00569"
+     inkscape:window-width="1920"
+     inkscape:window-height="1008"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <inkscape:grid
+       id="grid1"
+       units="px"
+       originx="0"
+       originy="0"
+       spacingx="2.6458334"
+       spacingy="2.6458334"
+       empcolor="#0099e5"
+       empopacity="0.30196078"
+       color="#0099e5"
+       opacity="0.14901961"
+       empspacing="5"
+       enabled="true"
+       visible="true" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1">
+    <inkscape:path-effect
+       effect="powerclip"
+       message=""
+       id="path-effect1"
+       is_visible="true"
+       lpeversion="1"
+       inverse="true"
+       flatten="false"
+       hide_clip="false" />
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath1">
+      <circle
+         style="fill:#df383b;fill-opacity:1;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;paint-order:markers stroke fill"
+         id="circle1"
+         cx="13.229168"
+         cy="13.229168"
+         r="13.229166"
+         display="none"
+         d="M 26.458334,13.229168 A 13.229166,13.229166 0 0 1 13.229168,26.458334 13.229166,13.229166 0 0 1 1.9073486e-6,13.229168 13.229166,13.229166 0 0 1 13.229168,1.9073486e-6 13.229166,13.229166 0 0 1 26.458334,13.229168 Z" />
+      <path
+         id="lpe_path-effect1"
+         style="fill:#df383b;fill-opacity:1;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;paint-order:markers stroke fill"
+         class="powerclip"
+         d="M 17.317827,4.6128654 H 53.776159 V 41.071198 H 17.317827 Z m 9.140507,8.6163026 A 13.229166,13.229166 0 0 0 13.229168,1.9073486e-6 13.229166,13.229166 0 0 0 1.9073486e-6,13.229168 13.229166,13.229166 0 0 0 13.229168,26.458334 13.229166,13.229166 0 0 0 26.458334,13.229168 Z" />
+    </clipPath>
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <ellipse
+       style="fill:#df383b;fill-opacity:1;stroke-width:10.9792;stroke-linecap:round;stroke-linejoin:round;paint-order:markers stroke fill"
+       id="path1"
+       cx="14.352165"
+       cy="14.699076"
+       rx="14.352163"
+       ry="14.699074" />
+    <ellipse
+       style="fill:#009c4c;fill-opacity:1;stroke-width:10.9792;stroke-linecap:round;stroke-linejoin:round;paint-order:markers stroke fill"
+       id="path1-3"
+       cx="17.222599"
+       cy="38.217594"
+       rx="14.352163"
+       ry="14.699074" />
+    <path
+       style="fill:#067bf5;fill-opacity:1;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;paint-order:markers stroke fill"
+       id="path1-3-1"
+       clip-path="url(#clipPath1)"
+       inkscape:path-effect="#path-effect1"
+       sodipodi:type="arc"
+       sodipodi:cx="35.546993"
+       sodipodi:cy="22.842031"
+       sodipodi:rx="13.229166"
+       sodipodi:ry="13.229166"
+       d="M 48.776159,22.842031 A 13.229166,13.229166 0 0 1 35.546993,36.071198 13.229166,13.229166 0 0 1 22.317827,22.842031 13.229166,13.229166 0 0 1 35.546993,9.6128654 13.229166,13.229166 0 0 1 48.776159,22.842031 Z"
+       transform="scale(1.084888,1.1111111)" />
+    <text
+       xml:space="preserve"
+       style="font-size:16.93330002px;font-family:BreezeSans;-inkscape-font-specification:'BreezeSans, Semi-Bold';text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#eaeafc;fill-opacity:1;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;paint-order:markers stroke fill;font-weight:600;font-style:normal;font-stretch:normal;font-variant:normal;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+       x="14.356299"
+       y="20.528166"
+       id="text2"><tspan
+         sodipodi:role="line"
+         id="tspan2"
+         style="font-size:16.93330002px;fill:#eaeafc;fill-opacity:1;stroke-width:10;-inkscape-font-specification:'BreezeSans, Semi-Bold';font-family:BreezeSans;font-weight:600;font-style:normal;font-stretch:normal;font-variant:normal;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+         x="14.356299"
+         y="20.528166">O</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:16.93330002px;font-family:BreezeSans;-inkscape-font-specification:'BreezeSans, Semi-Bold';text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#eaeafc;fill-opacity:1;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;paint-order:markers stroke fill;font-weight:600;font-style:normal;font-stretch:normal;font-variant:normal;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+       x="16.974552"
+       y="44.042549"
+       id="text2-1"><tspan
+         sodipodi:role="line"
+         id="tspan2-8"
+         style="font-size:16.93330002px;fill:#eaeafc;fill-opacity:1;stroke-width:10;-inkscape-font-specification:'BreezeSans, Semi-Bold';font-family:BreezeSans;font-weight:600;font-style:normal;font-stretch:normal;font-variant:normal;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+         x="16.974552"
+         y="44.042549">B</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:16.93330002px;font-family:BreezeSans;-inkscape-font-specification:'BreezeSans, Semi-Bold';text-align:center;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#eaeafc;fill-opacity:1;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;paint-order:markers stroke fill;font-weight:600;font-style:normal;font-stretch:normal;font-variant:normal;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+       x="38.233776"
+       y="31.20499"
+       id="text2-1-2"><tspan
+         sodipodi:role="line"
+         id="tspan2-8-3"
+         style="font-size:16.93330002px;fill:#eaeafc;fill-opacity:1;stroke-width:10;-inkscape-font-specification:'BreezeSans, Semi-Bold';font-family:BreezeSans;font-weight:600;font-style:normal;font-stretch:normal;font-variant:normal;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+         x="38.233776"
+         y="31.20499">E</tspan></text>
+  </g>
+</svg>
