@@ -320,36 +320,29 @@ Vector3 BasePart::GetEffectiveSize() { return size; }
 bool BasePart::checkJointContinuity(std::shared_ptr<BasePart> otherPart) {
     // Make sure that the two parts don't depend on one another
 
-    return checkJointContinuityUp(otherPart) &&
-           checkJointContinuityDown(otherPart);
-}
+    std::vector<std::shared_ptr<BasePart>> nextToExplore = {shared<BasePart>()};
+    std::set<std::shared_ptr<BasePart>> explored = {shared<BasePart>()};
 
-bool BasePart::checkJointContinuityDown(std::shared_ptr<BasePart> otherPart) {
-    // if (shared<BasePart>() == otherPart)
-    //     return false;
-    // for (auto joint : primaryJoints) {
-    //     if (joint.expired() || joint.lock()->part1.expired())
-    //         continue;
-    //     if (!joint.lock()->part1.lock()->checkJointContinuityDown(otherPart))
-    //         return false;
-    // }
-    // return true;
-    // TODO: (tgr) Physics
-    return false;
-}
+    while (!nextToExplore.empty()) {
+        auto copy = nextToExplore;
+        nextToExplore.clear();
+        for (auto& explorePart : copy) {
+            for (auto& joint : GetJoints()) {
+                if (!joint->isValid()) continue;
 
-bool BasePart::checkJointContinuityUp(std::shared_ptr<BasePart> otherPart) {
-    // if (shared<BasePart>() == otherPart)
-    //     return false;
-    // for (auto joint : secondaryJoints) {
-    //     if (joint.expired() || joint.lock()->part0.expired())
-    //         continue;
-    //     if (!joint.lock()->part0.lock()->checkJointContinuityUp(otherPart))
-    //         return false;
-    // }
-    // return true;
-    // TODO: (tgr) Physics
-    return false;
+                auto connectedPart = joint->other(explorePart);
+                if (!connectedPart) continue;
+                if (explored.contains(connectedPart)) continue;
+
+                if (connectedPart == otherPart) return false;
+
+                nextToExplore.push_back(connectedPart);
+                explored.insert(connectedPart);
+            }
+        }
+    }
+
+    return true;
 }
 
 bool BasePart::checkSurfacesTouching(CFrame surfaceFrame, Vector3 size,
@@ -498,7 +491,7 @@ void BasePart::GetConnectedPartsForAssembly(
     std::vector<std::shared_ptr<BasePart>>& members,
     std::shared_ptr<BasePart>& rootPart,
     std::vector<std::shared_ptr<JointInstance>>& internalJoints,
-        std::vector<std::shared_ptr<JointInstance>>& externalJoints) {
+    std::vector<std::shared_ptr<JointInstance>>& externalJoints) {
     // 0 - Normal part
     // 1 - Part named "Torso"
     // 2 - Anchored part
@@ -530,7 +523,8 @@ void BasePart::GetConnectedPartsForAssembly(
                 // Ignore invalid joints
                 if (!joint->isValid()) continue;
 
-                if (!joint->isRigid() && !exploredExternalJoints.contains(joint)) {
+                if (!joint->isRigid() &&
+                    !exploredExternalJoints.contains(joint)) {
                     externalJoints.push_back(joint);
                     exploredExternalJoints.insert(joint);
                 }

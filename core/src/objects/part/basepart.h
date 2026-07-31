@@ -38,8 +38,6 @@ protected:
 
     SurfaceType surfaceFromFace(NormalId);
     bool checkJointContinuity(std::shared_ptr<BasePart>);
-    bool checkJointContinuityUp(std::shared_ptr<BasePart>);
-    bool checkJointContinuityDown(std::shared_ptr<BasePart>);
     bool checkSurfacesTouching(CFrame surfaceFrame, Vector3 size,
                                Vector3 myFace, Vector3 otherFace,
                                std::shared_ptr<BasePart> otherPart);
