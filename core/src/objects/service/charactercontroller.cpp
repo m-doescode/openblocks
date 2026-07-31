@@ -18,7 +18,7 @@ INSTANCE_IMPL(CharacterController)
 
 InstanceType CharacterController::__buildType() {
     return make_instance_type<CharacterController>("CharacterController",
-                                                   INSTANCE_HIDDEN);
+                                                   INSTANCE_HIDDEN | INSTANCE_NOTCREATABLE | INSTANCE_SERVICE);
 }
 
 nullable std::shared_ptr<physics::PhysicsAssembly>

@@ -14,7 +14,7 @@ INSTANCE_IMPL(CameraController)
 
 InstanceType CameraController::__buildType() {
     return make_instance_type<CameraController>("CameraController",
-                                                INSTANCE_HIDDEN);
+                                                INSTANCE_HIDDEN | INSTANCE_NOTCREATABLE | INSTANCE_SERVICE);
 }
 
 void CameraController::InitService() {
