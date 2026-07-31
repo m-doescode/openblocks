@@ -3,9 +3,9 @@
 #include <memory>
 
 #include "objects/base/instance.h"
-#include "objects/joint/jointinstance.h"
+#include "objects/joint/rigidjoint.h"
 
-class Snap : public JointInstance {
+class Snap : public RigidJoint {
     INSTANCE_HEADER
 
     virtual void buildJoint() override;

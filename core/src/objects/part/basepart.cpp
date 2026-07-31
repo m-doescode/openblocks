@@ -196,11 +196,9 @@ void BasePart::onUpdated(std::string property, Value, Value) {
     // When position, rotation, cframe, size, or shape are updated, we need to
     // destroy and reconstruct the shape
     if (reset && physicsAssembly() != nullptr) {
-        // BreakJoints();
-        // MakeJoints();
-        // rebuildAssembly();
-        // TODO: physics
+        BreakJoints();
         physicsAssembly()->world().RemovePartFromAssembly(shared<BasePart>());
+        MakeJoints();
     }
 
     if (physicsAssembly()) {
@@ -471,8 +469,8 @@ void BasePart::MakeJoints() {
                 auto joint_ = makeJointFromSurfaces(mySurface, otherSurface);
                 if (!joint_) continue;
                 std::shared_ptr<JointInstance> joint = joint_;
-                joint->_part0 = shared<BasePart>();
-                joint->_part1 = otherPart->shared<BasePart>();
+                joint->setPart0(shared<BasePart>());
+                joint->setPart1(otherPart);
                 joint->c0 = contact0;
                 joint->c1 = contact1;
                 // // If both parts touch directly, this can cause friction in
