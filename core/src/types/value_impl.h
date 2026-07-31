@@ -50,9 +50,8 @@ template <typename _Type> _Type Value::to() {
         auto& srcVec = get<std::vector<Value>>();
         std::vector<_ItemType> vec;
         vec.reserve(srcVec.size());
-        std::transform(srcVec.begin(), srcVec.end(), [&vec](Value& item) {
-            vec.push_back(item.to<_ItemType>());
-        });
+        std::transform(srcVec.begin(), srcVec.end(), std::back_inserter(vec),
+                       [&vec](Value& item) { return item.to<_ItemType>(); });
         return vec;
 
     } else if constexpr (std::is_enum_v<_Type>) { // Enums
@@ -109,7 +108,7 @@ template <typename _Type> Value Value::from(const _Type& inVal) {
     } else if constexpr (is_specialized<std::vector, _Type>) { // Arrays/vectors
         std::vector<Value> vec;
         vec.reserve(inVal.size());
-        std::transform(inVal.begin(), inVal.end(), vec.begin(),
+        std::transform(inVal.begin(), inVal.end(), std::back_inserter(vec),
                        [](auto& item) { return from(item); });
         return Value(vec);
     } else if constexpr (std::is_enum_v<_Type>) { // Enums
@@ -153,8 +152,7 @@ template <typename _Type> bool Value::is() {
     } else if constexpr (is_specialized<std::vector, _Type>) { // Arrays/vectors
         using _ItemType = typename _Type::value_type;
 
-        if (!is_direct<std::vector<Value>>())
-            return false;
+        if (!is_direct<std::vector<Value>>()) return false;
 
         // Ensure all types match
         auto& srcVec = get<std::vector<Value>>();
@@ -164,8 +162,7 @@ template <typename _Type> bool Value::is() {
     } else if constexpr (std::is_enum_v<_Type>) { // Enums
         const Enum& type = enum_type_of_t<_Type>().value;
 
-        if (!is_direct<EnumItem>())
-            return false;
+        if (!is_direct<EnumItem>()) return false;
         EnumItem& innerEnumItem = get<EnumItem>();
         return innerEnumItem.EnumType().InternalType() == type.InternalType();
     } else {
