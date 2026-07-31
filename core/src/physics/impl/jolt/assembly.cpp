@@ -372,8 +372,8 @@ Vector3 PhysicsAssemblyImpl::characterGroundVelocity() {
 
 bool PhysicsAssemblyImpl::characterOnGround() {
     if (!physChar) return false;
-    return physChar->GetGroundState() <
-           JPH::Character::EGroundState::NotSupported;
+    // Steep ground is triggered occasionally by hugging a wall
+    return physChar->GetGroundState() == JPH::Character::EGroundState::OnGround;
 }
 
 Vector3 PhysicsAssemblyImpl::characterVelocity() {
