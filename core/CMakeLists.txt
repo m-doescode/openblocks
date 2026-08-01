@@ -113,3 +113,7 @@ include(gitversion)
 target_include_directories(openblocks-core PUBLIC src)
 target_link_libraries(openblocks-core glad::glad glm::glm stb::stb tl::expected Jolt::Jolt pugixml::pugixml Freetype::Freetype glm::glm libluajit)
 target_compile_definitions(openblocks-core PRIVATE ${OPENBLOCKS_PLATFORM_DEFINITIONS})
+
+include(GNUInstallDirs)
+install(TARGETS openblocks-core LIBRARY)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets DESTINATION ${CMAKE_INSTALL_DATADIR}/openblocks)

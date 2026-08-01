@@ -32,3 +32,5 @@ target_sources(openblocks-editor PRIVATE
     src/aboutdialog.cpp
     src/editor.qrc
 )
+
+install(TARGETS openblocks-editor RUNTIME)
