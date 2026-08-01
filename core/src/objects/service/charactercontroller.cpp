@@ -8,6 +8,7 @@
 #include "charactercontroller.h"
 #include "common.h"
 #include "objects/humanoid.h"
+#include "objects/joint/weld.h"
 #include "objects/model.h"
 #include "objects/part/basepart.h"
 #include "objects/part/part.h"
@@ -128,6 +129,62 @@ void CharacterController::MakeCharacter() {
     torso->cframe = Vector3(0, 5, 0);
     torso->SetParent(character);
     humanoid->SetParent(character);
+
+    // Body parts
+    auto head = Part::New();
+    head->name = "Head";
+    head->size = Vector3(2, 1, 1);
+    head->cframe = Vector3(0, 6.5, 0);
+    head->SetParent(character);
+    auto leftArm = Part::New();
+    leftArm->name = "Left Arm";
+    leftArm->size = Vector3(1, 2, 1);
+    leftArm->cframe = Vector3(-1.5, 5, 0);
+    leftArm->SetParent(character);
+    auto rightArm = Part::New();
+    rightArm->name = "Right Arm";
+    rightArm->size = Vector3(1, 2, 1);
+    rightArm->cframe = Vector3(1.5, 5, 0);
+    rightArm->SetParent(character);
+    auto leftLeg = Part::New();
+    leftLeg->name = "Left Leg";
+    leftLeg->size = Vector3(1, 2, 1);
+    leftLeg->cframe = Vector3(-0.5, 3, 0);
+    leftLeg->SetParent(character);
+    auto rightLeg = Part::New();
+    rightLeg->name = "Right Leg";
+    rightLeg->size = Vector3(1, 2, 1);
+    rightLeg->cframe = Vector3(0.5, 3, 0);
+    rightLeg->SetParent(character);
+
+    // Joints
+    // TODO: replace with m6d
+    auto neck = Weld::New();
+    neck->name = "Neck";
+    neck->setPart0(torso);
+    neck->setPart1(head);
+    neck->SetParent(torso);
+    auto leftShoulder = Weld::New();
+    leftShoulder->name = "LeftShoulder";
+    leftShoulder->setPart0(torso);
+    leftShoulder->setPart1(leftArm);
+    leftShoulder->SetParent(torso);
+    auto rightShoulder = Weld::New();
+    rightShoulder->name = "RightShoulder";
+    rightShoulder->setPart0(torso);
+    rightShoulder->setPart1(rightArm);
+    rightShoulder->SetParent(torso);
+    auto leftHip = Weld::New();
+    leftHip->name = "LeftHip";
+    leftHip->setPart0(torso);
+    leftHip->setPart1(leftLeg);
+    leftHip->SetParent(torso);
+    auto rightHip = Weld::New();
+    rightHip->name = "RightHip";
+    rightHip->setPart0(torso);
+    rightHip->setPart1(rightLeg);
+    rightHip->SetParent(torso);
+
     character->SetParent(workspace);
 
     setCharacter(character);
