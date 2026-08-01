@@ -32,9 +32,8 @@ CPMAddPackage(
 CPMFindPackage(
     NAME freetype
     GIT_REPOSITORY https://github.com/aseprite/freetype2.git
-    GIT_TAG VER-2-10-0
+    GIT_TAG fae1e3160e727ae1fc19c54e54d71e9bd1d0c917
     VERSION 2.10.0
-    PATCHES ${CMAKE_SOURCE_DIR}/patches/freetype_cmakever.patch
 )
 if (freetype_ADDED)
     add_library(Freetype::Freetype ALIAS freetype)
