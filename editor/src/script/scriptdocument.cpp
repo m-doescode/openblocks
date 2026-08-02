@@ -20,6 +20,7 @@
 #include "editorcommon.h"
 #include "mainwindow.h"
 #include "objects/script.h"
+#include "rendering/assets.h"
 #include "scriptdocument.h"
 #include "types/value.h"
 
@@ -103,6 +104,7 @@ ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent)
     : QMdiSubWindow(parent), script(script) {
 
     setWindowTitle(QString::fromStdString(script->name));
+    setWindowIcon(QIcon(QString::fromStdString(resolveAssetPath("assets/icons/script.png"))));
 
     // Add detector for script deletion to automatically close this document
     scriptDeletionHandler = script->AncestryChanged->Connect(
