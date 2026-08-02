@@ -1,0 +1,46 @@
+Each part can only be a member of ONE assembly
+
+Joint created: If assemblies are different, call merge (pass both assemblies to rebuild)
+Joint destroyed: If assemblies are same, call split (pass the assembly to rebuild)
+
+Part added to world: call merge (pass all neighboring assemblies to rebuild, including additional part)
+Part removed from world: call split (pass single assembly to rebuild)
+
+split collects parts from that one assembly, reduces on all of them
+merge collects parts from each assembly, reduces on all of them
+
+
+What does split do?
+    Collects all parts from that one assembly
+    Passes these parts into the build function
+
+What does merge do?
+    Collects all parts from each assembly
+    Adds the extra part
+    Passes these parts into the build function
+
+Build function:
+    Take one part at a time, find neighbors, build
+    an assembly out of it
+    Repeat until no parts are left
+
+MergeOrBuildPartWithNeighbors:
+    Finds neighboring parts (that are valid, of course)
+    Collect into assemblies
+    Pass assemblies and the part itself to merge function
+
+Split:
+    Gets part's assembly    
+
+When building a new part, you can't just collect connected parts and merge them into one
+
+See this problem P-O-A-C-C-A-C-C
+
+Let's say our part is P, and A is an anchored part. C and O are ordinary parts,
+C is already part of an assembly. It finds the first anchored part, makes it the root part,
+and then stops short of the next anchored part.
+
+If we're building from P, then we do the same thing, and stop short of the second A, but now we have overlap, which is Bad.
+So we can't do this.
+
+Joints can't be cyclic, if you hit the same part again, you stop short (as usual)
