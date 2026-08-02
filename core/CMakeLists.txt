@@ -3,7 +3,6 @@ add_library(openblocks::core ALIAS openblocks-core)
 target_sources(openblocks-core PRIVATE
     # External libraries
     src/stb.cpp
-    src/glad.cpp
 
     # Data
     src/enum/surface.cpp
