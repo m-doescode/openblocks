@@ -10,7 +10,7 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(qscintilla)
 
-qt_add_library(qscintilla)
+qt_add_library(qscintilla STATIC)
 add_library(qscintilla::qscintilla ALIAS qscintilla)
 
 set(QSCINTILLA_SOURCES
