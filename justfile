@@ -4,6 +4,10 @@ help:
 cfg:
     cmake -Bbuild -DCMAKE_BUILD_TYPE=debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DOPENBLOCKS_BUILD_TESTS=ON .
 
+# Configure the version file
+cfg-ver version: cfg
+    cmake -Bbuild -DOPENBLOCKS_BUILDVER_SHORT={{version}} -DOPENBLOCKS_BUILDVER_HASH=$(git rev-parse --short --verify HEAD)
+
 softcfg:
     [ -d "build" ] || just cfg
 

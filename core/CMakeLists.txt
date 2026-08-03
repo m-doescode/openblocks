@@ -107,7 +107,7 @@ target_sources(openblocks-core PRIVATE
 )
 
 # Add version info into the build
-include(gitversion)
+include(version)
 
 target_include_directories(openblocks-core PUBLIC src)
 target_link_libraries(openblocks-core glad::glad glm::glm stb::stb tl::expected Jolt::Jolt pugixml::pugixml Freetype::Freetype glm::glm libluajit)
