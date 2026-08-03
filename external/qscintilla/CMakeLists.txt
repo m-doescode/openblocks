@@ -363,3 +363,5 @@ target_include_directories(qscintilla PRIVATE
      ${qscintilla_SOURCE_DIR}/scintilla/include
      ${qscintilla_SOURCE_DIR}/scintilla/lexlib
 )
+
+install(TARGETS qscintilla LIBRARY)
