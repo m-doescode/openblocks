@@ -14,12 +14,12 @@
 
 using InstanceFlags = int;
 const InstanceFlags INSTANCE_NOTCREATABLE =
-    1
-    << 0; // This instance should only be instantiated in special circumstances
-          // (i.e. by DataModel) and should be creatable directly via any API
+            1 << 0; // This instance should only be instantiated in special
+                    // circumstances (i.e. by DataModel) and should be creatable
+                    // directly via any API
 const InstanceFlags INSTANCE_SERVICE = 1 << 1; // This instance is a service
 const InstanceFlags INSTANCE_HIDDEN =
-    1 << 2; // This instance should be hidden from the explorer
+            1 << 2; // This instance should be hidden from the explorer
 
 using InstanceConstructor = std::function<std::shared_ptr<Instance>()>;
 
@@ -33,7 +33,7 @@ struct InstanceType {
     // Members
     std::map<std::string, InstanceProperty> properties;
     std::map<std::string, InstanceSignal>
-        signalSources; // Can't use signals because it's #defined by Qt
+                signalSources; // Can't use signals because it's #defined by Qt
     std::map<std::string, InstanceMethod> methods;
 
     inline bool operator==(const InstanceType& other) const {
@@ -86,8 +86,7 @@ inline void __instance_type_add_member(InstanceType& type,
 
 template <typename T> std::shared_ptr<T> __new_instance() {
     std::shared_ptr<T> obj = std::make_shared<T>();
-    if (obj->name == "")
-        obj->name = T::Type().className;
+    if (obj->name == "") obj->name = T::Type().className;
     return obj;
 }
 

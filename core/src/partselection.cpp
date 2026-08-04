@@ -14,10 +14,9 @@
 #include "types/vector.h"
 
 PartSelection::PartSelection(std::vector<std::shared_ptr<BasePart>> parts,
-                           bool worldMode)
+                             bool worldMode)
     : parts(parts) {
-    if (parts.size() == 0)
-        return;
+    if (parts.size() == 0) return;
     if (parts.size() == 1 && !worldMode) {
         _assemblyOrigin = parts[0]->cframe;
         _size = parts[0]->size;
@@ -41,20 +40,18 @@ PartSelection::PartSelection(std::vector<std::shared_ptr<BasePart>> parts,
 }
 
 PartSelection PartSelection::FromSelection(
-    std::vector<std::shared_ptr<Instance>> newSelection) {
+            std::vector<std::shared_ptr<Instance>> newSelection) {
     std::vector<std::shared_ptr<BasePart>> selection;
 
     for (std::shared_ptr<Instance> obj : newSelection) {
-        if (!obj->IsA<PVInstance>())
-            continue;
+        if (!obj->IsA<PVInstance>()) continue;
 
         if (obj->IsA<BasePart>())
             selection.push_back(obj->CastTo<BasePart>().expect());
 
         // Add object descendants
         for (auto&& it : obj->GetDescendants()) {
-            if (!it->IsA<BasePart>())
-                continue;
+            if (!it->IsA<BasePart>()) continue;
 
             selection.push_back(it->CastTo<BasePart>().expect());
         }
@@ -63,7 +60,8 @@ PartSelection PartSelection::FromSelection(
     return PartSelection(selection, editorToolHandles.worldMode);
 }
 
-PartSelection PartSelection::FromSelection(std::shared_ptr<Selection> selection) {
+PartSelection
+PartSelection::FromSelection(std::shared_ptr<Selection> selection) {
     return FromSelection(selection->Get());
 }
 

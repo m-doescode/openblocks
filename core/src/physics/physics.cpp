@@ -19,8 +19,8 @@ void physics::init() {
 
 void physics::deinit() {
     if (!inited) {
-        Logger::fatalError(
-            "Tried to deinit physics system even though it was not inited");
+        Logger::fatalError("Tried to deinit physics system even though it was "
+                           "not inited");
         return;
     }
     inited = false;

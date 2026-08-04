@@ -25,7 +25,7 @@ int _dbgDataModelDestroyCount = 0;
 
 InstanceType DataModel::__buildType() {
     return make_instance_type<DataModel>(
-        "DataModel", INSTANCE_SERVICE | INSTANCE_NOTCREATABLE);
+                "DataModel", INSTANCE_SERVICE | INSTANCE_NOTCREATABLE);
 }
 
 DataModel::DataModel() { this->name = "Place"; }
@@ -68,12 +68,12 @@ void DataModel::TickServices(bool running) {
 void DataModel::SaveToFile(std::optional<std::string> path) {
     if (!path.has_value() && !this->currentFile.has_value()) {
         Logger::fatalError(
-            "Cannot save DataModel because no path was provided.");
+                    "Cannot save DataModel because no path was provided.");
         panic();
     }
 
     std::string target =
-        path.has_value() ? path.value() : this->currentFile.value();
+                path.has_value() ? path.value() : this->currentFile.value();
 
     std::ofstream outStream(target);
 
@@ -123,7 +123,7 @@ std::shared_ptr<DataModel> DataModel::LoadFromFile(std::string path) {
         auto service = result.expect();
         newModel->AddChild(service);
         newModel->services[className] =
-            std::dynamic_pointer_cast<Service>(service);
+                    std::dynamic_pointer_cast<Service>(service);
     }
 
     newModel->currentFile = path;
@@ -144,7 +144,7 @@ DataModel::GetService(std::string className) {
     }
 
     services[className] = std::dynamic_pointer_cast<Service>(
-        INSTANCE_MAP[className]->constructor.value()());
+                INSTANCE_MAP[className]->constructor.value()());
     AddChild(std::dynamic_pointer_cast<Instance>(services[className]));
     services[className]->InitService();
 
@@ -178,18 +178,21 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
         // Update std::shared_ptr<Instance> properties using map above
         if (meta.type.descriptor == &InstanceRef::TYPE) {
             std::weak_ptr<Instance> refWeak =
-                GetProperty(property).expect().to<std::shared_ptr<Instance>>();
+                        GetProperty(property)
+                                    .expect()
+                                    .to<std::shared_ptr<Instance>>();
             if (refWeak.expired()) continue;
 
             auto ref = refWeak.lock();
             auto remappedRef =
-                state->remappedInstances[ref]; // TODO: I think this is okay?
-                                               // Maybe?? Add null check?
+                        state->remappedInstances[ref]; // TODO: I think this is
+                                                       // okay? Maybe?? Add null
+                                                       // check?
 
             if (remappedRef) {
                 // If the instance has already been remapped, set the new value
                 newModel->SetProperty(property, Value::from(remappedRef))
-                    .expect();
+                            .expect();
             } else {
                 // Otheriise, queue this property to be updated later, and keep
                 // its current value
@@ -225,7 +228,7 @@ std::shared_ptr<DataModel> DataModel::CloneModel() {
         // services
         if (child->GetType().flags & INSTANCE_SERVICE) {
             newModel->services[child->GetType().className] =
-                std::dynamic_pointer_cast<Service>(result);
+                        std::dynamic_pointer_cast<Service>(result);
         }
     }
 

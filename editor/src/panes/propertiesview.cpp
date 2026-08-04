@@ -57,8 +57,7 @@ public:
 
     QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option,
                           const QModelIndex& index) const override {
-        if (index.column() == 0)
-            return nullptr;
+        if (index.column() == 0) return nullptr;
 
         if (!index.parent().isValid() || view->currentInstance.expired())
             return nullptr;
@@ -68,21 +67,22 @@ public:
         // composite Handle specially
 
         bool isComposite = index.parent().parent().isValid();
-        std::string componentName = isComposite ? view->itemFromIndex(index)
-                                                      ->data(0, Qt::DisplayRole)
-                                                      .toString()
-                                                      .toStdString()
-                                                : "";
+        std::string componentName =
+                    isComposite ? view->itemFromIndex(index)
+                                              ->data(0, Qt::DisplayRole)
+                                              .toString()
+                                              .toStdString()
+                                : "";
 
-        std::string propertyName = !isComposite
-                                       ? view->itemFromIndex(index)
-                                             ->data(0, Qt::DisplayRole)
-                                             .toString()
-                                             .toStdString()
-                                       : view->itemFromIndex(index.parent())
-                                             ->data(0, Qt::DisplayRole)
-                                             .toString()
-                                             .toStdString();
+        std::string propertyName =
+                    !isComposite ? view->itemFromIndex(index)
+                                               ->data(0, Qt::DisplayRole)
+                                               .toString()
+                                               .toStdString()
+                                 : view->itemFromIndex(index.parent())
+                                               ->data(0, Qt::DisplayRole)
+                                               .toString()
+                                               .toStdString();
         PropertyMeta meta = inst->GetPropertyMeta(propertyName).expect();
         Value currentValue = inst->GetProperty(propertyName).expect();
 
@@ -125,8 +125,8 @@ public:
             return spinBox;
         } else if (meta.type.descriptor == &STRING_TYPE) {
             QLineEdit* lineEdit = new QLineEdit(parent);
-            lineEdit->setText(
-                QString::fromStdString(currentValue.get<std::string>()));
+            lineEdit->setText(QString::fromStdString(
+                        currentValue.get<std::string>()));
 
             return lineEdit;
         } else if (meta.type.descriptor == &Color3::TYPE) {
@@ -134,7 +134,7 @@ public:
 
             Color3 color = currentValue.get<Color3>();
             colorDialog->setCurrentColor(
-                QColor::fromRgbF(color.R(), color.G(), color.B()));
+                        QColor::fromRgbF(color.R(), color.G(), color.B()));
 
             return colorDialog;
         } else if (meta.type.descriptor == &EnumItem::TYPE) {
@@ -142,10 +142,10 @@ public:
 
             EnumItem enumItem = currentValue.get<EnumItem>();
             std::vector<EnumItem> siblingItems =
-                meta.type.enum_->GetEnumItems();
+                        meta.type.enum_->GetEnumItems();
             for (size_t i = 0; i < siblingItems.size(); i++) {
                 comboBox->addItem(
-                    QString::fromStdString(siblingItems[i].Name()));
+                            QString::fromStdString(siblingItems[i].Name()));
                 if (siblingItems[i].Value() == enumItem.Value())
                     comboBox->setCurrentIndex(i);
             }
@@ -154,12 +154,12 @@ public:
             // https://forum.qt.io/post/426902
             connect(comboBox,
                     static_cast<void (QComboBox::*)(int)>(
-                        &QComboBox::currentIndexChanged),
+                                &QComboBox::currentIndexChanged),
                     [this, comboBox, index]() {
                         setModelData(comboBox, view->model(), index);
                         view->closeEditor(
-                            comboBox,
-                            QAbstractItemDelegate::EndEditHint::NoHint);
+                                    comboBox,
+                                    QAbstractItemDelegate::EndEditHint::NoHint);
                     });
 
             return comboBox;
@@ -175,29 +175,30 @@ public:
 
     void setEditorData(QWidget* editor,
                        const QModelIndex& index) const override {
-        if (index.column() == 0)
-            return;
+        if (index.column() == 0) return;
 
         if (!index.parent().isValid() || view->currentInstance.expired())
             return;
         std::shared_ptr<Instance> inst = view->currentInstance.lock();
 
         bool isComposite = index.parent().parent().isValid();
-        std::string componentName = isComposite ? view->itemFromIndex(index)
-                                                      ->data(0, Qt::DisplayRole)
-                                                      .toString()
-                                                      .toStdString()
-                                                : "";
+        std::string componentName =
+                    isComposite ? view->itemFromIndex(index)
+                                              ->data(0, Qt::DisplayRole)
+                                              .toString()
+                                              .toStdString()
+                                : "";
 
-        std::string propertyName = !index.parent().parent().isValid()
-                                       ? view->itemFromIndex(index)
-                                             ->data(0, Qt::DisplayRole)
-                                             .toString()
-                                             .toStdString()
-                                       : view->itemFromIndex(index.parent())
-                                             ->data(0, Qt::DisplayRole)
-                                             .toString()
-                                             .toStdString();
+        std::string propertyName =
+                    !index.parent().parent().isValid()
+                                ? view->itemFromIndex(index)
+                                              ->data(0, Qt::DisplayRole)
+                                              .toString()
+                                              .toStdString()
+                                : view->itemFromIndex(index.parent())
+                                              ->data(0, Qt::DisplayRole)
+                                              .toString()
+                                              .toStdString();
         PropertyMeta meta = inst->GetPropertyMeta(propertyName).expect();
         Value currentValue = inst->GetProperty(propertyName).expect();
 
@@ -230,19 +231,19 @@ public:
             QLineEdit* lineEdit = dynamic_cast<QLineEdit*>(editor);
 
             lineEdit->setText(QString::fromStdString(
-                (std::string)currentValue.get<std::string>()));
+                        (std::string)currentValue.get<std::string>()));
         } else if (meta.type.descriptor == &Color3::TYPE) {
             QColorDialog* colorDialog = dynamic_cast<QColorDialog*>(editor);
 
             Color3 color = currentValue.get<Color3>();
             colorDialog->setCurrentColor(
-                QColor::fromRgbF(color.R(), color.G(), color.B()));
+                        QColor::fromRgbF(color.R(), color.G(), color.B()));
         } else if (meta.type.descriptor == &EnumItem::TYPE) {
             QComboBox* comboBox = dynamic_cast<QComboBox*>(editor);
 
             EnumItem enumItem = currentValue.get<EnumItem>();
             std::vector<EnumItem> siblingItems =
-                meta.type.enum_->GetEnumItems();
+                        meta.type.enum_->GetEnumItems();
             for (size_t i = 0; i < siblingItems.size(); i++) {
                 if (siblingItems[i].Value() == enumItem.Value())
                     comboBox->setCurrentIndex(i);
@@ -250,36 +251,37 @@ public:
         } else if (meta.type.descriptor->fromString) {
             QLineEdit* lineEdit = dynamic_cast<QLineEdit*>(editor);
 
-            lineEdit->setText(
-                QString::fromStdString((std::string)currentValue.ToString()));
+            lineEdit->setText(QString::fromStdString(
+                        (std::string)currentValue.ToString()));
         }
     }
 
     void setModelData(QWidget* editor, QAbstractItemModel* model,
                       const QModelIndex& index) const override {
-        if (index.column() == 0)
-            return;
+        if (index.column() == 0) return;
 
         if (!index.parent().isValid() || view->currentInstance.expired())
             return;
         std::shared_ptr<Instance> inst = view->currentInstance.lock();
 
         bool isComposite = index.parent().parent().isValid();
-        std::string componentName = isComposite ? view->itemFromIndex(index)
-                                                      ->data(0, Qt::DisplayRole)
-                                                      .toString()
-                                                      .toStdString()
-                                                : "";
+        std::string componentName =
+                    isComposite ? view->itemFromIndex(index)
+                                              ->data(0, Qt::DisplayRole)
+                                              .toString()
+                                              .toStdString()
+                                : "";
 
-        std::string propertyName = !index.parent().parent().isValid()
-                                       ? view->itemFromIndex(index)
-                                             ->data(0, Qt::DisplayRole)
-                                             .toString()
-                                             .toStdString()
-                                       : view->itemFromIndex(index.parent())
-                                             ->data(0, Qt::DisplayRole)
-                                             .toString()
-                                             .toStdString();
+        std::string propertyName =
+                    !index.parent().parent().isValid()
+                                ? view->itemFromIndex(index)
+                                              ->data(0, Qt::DisplayRole)
+                                              .toString()
+                                              .toStdString()
+                                : view->itemFromIndex(index.parent())
+                                              ->data(0, Qt::DisplayRole)
+                                              .toString()
+                                              .toStdString();
         PropertyMeta meta = inst->GetPropertyMeta(propertyName).expect();
 
         Value oldValue = inst->GetProperty(propertyName).expect();
@@ -289,15 +291,20 @@ public:
                 QDoubleSpinBox* spinBox = dynamic_cast<QDoubleSpinBox*>(editor);
                 float value = spinBox->value();
 
-                Vector3 prev =
-                    inst->GetProperty(propertyName).expect().get<Vector3>();
+                Vector3 prev = inst->GetProperty(propertyName)
+                                           .expect()
+                                           .get<Vector3>();
                 Vector3 newVector =
-                    componentName == "X"   ? Vector3(value, prev.Y(), prev.Z())
-                    : componentName == "Y" ? Vector3(prev.X(), value, prev.Z())
-                    : componentName == "Z" ? Vector3(prev.X(), prev.Y(), value)
-                                           : prev;
+                            componentName == "X"
+                                        ? Vector3(value, prev.Y(), prev.Z())
+                            : componentName == "Y"
+                                        ? Vector3(prev.X(), value, prev.Z())
+                            : componentName == "Z"
+                                        ? Vector3(prev.X(), prev.Y(), value)
+                                        : prev;
 
-                inst->SetProperty(propertyName, Value::from(newVector)).expect();
+                inst->SetProperty(propertyName, Value::from(newVector))
+                            .expect();
                 // SetProperty above already causes the composite to be rebuilt.
                 // So we get rid of it here to prevent errors
                 // view->rebuildCompositeProperty(view->itemFromIndex(index.parent()),
@@ -311,18 +318,22 @@ public:
         if (meta.type.descriptor == &FLOAT_TYPE) {
             QDoubleSpinBox* spinBox = dynamic_cast<QDoubleSpinBox*>(editor);
 
-            inst->SetProperty(propertyName, Value::from((float)spinBox->value())).expect();
+            inst->SetProperty(propertyName,
+                              Value::from((float)spinBox->value()))
+                        .expect();
             model->setData(index, spinBox->value());
         } else if (meta.type.descriptor == &INT_TYPE) {
             QSpinBox* spinBox = dynamic_cast<QSpinBox*>(editor);
 
-            inst->SetProperty(propertyName, Value::from((int)spinBox->value())).expect();
+            inst->SetProperty(propertyName, Value::from((int)spinBox->value()))
+                        .expect();
             model->setData(index, spinBox->value());
         } else if (meta.type.descriptor == &STRING_TYPE) {
             QLineEdit* lineEdit = dynamic_cast<QLineEdit*>(editor);
 
-            inst->SetProperty(propertyName, Value::from(lineEdit->text().toStdString()))
-                .expect();
+            inst->SetProperty(propertyName,
+                              Value::from(lineEdit->text().toStdString()))
+                        .expect();
             model->setData(index, lineEdit->text());
         } else if (meta.type.descriptor == &Color3::TYPE) {
             QColorDialog* colorDialog = dynamic_cast<QColorDialog*>(editor);
@@ -337,20 +348,19 @@ public:
             QComboBox* comboBox = dynamic_cast<QComboBox*>(editor);
 
             std::vector<EnumItem> siblingItems =
-                meta.type.enum_->GetEnumItems();
+                        meta.type.enum_->GetEnumItems();
             EnumItem newItem = siblingItems[comboBox->currentIndex()];
             inst->SetProperty(propertyName, Value::from(newItem))
-                .expect("Failed to set enum value in properties pane");
+                        .expect("Failed to set enum value in properties pane");
             model->setData(index, QString::fromStdString(newItem.Name()),
                            Qt::DisplayRole);
         } else if (meta.type.descriptor->fromString) {
             QLineEdit* lineEdit = dynamic_cast<QLineEdit*>(editor);
 
             result<Value, DataParseError> parsedResult =
-                meta.type.descriptor->fromString(lineEdit->text().toStdString(),
-                                                 meta.type);
-            if (!parsedResult)
-                return;
+                        meta.type.descriptor->fromString(
+                                    lineEdit->text().toStdString(), meta.type);
+            if (!parsedResult) return;
             Value parsedValue = parsedResult.expect();
             inst->SetProperty(propertyName, parsedValue).expect();
             model->setData(index,
@@ -360,8 +370,8 @@ public:
         }
 
         Value newValue = inst->GetProperty(propertyName).expect();
-        view->undoManager->PushState(
-            {UndoStatePropertyChanged{inst, propertyName, oldValue, newValue}});
+        view->undoManager->PushState({ UndoStatePropertyChanged{
+                    inst, propertyName, oldValue, newValue } });
     }
 };
 
@@ -385,8 +395,8 @@ PropertiesView::PropertiesView(QWidget* parent) : QTreeWidget(parent) {
             });
 
     addPropertyUpdateListener(std::bind(
-        &PropertiesView::onPropertyUpdated, this, std::placeholders::_1,
-        std::placeholders::_2, std::placeholders::_3));
+                &PropertiesView::onPropertyUpdated, this, std::placeholders::_1,
+                std::placeholders::_2, std::placeholders::_3));
 }
 
 PropertiesView::~PropertiesView() {}
@@ -401,9 +411,9 @@ PropertiesView::~PropertiesView() {}
 // };
 
 std::map<std::string, std::string> PROPERTY_CATEGORY_NAMES = {
-    {"appearance", "Appearance"}, {"data", "Data"},
-    {"behavior", "Behavior"},     {"part", "Part"},
-    {"surface", "Surface"},       {"surface inputs", "Surface Inputs"},
+    { "appearance", "Appearance" }, { "data", "Data" },
+    { "behavior", "Behavior" },     { "part", "Part" },
+    { "surface", "Surface" },       { "surface inputs", "Surface Inputs" },
 };
 
 void PropertiesView::init() {
@@ -419,8 +429,7 @@ void PropertiesView::drawBranches(QPainter* painter, const QRect& rect,
     // https://codebrowser.dev/qt5/qtbase/src/widgets/itemviews/qtreeview.cpp.html#312opt
 
     // Draw background for headings
-    if (!index.parent().isValid())
-        painter->fillRect(rect, palette().dark());
+    if (!index.parent().isValid()) painter->fillRect(rect, palette().dark());
 
     QTreeWidget::drawBranches(painter, rect, index);
 }
@@ -432,8 +441,7 @@ inline std::string categoryName(std::string key) {
 void PropertiesView::setSelected(nullable std::shared_ptr<Instance> instance) {
     clear();
     currentInstance = {};
-    if (!instance)
-        return;
+    if (!instance) return;
     std::shared_ptr<Instance> inst = instance;
     currentInstance = inst;
 
@@ -471,8 +479,8 @@ void PropertiesView::setSelected(nullable std::shared_ptr<Instance> instance) {
 
         if (meta.type.descriptor == &BOOL_TYPE) {
             item->setCheckState(1, (bool)currentValue.get<bool>()
-                                       ? Qt::CheckState::Checked
-                                       : Qt::CheckState::Unchecked);
+                                               ? Qt::CheckState::Checked
+                                               : Qt::CheckState::Unchecked);
         } else if (meta.type.descriptor == &Color3::TYPE) {
             Color3 color = currentValue.get<Color3>();
             item->setData(1, Qt::DecorationRole,
@@ -488,9 +496,9 @@ void PropertiesView::setSelected(nullable std::shared_ptr<Instance> instance) {
             //     item->setData(1, Qt::DisplayRole,
             //     QString::fromStdString(currentValue.ToString()));
         } else if (meta.type.descriptor == &EnumItem::TYPE) {
-            item->setData(
-                1, Qt::DisplayRole,
-                QString::fromStdString(currentValue.get<EnumItem>().Name()));
+            item->setData(1, Qt::DisplayRole,
+                          QString::fromStdString(
+                                      currentValue.get<EnumItem>().Name()));
         } else {
             item->setData(1, Qt::DisplayRole,
                           QString::fromStdString(currentValue.ToString()));
@@ -512,8 +520,7 @@ void PropertiesView::setSelected(nullable std::shared_ptr<Instance> instance) {
         if (key == "surface inputs")
             propertyCategories[key]->setExpanded(false);
 
-        if (propertyCategories[key]->childCount() > 0)
-            continue;
+        if (propertyCategories[key]->childCount() > 0) continue;
         int idx = indexOfTopLevelItem(propertyCategories[key]);
         delete takeTopLevelItem(idx);
     }
@@ -524,23 +531,24 @@ void PropertiesView::setSelected(nullable std::shared_ptr<Instance> instance) {
 void PropertiesView::propertyChanged(QTreeWidgetItem* item, int column) {
     // Necessary because otherwise this will catch setCheckState from
     // onPropertyUpdated
-    if (ignorePropertyUpdates)
-        return;
+    if (ignorePropertyUpdates) return;
     if (!item->parent() || (item->parent() && item->parent()->parent()) ||
         currentInstance.expired())
         return;
     std::shared_ptr<Instance> inst = currentInstance.lock();
 
     std::string propertyName =
-        item->data(0, Qt::DisplayRole).toString().toStdString();
+                item->data(0, Qt::DisplayRole).toString().toStdString();
     PropertyMeta meta = inst->GetPropertyMeta(propertyName).expect();
 
     if (meta.type.descriptor == &BOOL_TYPE) {
-        inst->SetProperty(propertyName, Value::from(item->checkState(1) == Qt::Checked))
-            .expect();
-        undoManager->PushState({UndoStatePropertyChanged{
-            inst, propertyName, Value::from(item->checkState(1) != Qt::Checked),
-            Value::from(item->checkState(1) == Qt::Checked)}});
+        inst->SetProperty(propertyName,
+                          Value::from(item->checkState(1) == Qt::Checked))
+                    .expect();
+        undoManager->PushState({ UndoStatePropertyChanged{
+                    inst, propertyName,
+                    Value::from(item->checkState(1) != Qt::Checked),
+                    Value::from(item->checkState(1) == Qt::Checked) } });
     }
 }
 
@@ -586,8 +594,7 @@ void PropertiesView::onPropertyUpdated(std::shared_ptr<Instance> inst,
     PropertyMeta meta = inst->GetPropertyMeta(property).expect();
     Value currentValue = inst->GetProperty(property).expect();
 
-    if (meta.type.descriptor == &CFrame::TYPE)
-        return;
+    if (meta.type.descriptor == &CFrame::TYPE) return;
 
     for (int categoryItemIdx = 0; categoryItemIdx < topLevelItemCount();
          categoryItemIdx++) {
@@ -604,14 +611,14 @@ void PropertiesView::onPropertyUpdated(std::shared_ptr<Instance> inst,
                 // this change erroneously
                 ignorePropertyUpdates = true;
                 item->setCheckState(1, (bool)currentValue.get<bool>()
-                                           ? Qt::CheckState::Checked
-                                           : Qt::CheckState::Unchecked);
+                                                   ? Qt::CheckState::Checked
+                                                   : Qt::CheckState::Unchecked);
                 ignorePropertyUpdates = false;
             } else if (meta.type.descriptor == &Color3::TYPE) {
                 Color3 color = currentValue.get<Color3>();
                 item->setData(
-                    1, Qt::DecorationRole,
-                    QColor::fromRgbF(color.R(), color.G(), color.B()));
+                            1, Qt::DecorationRole,
+                            QColor::fromRgbF(color.R(), color.G(), color.B()));
                 item->setData(1, Qt::DisplayRole,
                               QString::fromStdString(currentValue.ToString()));
             } else if (meta.type.descriptor == &Vector3::TYPE) {

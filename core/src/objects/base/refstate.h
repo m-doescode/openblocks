@@ -20,12 +20,12 @@ using RefState = std::shared_ptr<__RefState<T, U, K>>;
 
 typedef __RefState<std::pair<std::shared_ptr<Instance>, std::string>,
                    std::shared_ptr<Instance>, std::shared_ptr<Instance>>
-    __RefStateClone;
+            __RefStateClone;
 typedef __RefState<pugi::xml_node, std::string, std::shared_ptr<Instance>>
-    __RefStateSerialize;
+            __RefStateSerialize;
 typedef __RefState<std::pair<std::shared_ptr<Instance>, std::string>,
                    std::shared_ptr<Instance>, std::string>
-    __RefStateDeserialize;
+            __RefStateDeserialize;
 
 typedef std::shared_ptr<__RefStateClone> RefStateClone;
 typedef std::shared_ptr<__RefStateSerialize> RefStateSerialize;

@@ -28,11 +28,12 @@ template <typename _Type> _Type Value::to() {
         if constexpr (std::is_base_of_v<Instance,
                                         typename _Type::element_type>) {
             return is_direct<std::nullptr_t>()
-                       ? nullptr
-                       : std::dynamic_pointer_cast<
-                             typename _Type::element_type>(
-                             std::get<nn<std::shared_ptr<Instance>>>(*this)
-                                 .value());
+                               ? nullptr
+                               : std::dynamic_pointer_cast<
+                                             typename _Type::element_type>(
+                                             std::get<nn<std::shared_ptr<
+                                                         Instance>>>(*this)
+                                                         .value());
 
             // TODO: Add one for optional pointers
         } else {
@@ -41,8 +42,9 @@ template <typename _Type> _Type Value::to() {
 
     } else if constexpr (is_specialized<std::optional, _Type>) { // Optionals
         return is_direct<std::nullptr_t>()
-                   ? std::nullopt
-                   : std::make_optional(to<typename _Type::value_type>());
+                           ? std::nullopt
+                           : std::make_optional(
+                                         to<typename _Type::value_type>());
 
     } else if constexpr (is_specialized<std::vector, _Type>) { // Arrays/vectors
         using _ItemType = typename _Type::value_type;
@@ -74,13 +76,13 @@ template <typename _Type> std::optional<_Type> Value::try_to() {
 
 template <typename _Type> Value Value::from(const _Type& inVal) {
     if constexpr (std::is_same_v<InstanceRef, _Type>) { // TEMPORARY
-        return Value(
-            nn(std::shared_ptr<Instance>(const_cast<InstanceRef&>(inVal))));
+        return Value(nn(std::shared_ptr<Instance>(
+                    const_cast<InstanceRef&>(inVal))));
     } else if constexpr (std::is_constructible_v<std::string, _Type>) {
         return Value(std::string(inVal));
     } else if constexpr (VariantContainsType<_Type, ValueVariantType>::
-                             value) { // Try converting
-                                      // directly
+                                     value) { // Try converting
+                                              // directly
         return Value(inVal);
 
     } else if constexpr (is_specialized<std::shared_ptr, _Type>) { // Instances
@@ -88,16 +90,16 @@ template <typename _Type> Value Value::from(const _Type& inVal) {
                                         typename _Type::element_type>) {
 
             return inVal == nullptr
-                       ? Value(nullptr)
-                       : Value(nn(std::shared_ptr<Instance>(inVal)));
+                               ? Value(nullptr)
+                               : Value(nn(std::shared_ptr<Instance>(inVal)));
         }
     } else if constexpr (is_specialized<std::weak_ptr, _Type>) {
         if constexpr (std::is_base_of_v<
-                          Instance,
-                          typename _Type::element_type>) { // Instances
-            return inVal.expired()
-                       ? Value(nullptr)
-                       : Value(nn(std::shared_ptr<Instance>(inVal.lock())));
+                                  Instance,
+                                  typename _Type::element_type>) { // Instances
+            return inVal.expired() ? Value(nullptr)
+                                   : Value(nn(std::shared_ptr<Instance>(
+                                                 inVal.lock())));
 
             // TODO: Add one for optional pointers
         } else {
@@ -125,7 +127,7 @@ template <typename _Type> bool Value::is() {
     if constexpr (std::is_constructible_v<std::string, _Type>) {
         return is_direct<std::string>();
     } else if constexpr (VariantContainsType<_Type, ValueVariantType>::
-                             value) { // Try converting directly
+                                     value) { // Try converting directly
         return is_direct<_Type>();
 
     } else if constexpr (is_specialized<std::shared_ptr, _Type> ||
@@ -138,9 +140,9 @@ template <typename _Type> bool Value::is() {
                   is_direct<std::shared_ptr<Instance>>()))
                 return false;
             std::shared_ptr<Instance>& inst =
-                get<nn<std::shared_ptr<Instance>>>();
+                        get<nn<std::shared_ptr<Instance>>>();
             return std::dynamic_pointer_cast<typename _Type::element_type>(
-                       inst) != nullptr;
+                               inst) != nullptr;
 
             // TODO: Add one for optional pointers
         } else {

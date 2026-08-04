@@ -24,7 +24,7 @@ struct ScriptSource {
 
 typedef std::function<void(LogLevel logLevel, std::string message,
                            ScriptSource source)>
-    LogListener;
+            LogListener;
 
 extern std::string currentLogDir;
 
@@ -51,33 +51,38 @@ inline void trace(std::string message) { log(message, LogLevel::TRACE); };
 namespace Logger {
 template <typename... _Args>
     requires(sizeof...(_Args) > 0)
-inline void log(std::format_string<const _Args&...> format, LogLevel logLevel, ScriptSource source = {},
-                const _Args&... args) {
+inline void log(std::format_string<const _Args&...> format, LogLevel logLevel,
+                ScriptSource source = {}, const _Args&... args) {
     log(std::format(format, args...), logLevel, source);
 }
 template <typename... _Args>
     requires(sizeof...(_Args) > 0)
-inline void info(std::format_string<const _Args&...> format, const _Args&... args) {
+inline void info(std::format_string<const _Args&...> format,
+                 const _Args&... args) {
     info(std::format(format, args...));
 }
 template <typename... _Args>
     requires(sizeof...(_Args) > 0)
-inline void debug(std::format_string<const _Args&...> format, const _Args&... args) {
+inline void debug(std::format_string<const _Args&...> format,
+                  const _Args&... args) {
     debug(std::format(format, args...));
 }
 template <typename... _Args>
     requires(sizeof...(_Args) > 0)
-inline void warning(std::format_string<const _Args&...> format, const _Args&... args) {
+inline void warning(std::format_string<const _Args&...> format,
+                    const _Args&... args) {
     warning(std::format(format, args...));
 }
 template <typename... _Args>
     requires(sizeof...(_Args) > 0)
-inline void error(std::format_string<const _Args&...> format, const _Args&... args) {
+inline void error(std::format_string<const _Args&...> format,
+                  const _Args&... args) {
     error(std::format(format, args...));
 }
 template <typename... _Args>
     requires(sizeof...(_Args) > 0)
-inline void fatalError(std::format_string<const _Args&...> format, const _Args&... args) {
+inline void fatalError(std::format_string<const _Args&...> format,
+                       const _Args&... args) {
     fatalError(std::format(format, args...));
 }
 }; // namespace Logger

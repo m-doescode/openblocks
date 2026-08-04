@@ -1,7 +1,5 @@
 #pragma once
 
 namespace physics::jolt {
-class PhysicsBody {
-    
-};
+class PhysicsBody {};
 } // namespace physics::jolt

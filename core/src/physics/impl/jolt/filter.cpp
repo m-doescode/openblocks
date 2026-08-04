@@ -22,7 +22,7 @@ BroadPhaseLayerInterface::GetBroadPhaseLayer(JPH::ObjectLayer inLayer) const {
 
 #ifndef NO_JPH_LAYER_NAME
 const char* BroadPhaseLayerInterface::GetBroadPhaseLayerName(
-    JPH::BroadPhaseLayer inLayer) const {
+            JPH::BroadPhaseLayer inLayer) const {
     using T = JPH::BroadPhaseLayer::Type;
     switch ((T)inLayer) {
     case (T)BPLayers::DYNAMIC:
@@ -36,7 +36,7 @@ const char* BroadPhaseLayerInterface::GetBroadPhaseLayerName(
 #endif
 
 bool ObjectBroadPhaseFilter::ShouldCollide(
-    JPH::ObjectLayer inLayer1, JPH::BroadPhaseLayer inLayer2) const {
+            JPH::ObjectLayer inLayer1, JPH::BroadPhaseLayer inLayer2) const {
     using T = JPH::BroadPhaseLayer::Type;
     switch ((T)inLayer2) {
     case (T)BPLayers::DYNAMIC:

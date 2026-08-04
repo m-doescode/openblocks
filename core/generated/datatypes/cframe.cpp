@@ -29,9 +29,10 @@ static int __lua_impl__CFrame__Inverse(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "Inverse", "CFrame");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "Inverse", "CFrame");
 }
 
 static int __lua_impl__CFrame__ToEulerAnglesXYZ(lua_State* L) {
@@ -43,9 +44,10 @@ static int __lua_impl__CFrame__ToEulerAnglesXYZ(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "ToEulerAnglesXYZ", "CFrame");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "ToEulerAnglesXYZ", "CFrame");
 }
 
 static int __lua_impl__CFrame__ToEulerAnglesYXZ(lua_State* L) {
@@ -57,9 +59,10 @@ static int __lua_impl__CFrame__ToEulerAnglesYXZ(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "ToEulerAnglesYXZ", "CFrame");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "ToEulerAnglesYXZ", "CFrame");
 }
 
 static int __lua_impl__CFrame__fromEulerAnglesXYZ(lua_State* L) {
@@ -71,9 +74,10 @@ static int __lua_impl__CFrame__fromEulerAnglesXYZ(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "fromEulerAnglesXYZ", "CFrame");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "fromEulerAnglesXYZ", "CFrame");
 }
 
 static int __lua_impl__CFrame__fromEulerAnglesYXZ(lua_State* L) {
@@ -85,9 +89,10 @@ static int __lua_impl__CFrame__fromEulerAnglesYXZ(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "fromEulerAnglesYXZ", "CFrame");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "fromEulerAnglesYXZ", "CFrame");
 }
 
 static int __lua_impl__CFrame__new(lua_State* L) {
@@ -141,9 +146,10 @@ static int __lua_impl__CFrame__new(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "new", "CFrame");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "new", "CFrame");
 }
 
 static int data_CFrame__mul(lua_State*);
@@ -154,14 +160,14 @@ static int data_CFrame_gc(lua_State*);
 static int data_CFrame_index(lua_State*);
 static int data_CFrame_tostring(lua_State*);
 static const struct luaL_Reg CFrame_metatable[] = {
-    {"__gc", data_CFrame_gc},
-    {"__index", data_CFrame_index},
-    {"__tostring", data_CFrame_tostring},
-    {"__mul", data_CFrame__mul},
-    {"__add", data_CFrame__add},
-    {"__sub", data_CFrame__sub},
-    {"__eq", data_CFrame__eq},
-    {NULL, NULL} /* end of array */
+    { "__gc", data_CFrame_gc },
+    { "__index", data_CFrame_index },
+    { "__tostring", data_CFrame_tostring },
+    { "__mul", data_CFrame__mul },
+    { "__add", data_CFrame__add },
+    { "__sub", data_CFrame__sub },
+    { "__eq", data_CFrame__eq },
+    { NULL, NULL } /* end of array */
 };
 
 void CFrame::PushLuaValue(lua_State* L) const {
@@ -297,9 +303,9 @@ static int data_CFrame__eq(lua_State* L) {
 static int lib_CFrame_index(lua_State*);
 static int lib_CFrame_tostring(lua_State*);
 static const struct luaL_Reg lib_CFrame_metatable[] = {
-    {"__index", lib_CFrame_index},
-    {"__tostring", lib_CFrame_tostring},
-    {NULL, NULL} /* end of array */
+    { "__index", lib_CFrame_index },
+    { "__tostring", lib_CFrame_tostring },
+    { NULL, NULL } /* end of array */
 };
 
 void CFrame::PushLuaLibrary(lua_State* L) {

@@ -4,12 +4,11 @@
 
 #include <pugixml.hpp>
 
-#include "types/base.h"
 #include "luaapis.h" // IWYU pragma: keep
 #include "signal.h"
+#include "temporary/tovariant.h"
+#include "types/base.h"
 #include "value.h"
-#include "temporary/tovariant.h"
-#include "temporary/tovariant.h"
 
 int script_errhandler(lua_State*); // extern
 
@@ -50,8 +49,7 @@ LuaSignalConnection::~LuaSignalConnection() {
     // be invalid, therefore we do nothing. This is really not ideal and we
     // should be grabbing state from ScriptContext every time, but this will do
     // for now
-    if (context.expired())
-        return;
+    if (context.expired()) return;
 
     // Remove LuaSignalConnectionthread so that it can get properly GC'd
     luaL_unref(state, LUA_REGISTRYINDEX, function);
@@ -83,8 +81,8 @@ void LuaSignalConnection::Call(std::vector<Value> args) {
 //
 
 CSignalConnection::CSignalConnection(
-    std::function<void(std::vector<Value>)> func,
-    std::weak_ptr<Signal> parent)
+            std::function<void(std::vector<Value>)> func,
+            std::weak_ptr<Signal> parent)
     : SignalConnection(parent) {
     this->function = func;
 }
@@ -95,7 +93,7 @@ void CSignalConnection::Call(std::vector<Value> args) { function(args); }
 
 SignalConnectionHolder::SignalConnectionHolder() : heldConnection() {}
 SignalConnectionHolder::SignalConnectionHolder(
-    std::shared_ptr<SignalConnection> connection)
+            std::shared_ptr<SignalConnection> connection)
     : heldConnection(connection) {}
 SignalConnectionHolder::SignalConnectionHolder(SignalConnectionRef other)
     : heldConnection(other) {}
@@ -103,8 +101,7 @@ SignalConnectionHolder::SignalConnectionHolder(SignalConnectionRef other)
 SignalConnectionHolder::~SignalConnectionHolder() {
     // printf("Prediscon!\n");
     // if (!heldConnection.expired()) printf("Disconnected!\n");
-    if (!heldConnection.expired())
-        heldConnection.lock()->Disconnect();
+    if (!heldConnection.expired()) heldConnection.lock()->Disconnect();
 }
 
 //
@@ -112,14 +109,15 @@ SignalConnectionHolder::~SignalConnectionHolder() {
 SignalConnectionRef
 Signal::Connect(std::function<void(std::vector<Value>)> callback) {
     auto conn = std::dynamic_pointer_cast<SignalConnection>(
-        std::make_shared<CSignalConnection>(callback, weak_from_this()));
+                std::make_shared<CSignalConnection>(callback,
+                                                    weak_from_this()));
     connections.push_back(conn);
     return SignalConnectionRef(conn);
 }
 
 SignalConnectionRef Signal::Connect(lua_State* state) {
     auto conn = std::dynamic_pointer_cast<SignalConnection>(
-        std::make_shared<LuaSignalConnection>(state, weak_from_this()));
+                std::make_shared<LuaSignalConnection>(state, weak_from_this()));
     connections.push_back(conn);
     return SignalConnectionRef(conn);
 }
@@ -127,14 +125,15 @@ SignalConnectionRef Signal::Connect(lua_State* state) {
 SignalConnectionRef
 Signal::Once(std::function<void(std::vector<Value>)> callback) {
     auto conn = std::dynamic_pointer_cast<SignalConnection>(
-        std::make_shared<CSignalConnection>(callback, weak_from_this()));
+                std::make_shared<CSignalConnection>(callback,
+                                                    weak_from_this()));
     onceConnections.push_back(conn);
     return SignalConnectionRef(conn);
 }
 
 SignalConnectionRef Signal::Once(lua_State* state) {
     auto conn = std::dynamic_pointer_cast<SignalConnection>(
-        std::make_shared<LuaSignalConnection>(state, weak_from_this()));
+                std::make_shared<LuaSignalConnection>(state, weak_from_this()));
     onceConnections.push_back(conn);
     return SignalConnectionRef(conn);
 }
@@ -197,8 +196,7 @@ void Signal::DisconnectAll() {
 }
 
 void SignalConnection::Disconnect() {
-    if (!Connected())
-        return;
+    if (!Connected()) return;
     auto signal = parentSignal.lock();
 
     for (auto it = signal->connections.begin();
@@ -230,10 +228,10 @@ static int signal_gc(lua_State*);
 static int signal_index(lua_State*);
 static int signal_tostring(lua_State*);
 static const struct luaL_Reg signal_metatable[] = {
-    {"__gc", signal_gc},
-    {"__index", signal_index},
-    {"__tostring", signal_tostring},
-    {NULL, NULL} /* end of array */
+    { "__gc", signal_gc },
+    { "__index", signal_index },
+    { "__tostring", signal_tostring },
+    { NULL, NULL } /* end of array */
 };
 
 SignalRef::SignalRef(std::weak_ptr<Signal> ref) : signal(ref) {}
@@ -261,7 +259,7 @@ void SignalRef::PushLuaValue(lua_State* L) const {
     int n = lua_gettop(L);
 
     auto userdata = (std::weak_ptr<Signal>**)lua_newuserdata(
-        L, sizeof(std::weak_ptr<Signal>));
+                L, sizeof(std::weak_ptr<Signal>));
     *userdata = new std::weak_ptr<Signal>(signal);
 
     // Create the instance's metatable
@@ -273,7 +271,7 @@ void SignalRef::PushLuaValue(lua_State* L) const {
 
 result<Value, LuaCastError> SignalRef::FromLuaValue(lua_State* L, int idx) {
     auto userdata =
-        (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
+                (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
     lua_pop(L, 1);
     return Value(SignalRef(**userdata));
 }
@@ -281,7 +279,7 @@ result<Value, LuaCastError> SignalRef::FromLuaValue(lua_State* L, int idx) {
 static int signal_gc(lua_State* L) {
     // Destroy the contained shared_ptr
     auto userdata =
-        (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
+                (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
     delete *userdata;
     lua_pop(L, 1);
 
@@ -291,7 +289,7 @@ static int signal_gc(lua_State* L) {
 // __index(t,k)
 static int signal_index(lua_State* L) {
     auto userdata =
-        (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
+                (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
     std::weak_ptr<Signal> signal = **userdata;
     std::string key(lua_tostring(L, 2));
     lua_pop(L, 2);
@@ -319,7 +317,7 @@ static int signal_tostring(lua_State* L) {
 
 static int signal_Connect(lua_State* L) {
     auto userdata =
-        (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
+                (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
     std::shared_ptr<Signal> signal = (**userdata).lock();
     luaL_checktype(L, 2, LUA_TFUNCTION);
 
@@ -331,7 +329,7 @@ static int signal_Connect(lua_State* L) {
 
 static int signal_Once(lua_State* L) {
     auto userdata =
-        (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
+                (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
     std::shared_ptr<Signal> signal = (**userdata).lock();
     luaL_checktype(L, 2, LUA_TFUNCTION);
 
@@ -343,7 +341,7 @@ static int signal_Once(lua_State* L) {
 
 static int signal_Wait(lua_State* L) {
     auto userdata =
-        (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
+                (std::weak_ptr<Signal>**)luaL_checkudata(L, 1, "__mt_signal");
     // TODO: Add expiry check here and everywhere else
     std::shared_ptr<Signal> signal = (**userdata).lock();
 
@@ -358,10 +356,10 @@ static int signalconnection_gc(lua_State*);
 static int signalconnection_index(lua_State*);
 static int signalconnection_tostring(lua_State*);
 static const struct luaL_Reg signalconnection_metatable[] = {
-    {"__gc", signalconnection_gc},
-    {"__index", signalconnection_index},
-    {"__tostring", signalconnection_tostring},
-    {NULL, NULL} /* end of array */
+    { "__gc", signalconnection_gc },
+    { "__index", signalconnection_index },
+    { "__tostring", signalconnection_tostring },
+    { NULL, NULL } /* end of array */
 };
 
 SignalConnectionRef::SignalConnectionRef(std::weak_ptr<SignalConnection> ref)
@@ -392,7 +390,7 @@ void SignalConnectionRef::PushLuaValue(lua_State* L) const {
     int n = lua_gettop(L);
 
     auto userdata = (std::weak_ptr<SignalConnection>**)lua_newuserdata(
-        L, sizeof(std::weak_ptr<SignalConnection>));
+                L, sizeof(std::weak_ptr<SignalConnection>));
     *userdata = new std::weak_ptr<SignalConnection>(signalConnection);
 
     // Create the instance's metatable
@@ -403,9 +401,9 @@ void SignalConnectionRef::PushLuaValue(lua_State* L) const {
 }
 
 result<Value, LuaCastError> SignalConnectionRef::FromLuaValue(lua_State* L,
-                                                                int idx) {
+                                                              int idx) {
     auto userdata = (std::weak_ptr<SignalConnection>**)luaL_checkudata(
-        L, 1, "__mt_signalconnection");
+                L, 1, "__mt_signalconnection");
     lua_pop(L, 1);
     return Value(SignalConnectionRef(**userdata));
 }
@@ -419,7 +417,7 @@ static int signalconnection_tostring(lua_State* L) {
 static int signalconnection_gc(lua_State* L) {
     // Destroy the contained shared_ptr
     auto userdata = (std::weak_ptr<SignalConnection>**)luaL_checkudata(
-        L, 1, "__mt_signalconnection");
+                L, 1, "__mt_signalconnection");
     delete *userdata;
     lua_pop(L, 1);
 
@@ -429,7 +427,7 @@ static int signalconnection_gc(lua_State* L) {
 // __index(t,k)
 static int signalconnection_index(lua_State* L) {
     auto userdata = (std::weak_ptr<SignalConnection>**)luaL_checkudata(
-        L, 1, "__mt_signalconnection");
+                L, 1, "__mt_signalconnection");
     std::weak_ptr<SignalConnection> signalConnection = **userdata;
     std::string key(lua_tostring(L, 2));
     lua_pop(L, 2);
@@ -445,7 +443,7 @@ static int signalconnection_index(lua_State* L) {
 
 static int signalconnection_Disconnect(lua_State* L) {
     auto userdata = (std::weak_ptr<SignalConnection>**)luaL_checkudata(
-        L, 1, "__mt_signalconnection");
+                L, 1, "__mt_signalconnection");
     std::shared_ptr<SignalConnection> signal = (**userdata).lock();
 
     signal->Disconnect();

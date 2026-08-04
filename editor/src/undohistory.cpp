@@ -15,8 +15,7 @@ void UndoHistory::PushState(UndoState state) {
 }
 
 void UndoHistory::Undo() {
-    if (undoHistory.size() == 0)
-        return;
+    if (undoHistory.size() == 0) return;
     UndoState state = undoHistory.back();
     undoHistory.pop_back();
     redoHistory.push(state);
@@ -44,8 +43,7 @@ void UndoHistory::Undo() {
 }
 
 void UndoHistory::Redo() {
-    if (redoHistory.size() == 0)
-        return;
+    if (redoHistory.size() == 0) return;
     UndoState state = redoHistory.top();
     redoHistory.pop();
     undoHistory.push_back(state);

@@ -29,7 +29,7 @@ protected:
                            nullable std::shared_ptr<Instance>) override;
 
     nullable std::shared_ptr<Workspace>
-        workspaceOfPart(std::shared_ptr<BasePart>);
+                workspaceOfPart(std::shared_ptr<BasePart>);
     inline void onUpdated(std::string property, Value prev, Value next) {
         Update(property, prev, next);
     };

@@ -9,11 +9,11 @@ int Enums_getEnums(lua_State*);
 int Enums_index(lua_State*);
 int Enums_tostring(lua_State*);
 
-static const luaL_Reg lib_Enums[] = {
-    {"__index", Enums_index},
-    {"__newindex", X_LUA_NOTMODIFIABLE("Enums")},
-    {"__tostring", Enums_tostring},
-    {NULL, NULL}};
+static const luaL_Reg lib_Enums[] = { { "__index", Enums_index },
+                                      { "__newindex",
+                                        X_LUA_NOTMODIFIABLE("Enums") },
+                                      { "__tostring", Enums_tostring },
+                                      { NULL, NULL } };
 
 // Main
 
@@ -25,8 +25,7 @@ void push_enum_global(lua_State* L) {
 
     // Create the library's metatable
     bool notexists = luaL_newmetatable(L, "Enums");
-    if (notexists)
-        luaL_register(L, NULL, lib_Enums);
+    if (notexists) luaL_register(L, NULL, lib_Enums);
     lua_setmetatable(L, -2);
 
     lua_setfield(L, -2, "Enum");

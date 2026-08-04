@@ -15,8 +15,7 @@ void expandAABB(glm::vec3& min, glm::vec3& max, glm::vec3 point) {
 
 void computeAABBFromPoints(glm::vec3& min, glm::vec3& max, glm::vec3* points,
                            int count) {
-    if (count == 0)
-        return;
+    if (count == 0) return;
 
     min = points[0];
     max = points[0];
@@ -243,17 +242,14 @@ bool HitBoundingBox(glm::vec3 minB, glm::vec3 maxB,  /*box */
     /* Get largest of the maxT's for final choice of intersection */
     whichPlane = 0;
     for (i = 1; i < 3; i++)
-        if (maxT[whichPlane] < maxT[i])
-            whichPlane = i;
+        if (maxT[whichPlane] < maxT[i]) whichPlane = i;
 
     /* Check final candidate actually inside box */
-    if (maxT[whichPlane] < 0.)
-        return (false);
+    if (maxT[whichPlane] < 0.) return (false);
     for (i = 0; i < 3; i++)
         if (whichPlane != i) {
             coord[i] = origin[i] + maxT[whichPlane] * dir[i];
-            if (coord[i] < minB[i] || coord[i] > maxB[i])
-                return (false);
+            if (coord[i] < minB[i] || coord[i] > maxB[i]) return (false);
         } else {
             coord[i] = candidatePlane[i];
         }

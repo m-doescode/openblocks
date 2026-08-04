@@ -13,14 +13,18 @@ INSTANCE_IMPL(JointInstance)
 
 InstanceType JointInstance::__buildType() {
     return make_instance_type<JointInstance>(
-        "JointInstance", INSTANCE_NOTCREATABLE,
+                "JointInstance", INSTANCE_NOTCREATABLE,
 
-        def_property("Part0", &JointInstance::part0, &JointInstance::setPart0,
-                     0, &JointInstance::onUpdated),
-        def_property("Part1", &JointInstance::part1, &JointInstance::setPart1,
-                     0, &JointInstance::onUpdated),
-        def_property("C0", &JointInstance::c0, 0, &JointInstance::onUpdated),
-        def_property("C1", &JointInstance::c1, 0, &JointInstance::onUpdated));
+                def_property("Part0", &JointInstance::part0,
+                             &JointInstance::setPart0, 0,
+                             &JointInstance::onUpdated),
+                def_property("Part1", &JointInstance::part1,
+                             &JointInstance::setPart1, 0,
+                             &JointInstance::onUpdated),
+                def_property("C0", &JointInstance::c0, 0,
+                             &JointInstance::onUpdated),
+                def_property("C1", &JointInstance::c1, 0,
+                             &JointInstance::onUpdated));
 }
 
 JointInstance::JointInstance() {}

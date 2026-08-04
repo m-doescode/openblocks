@@ -1,8 +1,9 @@
 #pragma once
 
-#include <qtversionchecks.h>
 #include <QGuiApplication>
 #include <QStyleHints>
+
+#include <qtversionchecks.h>
 
 inline bool isDarkMode() {
 // https://stackoverflow.com/a/78854851/16255372

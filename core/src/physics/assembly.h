@@ -13,7 +13,7 @@ class PhysicsWorld;
 class PhysicsAssembly : public std::enable_shared_from_this<PhysicsAssembly> {
 protected:
     static void setAssembly(std::shared_ptr<BasePart>,
-                     std::shared_ptr<physics::PhysicsAssembly>);
+                            std::shared_ptr<physics::PhysicsAssembly>);
 
 public:
     virtual ~PhysicsAssembly() = default;
@@ -35,7 +35,9 @@ public:
     virtual CFrame characterRotation() = 0;
     virtual void setCharacterRotation(CFrame) = 0;
 
-    virtual void setVelocityFromPart(std::shared_ptr<BasePart> part, Vector3 velocity) = 0;
-    virtual void setRotVelocityFromPart(std::shared_ptr<BasePart> part, Vector3 velocity) = 0;
+    virtual void setVelocityFromPart(std::shared_ptr<BasePart> part,
+                                     Vector3 velocity) = 0;
+    virtual void setRotVelocityFromPart(std::shared_ptr<BasePart> part,
+                                        Vector3 velocity) = 0;
 };
 } // namespace physics

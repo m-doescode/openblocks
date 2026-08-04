@@ -76,9 +76,8 @@ void CommandEdit::getOrCreateEnvironment(lua_State* L) {
 
     // Try to find existing environment
     lua_getfield(L, LUA_REGISTRYINDEX, "commandBarEnv");
-    if (!lua_isnil(L, -1))
-        return;    // Return the found environment
-    lua_pop(L, 1); // Pop nil
+    if (!lua_isnil(L, -1)) return; // Return the found environment
+    lua_pop(L, 1);                 // Pop nil
 
     // Initialize script globals
     context->NewEnvironment(L); // Pushes envtable, metatable
@@ -100,15 +99,13 @@ void CommandEdit::getOrCreateEnvironment(lua_State* L) {
 void CommandEdit::keyPressEvent(QKeyEvent* evt) {
     switch (evt->key()) {
     case Qt::Key_Up:
-        if (historyIndex > 0)
-            historyIndex--;
+        if (historyIndex > 0) historyIndex--;
 
         if (commandHistory.size() > 0)
             this->setText(QString::fromStdString(commandHistory[historyIndex]));
         return;
     case Qt::Key_Down:
-        if (historyIndex + 1 < (int)commandHistory.size())
-            historyIndex++;
+        if (historyIndex + 1 < (int)commandHistory.size()) historyIndex++;
 
         if (commandHistory.size() > 0)
             this->setText(QString::fromStdString(commandHistory[historyIndex]));

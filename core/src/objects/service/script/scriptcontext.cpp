@@ -1,7 +1,7 @@
 #include <chrono>
+#include <cstring>
 #include <ctime>
 #include <string>
-#include <cstring>
 
 #include "logger.h"
 #include "lua/globals.h"
@@ -18,37 +18,39 @@
 INSTANCE_IMPL(ScriptContext)
 
 const char* WRAPPER_SRC =
-    "local func, errhandler = ... return function(...) local args = {...} "
-    "xpcall(function() func(unpack(args)) end, errhandler) end";
+            "local func, errhandler = ... return function(...) local args = "
+            "{...} "
+            "xpcall(function() func(unpack(args)) end, errhandler) end";
 
 int g_wait(lua_State*);
 int g_delay(lua_State*);
 int g_tick(lua_State*);
 static int g_print(lua_State*);
 static int g_require(lua_State*);
-static int wrapexcept(lua_State *L, lua_CFunction f);
+static int wrapexcept(lua_State* L, lua_CFunction f);
 static const luaL_Reg luaglobals[] = {
-    {"print", g_print}, {"require", g_require}, {NULL, NULL} /* end of array */
+    { "print", g_print },
+    { "require", g_require },
+    { NULL, NULL } /* end of array */
 };
 
 std::string unsafe_globals[] = {
     // Todo implement our own "safe" setfenv/getfenv
-    "loadfile", "loadstring", "load", "dofile", "getfenv", "setfenv"};
+    "loadfile", "loadstring", "load", "dofile", "getfenv", "setfenv"
+};
 
 InstanceType ScriptContext::__buildType() {
     return make_instance_type<ScriptContext>(
-        "ScriptContext",
-        INSTANCE_SERVICE | INSTANCE_NOTCREATABLE | INSTANCE_HIDDEN);
+                "ScriptContext",
+                INSTANCE_SERVICE | INSTANCE_NOTCREATABLE | INSTANCE_HIDDEN);
 }
 
 ScriptContext::~ScriptContext() {
-    if (state)
-        lua_close(state);
+    if (state) lua_close(state);
 }
 
 void ScriptContext::InitService() {
-    if (initialized)
-        return;
+    if (initialized) return;
     initialized = true;
 
     state = luaL_newstate();
@@ -154,7 +156,7 @@ void ScriptContext::RunSleepingThreads() {
             // Time args
             lua_pushnumber(sleep.thread,
                            float(tu_clock_micros() - sleep.timeYieldedWhen) /
-                               1'000'000);
+                                       1'000'000);
             lua_pushnumber(sleep.thread, float(tu_clock_micros()) / 1'000'000);
             lua_resume(sleep.thread, 2);
 
@@ -165,8 +167,7 @@ void ScriptContext::RunSleepingThreads() {
             sleepingThreads.push_back(sleep);
         }
     }
-    if (done)
-        schedTime = tu_clock_micros() - startTime;
+    if (done) schedTime = tu_clock_micros() - startTime;
 }
 
 // Temporary stopgap until RunSleepingThreads can clear threads that belong to
@@ -210,8 +211,7 @@ static int g_print(lua_State* L) {
         const char* str = lua_tostring(L, -1); // convert result into c-string
         lua_pop(L, 1);                         // pop result
 
-        if (i > 1)
-            buf += '\t';
+        if (i > 1) buf += '\t';
         buf += str;
     }
 
@@ -222,19 +222,17 @@ static int g_print(lua_State* L) {
 
 static int g_require(lua_State* L) {
     int nargs = lua_gettop(L);
-    if (nargs < 1)
-        return luaL_error(L, "expected argument module");
+    if (nargs < 1) return luaL_error(L, "expected argument module");
 
     return luaL_error(L, "require is not yet implemented");
 }
 
 int g_wait(lua_State* L) {
     ScriptContext* scriptContext =
-        (ScriptContext*)lua_touserdata(L, lua_upvalueindex(1));
-    float secs =
-        lua_gettop(L) == 0 ? 0.03 : std::max(luaL_checknumber(L, 1), 0.03);
-    if (lua_gettop(L) > 0)
-        lua_pop(L, 1); // pop secs
+                (ScriptContext*)lua_touserdata(L, lua_upvalueindex(1));
+    float secs = lua_gettop(L) == 0 ? 0.03
+                                    : std::max(luaL_checknumber(L, 1), 0.03);
+    if (lua_gettop(L) > 0) lua_pop(L, 1); // pop secs
 
     scriptContext->PushThreadSleep(L, secs);
 
@@ -244,7 +242,7 @@ int g_wait(lua_State* L) {
 
 int g_delay(lua_State* L) {
     ScriptContext* scriptContext =
-        (ScriptContext*)lua_touserdata(L, lua_upvalueindex(1));
+                (ScriptContext*)lua_touserdata(L, lua_upvalueindex(1));
     float secs = std::max(luaL_checknumber(L, 1), 0.03);
     luaL_checktype(L, 2, LUA_TFUNCTION);
 
@@ -264,11 +262,11 @@ int g_delay(lua_State* L) {
 }
 
 int g_tick(lua_State* L) {
-    std::chrono::time_point now_local =
-        std::chrono::current_zone()->to_local(std::chrono::system_clock::now());
+    std::chrono::time_point now_local = std::chrono::current_zone()->to_local(
+                std::chrono::system_clock::now());
     std::chrono::microseconds us =
-        std::chrono::duration_cast<std::chrono::microseconds>(
-            now_local.time_since_epoch());
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                            now_local.time_since_epoch());
     uint64_t _10millis = us.count() / 100;
     double secs = (double)_10millis / 10000;
 
@@ -276,7 +274,7 @@ int g_tick(lua_State* L) {
     return 1;
 }
 
-static int wrapexcept(lua_State *L, lua_CFunction f) {
+static int wrapexcept(lua_State* L, lua_CFunction f) {
     try {
         return f(L);
     } catch (const std::exception& e) {

@@ -5,7 +5,8 @@
 INSTANCE_IMPL(Humanoid)
 
 InstanceType Humanoid::__buildType() {
-    return make_instance_type<Humanoid>("Humanoid", set_explorer_icon("humanoid"));
+    return make_instance_type<Humanoid>("Humanoid",
+                                        set_explorer_icon("humanoid"));
 }
 
 void Humanoid::OnParentUpdated(nullable std::shared_ptr<Instance> oldParent,

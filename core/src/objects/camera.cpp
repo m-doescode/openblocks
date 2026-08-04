@@ -7,12 +7,12 @@ INSTANCE_IMPL(Camera)
 
 InstanceType Camera::__buildType() {
     return make_instance_type<Camera>(
-        "Camera", set_explorer_icon("camera"),
+                "Camera", set_explorer_icon("camera"),
 
-        def_property("Focus", &Camera::focus, 0, &Camera::onChanged),
-        def_property("CFrame", &Camera::cframe, 0, &Camera::onChanged),
-        def_property("CameraSubject", &Camera::cameraSubject),
-        def_property("FieldOfView", &Camera::fieldOfView));
+                def_property("Focus", &Camera::focus, 0, &Camera::onChanged),
+                def_property("CFrame", &Camera::cframe, 0, &Camera::onChanged),
+                def_property("CameraSubject", &Camera::cameraSubject),
+                def_property("FieldOfView", &Camera::fieldOfView));
 }
 
 void Camera::onChanged(std::string name, Value oldValue, Value newValue) {
@@ -22,8 +22,8 @@ void Camera::onChanged(std::string name, Value oldValue, Value newValue) {
 void Camera::UpdateView() {
     // Reset zoom
     if ((cframe.Position() - focus.Position()).Magnitude() < 0.0001)
-        cframe =
-            CFrame(focus.Position() - Vector3(0, 0, 0.0002), focus.Position());
+        cframe = CFrame(focus.Position() - Vector3(0, 0, 0.0002),
+                        focus.Position());
 
     cframe = CFrame(cframe.Position(), focus.Position());
     Vector3 angles = cframe.ToEulerAnglesYXZ();
@@ -33,8 +33,8 @@ void Camera::UpdateView() {
 
 glm::mat4 Camera::GetCameraPerspective(float screenWidth, float screenHeight) {
     glm::mat4 projection = glm::perspective(
-        glm::radians(fieldOfView), (float)screenWidth / (float)screenHeight,
-        0.1f, 1000.0f);
+                glm::radians(fieldOfView),
+                (float)screenWidth / (float)screenHeight, 0.1f, 1000.0f);
     return projection;
 }
 

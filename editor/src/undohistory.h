@@ -40,7 +40,7 @@ struct UndoStateSelectionChanged {
 typedef std::variant<UndoStatePropertyChanged, UndoStateInstanceCreated,
                      UndoStateInstanceRemoved, UndoStateInstanceReparented,
                      UndoStateSelectionChanged>
-    UndoStateChange;
+            UndoStateChange;
 typedef std::vector<UndoStateChange> UndoState;
 typedef std::function<void()> UndoStateChangedListener;
 

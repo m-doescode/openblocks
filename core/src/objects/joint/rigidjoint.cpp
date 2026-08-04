@@ -12,7 +12,7 @@ void RigidJoint::OnBecomeValid() {
 
     if (p0->physicsAssembly() != p1->physicsAssembly()) {
         jointWorkspace2()->physicsWorld()->MergeAssemblies(
-            {p0->physicsAssembly(), p1->physicsAssembly()});
+                    { p0->physicsAssembly(), p1->physicsAssembly() });
         jointWorkspace = jointWorkspace2();
     }
 }
@@ -28,6 +28,6 @@ void RigidJoint::OnBecomeInvalid() {
     // Assemblies may still be different if this joint was inactive
     if (p0->physicsAssembly() == p1->physicsAssembly()) {
         jointWorkspace.lock()->physicsWorld()->SplitAssembly(
-            p0->physicsAssembly());
+                    p0->physicsAssembly());
     }
 }

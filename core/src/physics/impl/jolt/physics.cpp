@@ -18,8 +18,8 @@ void physics::jolt::init() {
 
     allocator = new JPH::TempAllocatorImpl(10 * 1024 * 1024);
     jobSystem = new JPH::JobSystemThreadPool(
-        JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers,
-        std::thread::hardware_concurrency() - 1);
+                JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers,
+                std::thread::hardware_concurrency() - 1);
 }
 
 void physics::jolt::deinit() {

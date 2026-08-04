@@ -8,7 +8,8 @@ INSTANCE_IMPL(Part)
 
 InstanceType Part::__buildType() {
     return make_instance_type<Part, BasePart>(
-        "Part", def_property("Shape", &Part::shape, 0, &Part::onUpdated));
+                "Part",
+                def_property("Shape", &Part::shape, 0, &Part::onUpdated));
 }
 
 Part::Part() {}

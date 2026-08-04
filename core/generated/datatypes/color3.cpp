@@ -29,9 +29,10 @@ static int __lua_impl__Color3__ToHex(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "ToHex", "Color3");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "ToHex", "Color3");
 }
 
 static int __lua_impl__Color3__fromHex(lua_State* L) {
@@ -43,9 +44,10 @@ static int __lua_impl__Color3__fromHex(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "fromHex", "Color3");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "fromHex", "Color3");
 }
 
 static int __lua_impl__Color3__new(lua_State* L) {
@@ -60,9 +62,10 @@ static int __lua_impl__Color3__new(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "new", "Color3");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "new", "Color3");
 }
 
 static int data_Color3__eq(lua_State*);
@@ -70,11 +73,11 @@ static int data_Color3_gc(lua_State*);
 static int data_Color3_index(lua_State*);
 static int data_Color3_tostring(lua_State*);
 static const struct luaL_Reg Color3_metatable[] = {
-    {"__gc", data_Color3_gc},
-    {"__index", data_Color3_index},
-    {"__tostring", data_Color3_tostring},
-    {"__eq", data_Color3__eq},
-    {NULL, NULL} /* end of array */
+    { "__gc", data_Color3_gc },
+    { "__index", data_Color3_index },
+    { "__tostring", data_Color3_tostring },
+    { "__eq", data_Color3__eq },
+    { NULL, NULL } /* end of array */
 };
 
 void Color3::PushLuaValue(lua_State* L) const {
@@ -146,9 +149,9 @@ static int data_Color3__eq(lua_State* L) {
 static int lib_Color3_index(lua_State*);
 static int lib_Color3_tostring(lua_State*);
 static const struct luaL_Reg lib_Color3_metatable[] = {
-    {"__index", lib_Color3_index},
-    {"__tostring", lib_Color3_tostring},
-    {NULL, NULL} /* end of array */
+    { "__index", lib_Color3_index },
+    { "__tostring", lib_Color3_tostring },
+    { NULL, NULL } /* end of array */
 };
 
 void Color3::PushLuaLibrary(lua_State* L) {

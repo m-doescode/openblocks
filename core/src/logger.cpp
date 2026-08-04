@@ -20,8 +20,8 @@ void Logger::init() {
 
     std::string fileName = std::format("log_{0:%Y%m%d}_{0:%H%M%S}.txt", nows);
 
-    logStream =
-        std::ofstream(currentLogDir = (getProgramLogsDir() + "/" + fileName));
+    logStream = std::ofstream(
+                currentLogDir = (getProgramLogsDir() + "/" + fileName));
     Logger::debug("Logger initialized");
 }
 
@@ -44,13 +44,13 @@ void Logger::log(std::string message, Logger::LogLevel logLevel,
                               : logLevel == Logger::LogLevel::WARNING ? "WARN"
                               : logLevel == Logger::LogLevel::ERROR   ? "ERROR"
                               : logLevel == Logger::LogLevel::FATAL_ERROR
-                                  ? "FATAL"
-                                  : "?";
+                                          ? "FATAL"
+                                          : "?";
 
     const auto now = std::chrono::system_clock::now();
 
-    std::string formattedLogLine =
-        std::format("[{:%Y-%m-%d %X}] [{}] {}", now, logLevelStr, message);
+    std::string formattedLogLine = std::format("[{:%Y-%m-%d %X}] [{}] {}", now,
+                                               logLevelStr, message);
 
     logStream << formattedLogLine << std::endl;
     printf("%s\n", formattedLogLine.c_str());

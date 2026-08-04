@@ -8,15 +8,14 @@ INSTANCE_IMPL(Selection)
 
 InstanceType Selection::__buildType() {
     return make_instance_type<Selection>(
-        "Selection",
-        INSTANCE_SERVICE | INSTANCE_NOTCREATABLE | INSTANCE_HIDDEN);
+                "Selection",
+                INSTANCE_SERVICE | INSTANCE_NOTCREATABLE | INSTANCE_HIDDEN);
 }
 
 Selection::~Selection() = default;
 
 void Selection::InitService() {
-    if (initialized)
-        return;
+    if (initialized) return;
     initialized = true;
 }
 

@@ -80,4 +80,4 @@ fmts:
 
 # Formats all files
 fmt-all:
-    clang-format -i $(find . -iname "*.cpp" -or -iname "*.c" -or -iname "*.h" -not -path "./build/*" -not -path "./external/*" )
+    clang-format -i $(find client core editor -iname "*.cpp" -or -iname "*.c" -or -iname "*.h" )

@@ -52,7 +52,8 @@ void CameraController::RenderTick() {
         auto filter = [subject2](std::shared_ptr<BasePart> part) {
             // return part != subject2 && part->canCollide;
             // TODO: Is this correct?
-            return part->physicsAssembly() != subject2->physicsAssembly() && part->canCollide;
+            return part->physicsAssembly() != subject2->physicsAssembly() &&
+                   part->canCollide;
         };
 
         // Note: we exclude the head from ray casts, otherwise it will default

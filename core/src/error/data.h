@@ -13,5 +13,6 @@ class DataParseError : public Error {
 public:
     inline DataParseError(std::string parsedString, std::string targetType)
         : Error("DataParseError", "Failed to parse '" + parsedString +
-                                      "' into value of type " + targetType) {}
+                                              "' into value of type " +
+                                              targetType) {}
 };

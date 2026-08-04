@@ -23,11 +23,11 @@ static int data_Enum_gc(lua_State*);
 static int data_Enum_index(lua_State*);
 static int data_Enum_tostring(lua_State*);
 static const struct luaL_Reg Enum_metatable[] = {
-    {"__gc", data_Enum_gc},
-    {"__index", data_Enum_index},
-    {"__tostring", data_Enum_tostring},
-    {"__eq", data_Enum__eq},
-    {NULL, NULL} /* end of array */
+    { "__gc", data_Enum_gc },
+    { "__index", data_Enum_index },
+    { "__tostring", data_Enum_tostring },
+    { "__eq", data_Enum__eq },
+    { NULL, NULL } /* end of array */
 };
 
 void Enum::PushLuaValue(lua_State* L) const {
@@ -42,8 +42,7 @@ void Enum::PushLuaValue(lua_State* L) const {
 
 result<Value, LuaCastError> Enum::FromLuaValue(lua_State* L, int idx) {
     Enum** userdata = (Enum**)luaL_testudata(L, idx, "__mt_Enum");
-    if (userdata == nullptr)
-        return LuaCastError(lua_typename(L, idx), "Enum");
+    if (userdata == nullptr) return LuaCastError(lua_typename(L, idx), "Enum");
     return Value(**userdata);
 }
 
@@ -104,11 +103,11 @@ static int data_EnumItem_gc(lua_State*);
 static int data_EnumItem_index(lua_State*);
 static int data_EnumItem_tostring(lua_State*);
 static const struct luaL_Reg EnumItem_metatable[] = {
-    {"__gc", data_EnumItem_gc},
-    {"__index", data_EnumItem_index},
-    {"__tostring", data_EnumItem_tostring},
-    {"__eq", data_EnumItem__eq},
-    {NULL, NULL} /* end of array */
+    { "__gc", data_EnumItem_gc },
+    { "__index", data_EnumItem_index },
+    { "__tostring", data_EnumItem_tostring },
+    { "__eq", data_EnumItem__eq },
+    { NULL, NULL } /* end of array */
 };
 
 void EnumItem::PushLuaValue(lua_State* L) const {

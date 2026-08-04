@@ -23135,19 +23135,19 @@ Mesh* CYLINDER_CHEAP_MESH;
 Mesh* CYLINDER_MESH;
 
 void initMeshes() {
-    CUBE_MESH =
-        new Mesh(sizeof(CUBE_VERTICES) / sizeof(float) / 8, CUBE_VERTICES);
-    WEDGE_MESH =
-        new Mesh(sizeof(WEDGE_VERTICES) / sizeof(float) / 8, WEDGE_VERTICES);
-    SPHERE_MESH =
-        new Mesh(sizeof(SPHERE_VERTICES) / sizeof(float) / 8, SPHERE_VERTICES);
-    ARROW_MESH =
-        new Mesh(sizeof(ARROW_VERTICES) / sizeof(float) / 8, ARROW_VERTICES);
+    CUBE_MESH = new Mesh(sizeof(CUBE_VERTICES) / sizeof(float) / 8,
+                         CUBE_VERTICES);
+    WEDGE_MESH = new Mesh(sizeof(WEDGE_VERTICES) / sizeof(float) / 8,
+                          WEDGE_VERTICES);
+    SPHERE_MESH = new Mesh(sizeof(SPHERE_VERTICES) / sizeof(float) / 8,
+                           SPHERE_VERTICES);
+    ARROW_MESH = new Mesh(sizeof(ARROW_VERTICES) / sizeof(float) / 8,
+                          ARROW_VERTICES);
     OUTLINE_MESH = new Mesh(sizeof(OUTLINE_VERTICES) / sizeof(float) / 8,
                             OUTLINE_VERTICES);
     CYLINDER_CHEAP_MESH =
-        new Mesh(sizeof(CYLINDER_CHEAP_VERTICES) / sizeof(float) / 8,
-                 CYLINDER_CHEAP_VERTICES);
+                new Mesh(sizeof(CYLINDER_CHEAP_VERTICES) / sizeof(float) / 8,
+                         CYLINDER_CHEAP_VERTICES);
     CYLINDER_MESH = new Mesh(sizeof(CYLINDER_VERTICES) / sizeof(float) / 8,
                              CYLINDER_VERTICES);
 }

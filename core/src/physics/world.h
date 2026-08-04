@@ -31,7 +31,8 @@ public:
     virtual void SplitAssembly(std::shared_ptr<PhysicsAssembly>) = 0;
 
     /* Merges different assemblies into one */
-    virtual void MergeAssemblies(std::set<std::shared_ptr<PhysicsAssembly>>) = 0;
+    virtual void
+                MergeAssemblies(std::set<std::shared_ptr<PhysicsAssembly>>) = 0;
 
     /* Merges a part with all of its connected neighbors*/
     virtual void MergeOrBuildPartWithNeighbors(std::shared_ptr<BasePart>) = 0;
@@ -40,6 +41,7 @@ public:
     virtual void RemovePartFromAssembly(std::shared_ptr<BasePart>) = 0;
 
     virtual std::optional<const RaycastResult>
-    CastRayNearest(Vector3 point, Vector3 rotation, float maxLength, RaycastPartFilter filter = nullptr) = 0;
+    CastRayNearest(Vector3 point, Vector3 rotation, float maxLength,
+                   RaycastPartFilter filter = nullptr) = 0;
 };
 } // namespace physics

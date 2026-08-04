@@ -21,8 +21,8 @@ int script_errhandler(lua_State*);
 
 InstanceType Script::__buildType() {
     return make_instance_type<Script>(
-        "Script", set_explorer_icon("script"),
-        def_property("Source", &Script::source, PROP_HIDDEN));
+                "Script", set_explorer_icon("script"),
+                def_property("Source", &Script::source, PROP_HIDDEN));
 }
 
 Script::Script() { source = "print(\"Hello, world!\")"; }
@@ -31,7 +31,7 @@ Script::~Script() {}
 
 void Script::Run() {
     std::shared_ptr<ScriptContext> scriptContext =
-        dataModel()->GetService<ScriptContext>();
+                dataModel()->GetService<ScriptContext>();
 
     lua_State* L = scriptContext->state;
     int top = lua_gettop(L);
@@ -106,9 +106,9 @@ static std::shared_ptr<Script> getfsource(lua_State* L, lua_Debug* dbg) {
 
     lua_settop(L, top);
 
-    std::shared_ptr<Instance> ref = result.expect().to<std::shared_ptr<Instance>>();
-    if (!ref->IsA<Script>())
-        return nullptr;
+    std::shared_ptr<Instance> ref =
+                result.expect().to<std::shared_ptr<Instance>>();
+    if (!ref->IsA<Script>()) return nullptr;
 
     return ref->CastTo<Script>().expect();
 }
@@ -134,8 +134,7 @@ int script_errhandler(lua_State* L) {
         std::shared_ptr<Script> source = getfsource(L, &dbg);
 
         Logger::log("'{}', Line {}", Logger::LogLevel::TRACE,
-                           {source, dbg.currentline}, dbg.source,
-                           dbg.currentline);
+                    { source, dbg.currentline }, dbg.source, dbg.currentline);
     }
 
     Logger::trace("Stack end");

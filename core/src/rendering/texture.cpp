@@ -34,8 +34,7 @@ Texture::Texture(const char* texturePath, unsigned int format, bool noMipMaps) {
 
     glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format,
                  GL_UNSIGNED_BYTE, data);
-    if (!noMipMaps)
-        glGenerateMipmap(GL_TEXTURE_2D);
+    if (!noMipMaps) glGenerateMipmap(GL_TEXTURE_2D);
 
     stbi_image_free(data);
 }

@@ -26,25 +26,25 @@
 
 QsciAPIs* makeApis(QsciLexer*);
 
-std::map<int, const QColor> DARK_MODE_COLOR_SCHEME = {{
-    {QsciLexerLua::Comment, QColor("#808080")},
-    {QsciLexerLua::LineComment, QColor("#808080")},
-    {QsciLexerLua::Number, QColor("#6897BB")},
-    {QsciLexerLua::Keyword, QColor("#CC7832")},
-    {QsciLexerLua::String, QColor("#6A8759")},
-    {QsciLexerLua::Character, QColor("#6A8759")},
-    {QsciLexerLua::LiteralString, QColor("#6A8759")},
-    {QsciLexerLua::Preprocessor,
-     QColor("#FF00FF")}, // Obsolete since Lua 4.0, but whatever
-    {QsciLexerLua::Operator, QColor("#FFFFFF")},
-    {QsciLexerLua::Identifier, QColor("#FFFFFF")},
-    {QsciLexerLua::UnclosedString, QColor("#6A8759")},
-    {QsciLexerLua::BasicFunctions, QColor("#CC7832")},
-    {QsciLexerLua::StringTableMathsFunctions, QColor("#CC7832")},
-    {QsciLexerLua::CoroutinesIOSystemFacilities, QColor("#CC7832")},
-    {QsciLexerLua::Label, QColor("#FFFFFF")},
+std::map<int, const QColor> DARK_MODE_COLOR_SCHEME = { {
+            { QsciLexerLua::Comment, QColor("#808080") },
+            { QsciLexerLua::LineComment, QColor("#808080") },
+            { QsciLexerLua::Number, QColor("#6897BB") },
+            { QsciLexerLua::Keyword, QColor("#CC7832") },
+            { QsciLexerLua::String, QColor("#6A8759") },
+            { QsciLexerLua::Character, QColor("#6A8759") },
+            { QsciLexerLua::LiteralString, QColor("#6A8759") },
+            { QsciLexerLua::Preprocessor,
+              QColor("#FF00FF") }, // Obsolete since Lua 4.0, but whatever
+            { QsciLexerLua::Operator, QColor("#FFFFFF") },
+            { QsciLexerLua::Identifier, QColor("#FFFFFF") },
+            { QsciLexerLua::UnclosedString, QColor("#6A8759") },
+            { QsciLexerLua::BasicFunctions, QColor("#CC7832") },
+            { QsciLexerLua::StringTableMathsFunctions, QColor("#CC7832") },
+            { QsciLexerLua::CoroutinesIOSystemFacilities, QColor("#CC7832") },
+            { QsciLexerLua::Label, QColor("#FFFFFF") },
 
-}};
+} };
 
 class ObLuaLexer : public QsciLexerLua {
     const char* keywords(int set) const override {
@@ -59,42 +59,42 @@ class ObLuaLexer : public QsciLexerLua {
         if (set == 2)
             // Basic functions.
             return
-                //"foreach foreachi getn "
+                        //"foreach foreachi getn "
 
-                // Openblocks extensions
-                "shared require game workspace Instance Instance.new "
+                        // Openblocks extensions
+                        "shared require game workspace Instance Instance.new "
 
-                "_G _VERSION getfenv getmetatable ipairs loadstring "
-                "next pairs pcall rawequal rawget rawset select "
-                "setfenv setmetatable xpcall string table tonumber "
-                "tostring type math newproxy coroutine io os";
+                        "_G _VERSION getfenv getmetatable ipairs loadstring "
+                        "next pairs pcall rawequal rawget rawset select "
+                        "setfenv setmetatable xpcall string table tonumber "
+                        "tostring type math newproxy coroutine io os";
 
         if (set == 3)
             // String, table and maths functions.
             return
-                // "abs acos asin atan atan2 ceil cos deg exp floor "
-                // "format frexp gsub ldexp log log10 max min mod rad "
-                // "random randomseed sin sqrt tan "
+                        // "abs acos asin atan atan2 ceil cos deg exp floor "
+                        // "format frexp gsub ldexp log log10 max min mod rad "
+                        // "random randomseed sin sqrt tan "
 
-                "string.byte string.char string.dump string.find "
-                "string.len string.lower string.rep string.sub "
-                "string.upper string.format string.gfind string.gsub "
-                "table.concat table.foreach table.foreachi table.getn "
-                "table.sort table.insert table.remove table.setn "
-                "math.abs math.acos math.asin math.atan math.atan2 "
-                "math.ceil math.cos math.deg math.exp math.floor "
-                "math.frexp math.ldexp math.log math.log10 math.max "
-                "math.min math.mod math.pi math.rad math.random "
-                "math.randomseed math.sin math.sqrt math.tan";
+                        "string.byte string.char string.dump string.find "
+                        "string.len string.lower string.rep string.sub "
+                        "string.upper string.format string.gfind string.gsub "
+                        "table.concat table.foreach table.foreachi table.getn "
+                        "table.sort table.insert table.remove table.setn "
+                        "math.abs math.acos math.asin math.atan math.atan2 "
+                        "math.ceil math.cos math.deg math.exp math.floor "
+                        "math.frexp math.ldexp math.log math.log10 math.max "
+                        "math.min math.mod math.pi math.rad math.random "
+                        "math.randomseed math.sin math.sqrt math.tan";
 
         if (set == 4)
             // Coroutine, I/O and system facilities.
             return
-                // "clock date difftime time "
+                        // "clock date difftime time "
 
-                "coroutine.create coroutine.resume coroutine.status "
-                "coroutine.wrap coroutine.yield os.clock os.date "
-                "os.difftime os.time";
+                        "coroutine.create coroutine.resume coroutine.status "
+                        "coroutine.wrap coroutine.yield os.clock os.date "
+                        "os.difftime os.time";
 
         return 0;
     };
@@ -104,23 +104,27 @@ ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent)
     : QMdiSubWindow(parent), script(script) {
 
     setWindowTitle(QString::fromStdString(script->name));
-    setWindowIcon(QIcon(QString::fromStdString(resolveAssetPath("assets/icons/script.png"))));
+    setWindowIcon(QIcon(QString::fromStdString(
+                resolveAssetPath("assets/icons/script.png"))));
 
     // Add detector for script deletion to automatically close this document
     scriptDeletionHandler = script->AncestryChanged->Connect(
-        [this, script](std::vector<Value> args) {
-            std::weak_ptr<Instance> child = args[0].to<std::shared_ptr<Instance>>();
-            std::weak_ptr<Instance> newParent = args[1].to<std::shared_ptr<Instance>>();
-            if (child.expired() || child.lock() != script ||
-                !newParent.expired())
-                return;
+                [this, script](std::vector<Value> args) {
+                    std::weak_ptr<Instance> child =
+                                args[0].to<std::shared_ptr<Instance>>();
+                    std::weak_ptr<Instance> newParent =
+                                args[1].to<std::shared_ptr<Instance>>();
+                    if (child.expired() || child.lock() != script ||
+                        !newParent.expired())
+                        return;
 
-            dynamic_cast<MainWindow*>(window())->closeScriptDocument(script);
-        });
+                    dynamic_cast<MainWindow*>(window())->closeScriptDocument(
+                                script);
+                });
 
     QFrame* frame = new QFrame;
     QVBoxLayout* frameLayout = new QVBoxLayout;
-    frameLayout->setContentsMargins({0, 0, 0, 0});
+    frameLayout->setContentsMargins({ 0, 0, 0, 0 });
     frame->setLayout(frameLayout);
     scintilla = new QsciScintilla(this);
 
@@ -130,8 +134,8 @@ ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent)
     QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
 
     // scintilla->setMargins(2);
-    scintilla->setScrollWidth(
-        1); // Hide scrollbars on empty document, it will grow automatically
+    scintilla->setScrollWidth(1); // Hide scrollbars on empty document, it will
+                                  // grow automatically
     scintilla->setMarginType(1, QsciScintilla::NumberMargin);
     scintilla->setMarginWidth(1, "0000");
     scintilla->setMarginsForegroundColor(palette().windowText().color());
@@ -180,8 +184,7 @@ ScriptDocument::ScriptDocument(std::shared_ptr<Script> script, QWidget* parent)
 ScriptDocument::~ScriptDocument() {}
 
 void ScriptDocument::moveCursor(int line) {
-    if (line == -1)
-        return;
+    if (line == -1) return;
 
     int lineLength = scintilla->lineLength(line - 1);
     scintilla->setCursorPosition(line - 1, lineLength - 1);

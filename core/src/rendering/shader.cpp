@@ -38,9 +38,9 @@ unsigned int compileShader(std::string path, GLenum type) {
 
 Shader::Shader(std::string vertexShaderPath, std::string fragmentShaderPath) {
     unsigned int vertexShader =
-        compileShader(vertexShaderPath, GL_VERTEX_SHADER);
+                compileShader(vertexShaderPath, GL_VERTEX_SHADER);
     unsigned int fragmentShader =
-        compileShader(fragmentShaderPath, GL_FRAGMENT_SHADER);
+                compileShader(fragmentShaderPath, GL_FRAGMENT_SHADER);
 
     int success;
 
@@ -53,7 +53,7 @@ Shader::Shader(std::string vertexShaderPath, std::string fragmentShaderPath) {
         char infoLog[256];
         glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
         Logger::fatalError("Shader program failed to link: [{}]: {}", success,
-                            infoLog);
+                           infoLog);
         panic();
     }
 

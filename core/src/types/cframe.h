@@ -5,8 +5,8 @@
 #include <glm/matrix.hpp>
 
 #include "base.h"
-#include "types/vector.h"
 #include "error/data.h"
+#include "types/vector.h"
 
 class CFrame {
     AUTOGEN_PREAMBLE_DATA
@@ -22,12 +22,10 @@ public:
     // CFrame(const rp::Vector3&);
     CFrame();
     CFrame(Vector3);
-    CFrame(Vector3, Vector3 lookAt,
-                         Vector3 up = Vector3(0, 1, 0));
+    CFrame(Vector3, Vector3 lookAt, Vector3 up = Vector3(0, 1, 0));
     CFrame(float x, float y, float z);
-    CFrame(float x, float y, float z, float R00, float R01,
-                         float R02, float R10, float R11, float R12, float R20,
-                         float R21, float R22);
+    CFrame(float x, float y, float z, float R00, float R01, float R02,
+           float R10, float R11, float R12, float R20, float R21, float R22);
     CFrame(Vector3 position, glm::quat quat);
     virtual ~CFrame();
 
@@ -55,7 +53,7 @@ public:
     // inline static CFrame identity() { }
     inline Vector3 Position() const { return translation; }
     inline CFrame Rotation() const {
-        return CFrame{glm::vec3(0, 0, 0), rotation};
+        return CFrame{ glm::vec3(0, 0, 0), rotation };
     }
     inline glm::mat3 RotMatrix() const { return rotation; }
     CFrame Inverse() const;
@@ -63,15 +61,9 @@ public:
     inline float Y() const { return translation.y; }
     inline float Z() const { return translation.z; }
 
-    inline Vector3 RightVector() const {
-        return glm::column(rotation, 0);
-    }
-    inline Vector3 UpVector() const {
-        return glm::column(rotation, 1);
-    }
-    inline Vector3 LookVector() const {
-        return -glm::column(rotation, 2);
-    }
+    inline Vector3 RightVector() const { return glm::column(rotation, 0); }
+    inline Vector3 UpVector() const { return glm::column(rotation, 1); }
+    inline Vector3 LookVector() const { return -glm::column(rotation, 2); }
 
     Vector3 ToEulerAnglesXYZ();
     Vector3 ToEulerAnglesYXZ();

@@ -33,7 +33,7 @@ class MemberNotFound : public Error {
 public:
     inline MemberNotFound(std::string className, std::string memberName)
         : Error("MemberNotFound", "Could not find member '" + memberName +
-                                      "' in class " + className) {}
+                                              "' in class " + className) {}
 };
 
 class AssignToReadOnlyMember : public Error {
@@ -41,7 +41,7 @@ public:
     inline AssignToReadOnlyMember(std::string className, std::string memberName)
         : Error("AssignToReadOnlyMember",
                 "Attempt to assign value to read-only member '" + memberName +
-                    "' in class " + className) {}
+                            "' in class " + className) {}
 };
 
 class InstanceCastError : public Error {
@@ -49,5 +49,5 @@ public:
     inline InstanceCastError(std::string sourceClass, std::string tarGetType)
         : Error("InstanceCastError",
                 "Attempt to cast object of type " + sourceClass +
-                    " to incompatible type " + tarGetType) {}
+                            " to incompatible type " + tarGetType) {}
 };

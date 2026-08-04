@@ -33,18 +33,13 @@ void drawChar(char c, int x, int y, float scale = 1.f) {
     x0 -= 1, y0 -= 1, x1 -= 1, y1 -= 1;
 
     float verts[] = {
-        x0, y0, 0, 0, 1,
-        x1, y0, 0, 1, 1,
-        x1, y1, 0, 1, 0,
+        x0, y0, 0, 0, 1, x1, y0, 0, 1, 1, x1, y1, 0, 1, 0,
 
-        x1, y1, 0, 1, 0,
-        x0, y1, 0, 0, 0,
-        x0, y0, 0, 0, 1,
+        x1, y1, 0, 1, 0, x0, y1, 0, 0, 0, x0, y0, 0, 0, 1,
     };
 
     glBindBuffer(GL_ARRAY_BUFFER, textVBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(verts), verts, GL_DYNAMIC_DRAW);
-
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
                           (void*)(0 * sizeof(float)));
@@ -73,7 +68,8 @@ extern tu_time_t physTime;
 extern tu_time_t schedTime;
 
 void debugRenderInit() {
-    // Ideally, we'd clean this up, but since I'm going to be rewriting all this soon enough anyway, I won't bother
+    // Ideally, we'd clean this up, but since I'm going to be rewriting all this
+    // soon enough anyway, I won't bother
     glGenBuffers(1, &textVBO);
 }
 

@@ -69,8 +69,8 @@ static void loadCharTexture(FT_Face& face, FT_BitmapGlyph& glyph_bitmap,
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     // now store character for later use
     character.ID = texture;
-    character.size =
-        glm::ivec2(glyph_bitmap->bitmap.width, glyph_bitmap->bitmap.rows);
+    character.size = glm::ivec2(glyph_bitmap->bitmap.width,
+                                glyph_bitmap->bitmap.rows);
     character.bearing = glm::ivec2(glyph_bitmap->left, glyph_bitmap->top);
     character.advance = (unsigned int)face->glyph->advance.x;
 }
@@ -152,8 +152,8 @@ void drawText(std::shared_ptr<Font> font, std::string text, float x, float y,
     fontShader->set("text", 0);
     glActiveTexture(GL_TEXTURE0);
 
-    glm::mat4 projection =
-        glm::ortho(0.0f, (float)viewportWidth, 0.0f, (float)viewportHeight);
+    glm::mat4 projection = glm::ortho(0.0f, (float)viewportWidth, 0.0f,
+                                      (float)viewportHeight);
     fontShader->set("projection", projection);
 
     // This is not in the learnopengl guide but it is VERY important
@@ -163,8 +163,8 @@ void drawText(std::shared_ptr<Font> font, std::string text, float x, float y,
     // iterate through all characters
     for (size_t i = 0; i < text.size(); i++) {
         unsigned char c = text[i];
-        Character ch =
-            drawStroke ? font->strokeCharacters[c] : font->characters[c];
+        Character ch = drawStroke ? font->strokeCharacters[c]
+                                  : font->characters[c];
 
         float xpos = x + ch.bearing.x * scale;
         float ypos = viewportHeight - y - font->height -
@@ -175,12 +175,13 @@ void drawText(std::shared_ptr<Font> font, std::string text, float x, float y,
         // render glyph texture over quad
         glBindTexture(GL_TEXTURE_2D, ch.ID);
 
-        float vertices[6][4] = {
-            {xpos, ypos + h, 0.0f, 0.0f},    {xpos, ypos, 0.0f, 1.0f},
-            {xpos + w, ypos, 1.0f, 1.0f},
+        float vertices[6][4] = { { xpos, ypos + h, 0.0f, 0.0f },
+                                 { xpos, ypos, 0.0f, 1.0f },
+                                 { xpos + w, ypos, 1.0f, 1.0f },
 
-            {xpos, ypos + h, 0.0f, 0.0f},    {xpos + w, ypos, 1.0f, 1.0f},
-            {xpos + w, ypos + h, 1.0f, 0.0f}};
+                                 { xpos, ypos + h, 0.0f, 0.0f },
+                                 { xpos + w, ypos, 1.0f, 1.0f },
+                                 { xpos + w, ypos + h, 1.0f, 0.0f } };
         // render glyph texture over quad
         glBindTexture(GL_TEXTURE_2D, ch.ID);
         // update content of VBO memory

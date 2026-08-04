@@ -5,9 +5,9 @@
 #include <pugixml.hpp>
 
 #include "cframe.h"
+#include "error/data.h"
 #include "types/value.h"
 #include "types/vector.h"
-#include "error/data.h"
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/euler_angles.hpp>
 // #include "value.h" // IWYU pragma: keep
@@ -22,12 +22,12 @@ CFrame::CFrame() : CFrame::CFrame(glm::vec3(0, 0, 0), glm::mat3(1.f)) {}
 CFrame::CFrame(float x, float y, float z, float R00, float R01, float R02,
                float R10, float R11, float R12, float R20, float R21, float R22)
     : translation(x, y, z), rotation({
-                                // { R00, R01, R02 },
-                                // { R10, R11, R12 },
-                                // { R20, R21, R22 },
-                                {R00, R10, R20},
-                                {R01, R11, R21},
-                                {R02, R12, R22},
+                                        // { R00, R01, R02 },
+                                        // { R10, R11, R12 },
+                                        // { R20, R21, R22 },
+                                        { R00, R10, R20 },
+                                        { R01, R11, R21 },
+                                        { R02, R12, R22 },
                             }) {}
 
 CFrame::CFrame(float x, float y, float z)
@@ -49,7 +49,7 @@ glm::mat3 lookAt(Vector3 position, Vector3 lookAt, Vector3 up) {
     Vector3 s = f.Cross(u).Unit();          // Right
     u = s.Cross(f).Unit();
 
-    return {s, u, -f};
+    return { s, u, -f };
 }
 
 CFrame::CFrame(Vector3 position, Vector3 lookAt, Vector3 up)
@@ -65,8 +65,8 @@ const std::string CFrame::ToString() const {
 CFrame CFrame::pointToward(Vector3 position, Vector3 toward) {
     return CFrame(position, position + toward,
                   (abs(toward.Dot(Vector3(0, 1, 0))) > 0.999)
-                      ? Vector3(0, 0, 1)
-                      : Vector3(0, 1, 0));
+                              ? Vector3(0, 0, 1)
+                              : Vector3(0, 1, 0));
 }
 
 CFrame CFrame::pointAligned(Vector3 position, Vector3 toward, Vector3 up,
@@ -109,15 +109,15 @@ CFrame CFrame::FromEulerAnglesYXZ(Vector3 vector) {
 }
 
 CFrame CFrame::Inverse() const {
-    return CFrame{-translation * glm::transpose(glm::inverse(rotation)),
-                  glm::inverse(rotation)};
+    return CFrame{ -translation * glm::transpose(glm::inverse(rotation)),
+                   glm::inverse(rotation) };
 }
 
 // Operators
 
 CFrame CFrame::operator*(CFrame otherFrame) const {
-    return CFrame{this->translation + this->rotation * otherFrame.translation,
-                  this->rotation * otherFrame.rotation};
+    return CFrame{ this->translation + this->rotation * otherFrame.translation,
+                   this->rotation * otherFrame.rotation };
 }
 
 Vector3 CFrame::operator*(Vector3 vector) const {
@@ -125,7 +125,7 @@ Vector3 CFrame::operator*(Vector3 vector) const {
 }
 
 CFrame CFrame::operator+(Vector3 vector) const {
-    return CFrame{this->translation + glm::vec3(vector), this->rotation};
+    return CFrame{ this->translation + glm::vec3(vector), this->rotation };
 }
 
 CFrame CFrame::operator-(Vector3 vector) const { return *this + -vector; }
@@ -153,15 +153,16 @@ void CFrame::Serialize(pugi::xml_node node) const {
 }
 
 result<CFrame, DataParseError> CFrame::Deserialize(pugi::xml_node node) {
-    return CFrame(
-        node.child("X").text().as_float(), node.child("Y").text().as_float(),
-        node.child("Z").text().as_float(), node.child("R00").text().as_float(),
-        node.child("R01").text().as_float(),
-        node.child("R02").text().as_float(),
-        node.child("R10").text().as_float(),
-        node.child("R11").text().as_float(),
-        node.child("R12").text().as_float(),
-        node.child("R20").text().as_float(),
-        node.child("R21").text().as_float(),
-        node.child("R22").text().as_float());
+    return CFrame(node.child("X").text().as_float(),
+                  node.child("Y").text().as_float(),
+                  node.child("Z").text().as_float(),
+                  node.child("R00").text().as_float(),
+                  node.child("R01").text().as_float(),
+                  node.child("R02").text().as_float(),
+                  node.child("R10").text().as_float(),
+                  node.child("R11").text().as_float(),
+                  node.child("R12").text().as_float(),
+                  node.child("R20").text().as_float(),
+                  node.child("R21").text().as_float(),
+                  node.child("R22").text().as_float());
 }

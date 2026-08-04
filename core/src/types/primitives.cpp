@@ -2,12 +2,12 @@
 
 #include <pugixml.hpp>
 
-#include "types/base.h"
-#include "types/enum.h"
 #include "error/data.h"
 #include "logger.h"
 #include "luaapis.h" // IWYU pragma: keep
 #include "primitives.h"
+#include "types/base.h"
+#include "types/enum.h"
 #include "value.h"
 
 TypeMeta::TypeMeta(const TypeMeta& src) : descriptor(src.descriptor) {
@@ -37,14 +37,14 @@ void Null_Serialize(Value self, pugi::xml_node node) {
 }
 
 result<Value, DataParseError> Null_Deserialize(pugi::xml_node node,
-                                                 const TypeMeta) {
+                                               const TypeMeta) {
     return nullptr;
 }
 
 const std::string Null_ToString(Value self) { return "null"; }
 
 result<Value, DataParseError> Null_FromString(std::string string,
-                                                const TypeMeta) {
+                                              const TypeMeta) {
     return nullptr;
 }
 
@@ -68,7 +68,7 @@ void Bool_Serialize(Value self, pugi::xml_node node) {
 }
 
 result<Value, DataParseError> Bool_Deserialize(pugi::xml_node node,
-                                                 const TypeMeta) {
+                                               const TypeMeta) {
     return node.text().as_bool();
 }
 
@@ -77,7 +77,7 @@ const std::string Bool_ToString(Value self) {
 }
 
 result<Value, DataParseError> Bool_FromString(std::string string,
-                                                const TypeMeta) {
+                                              const TypeMeta) {
     return string[0] == 't' || string[0] == 'T' || string[0] == '1' ||
            string[0] == 'y' || string[0] == 'Y';
 }
@@ -106,7 +106,7 @@ void Int_Serialize(Value self, pugi::xml_node node) {
 }
 
 result<Value, DataParseError> Int_Deserialize(pugi::xml_node node,
-                                                const TypeMeta) {
+                                              const TypeMeta) {
     return node.text().as_int();
 }
 
@@ -115,11 +115,10 @@ const std::string Int_ToString(Value self) {
 }
 
 result<Value, DataParseError> Int_FromString(std::string string,
-                                               const TypeMeta) {
+                                             const TypeMeta) {
     char* endPos;
     int value = (int)std::strtol(string.c_str(), &endPos, 10);
-    if (endPos == string.c_str())
-        return DataParseError(string, "int");
+    if (endPos == string.c_str()) return DataParseError(string, "int");
     return value;
 }
 
@@ -147,7 +146,7 @@ void Float_Serialize(Value self, pugi::xml_node node) {
 }
 
 result<Value, DataParseError> Float_Deserialize(pugi::xml_node node,
-                                                  const TypeMeta) {
+                                                const TypeMeta) {
     return node.text().as_float();
 }
 
@@ -158,11 +157,10 @@ const std::string Float_ToString(Value self) {
 }
 
 result<Value, DataParseError> Float_FromString(std::string string,
-                                                 const TypeMeta) {
+                                               const TypeMeta) {
     char* endPos;
     float value = std::strtof(string.c_str(), &endPos);
-    if (endPos == string.c_str())
-        return DataParseError(string, "float");
+    if (endPos == string.c_str()) return DataParseError(string, "float");
     return value;
 }
 
@@ -190,7 +188,7 @@ void String_Serialize(Value self, pugi::xml_node node) {
 }
 
 result<Value, DataParseError> String_Deserialize(pugi::xml_node node,
-                                                   const TypeMeta) {
+                                                 const TypeMeta) {
     return std::string(node.text().as_string());
 }
 
@@ -199,7 +197,7 @@ const std::string String_ToString(Value self) {
 }
 
 result<Value, DataParseError> String_FromString(std::string string,
-                                                  const TypeMeta) {
+                                                const TypeMeta) {
     return string;
 }
 
@@ -236,7 +234,7 @@ void Array_Serialize(Value self, pugi::xml_node node) {
 }
 
 result<Value, DataParseError> Array_Deserialize(pugi::xml_node node,
-                                                  const TypeMeta) {
+                                                const TypeMeta) {
     Logger::fatalError("Array serialization is not yet implemented");
     return DataParseError(node.name(), "array<NIY>");
 }
@@ -253,7 +251,7 @@ const std::string Array_ToString(Value self) {
 }
 
 result<Value, DataParseError> Array_FromString(std::string string,
-                                                 const TypeMeta) {
+                                               const TypeMeta) {
     Logger::fatalError("Array from string is not yet implemented");
     return DataParseError(string, "array<NIY>");
 }

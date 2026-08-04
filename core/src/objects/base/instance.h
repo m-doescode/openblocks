@@ -123,7 +123,7 @@ public:
     nullable std::shared_ptr<Instance> FindFirstChildWhichIsA(std::string);
     template <typename T> nullable std::shared_ptr<T> FindFirstChildWhichIsA() {
         return std::dynamic_pointer_cast<T>(
-            FindFirstChildWhichIsA(T::Type().className));
+                    FindFirstChildWhichIsA(T::Type().className));
     };
     nullable std::shared_ptr<Instance> FindFirstChildOfClass(std::string);
 
@@ -132,7 +132,7 @@ public:
     template <typename T>
     nullable std::shared_ptr<T> FindFirstAncestorWhichIsA() {
         return std::dynamic_pointer_cast<T>(
-            FindFirstAncestorWhichIsA(T::Type().className));
+                    FindFirstAncestorWhichIsA(T::Type().className));
     };
     nullable std::shared_ptr<Instance> FindFirstAncestorOfClass(std::string);
 
@@ -175,7 +175,7 @@ public:
     result<std::shared_ptr<T>, InstanceCastError> CastTo() {
         // TODO: Too lazy to implement a manual check
         std::shared_ptr<T> result =
-            std::dynamic_pointer_cast<T>(shared_from_this());
+                    std::dynamic_pointer_cast<T>(shared_from_this());
         if (result == nullptr)
             return InstanceCastError(GetType().className, T::Type().className);
         return result;
@@ -193,7 +193,6 @@ template <typename T, typename... Args>
 std::enable_if_t<std::is_base_of_v<Instance, T>, std::shared_ptr<T>>
 new_instance(Args... args) {
     std::shared_ptr<T> obj = std::make_shared<T>(args...);
-    if (obj->name == "")
-        obj->name = T::Type().className;
+    if (obj->name == "") obj->name = T::Type().className;
     return obj;
 }

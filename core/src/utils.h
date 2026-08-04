@@ -79,8 +79,7 @@ auto transform_weak_vec_to_shared(_ContainerWeak& inContainer,
                           [](auto& item) { return item.lock(); });
 }
 
-template <typename _Type>
-std::vector<_Type> set_to_vec(std::set<_Type> set) {
+template <typename _Type> std::vector<_Type> set_to_vec(std::set<_Type> set) {
     std::vector<_Type> vec;
     vec.insert(vec.end(), set.begin(), set.end());
     return vec;

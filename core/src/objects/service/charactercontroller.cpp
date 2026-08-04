@@ -18,15 +18,16 @@
 INSTANCE_IMPL(CharacterController)
 
 InstanceType CharacterController::__buildType() {
-    return make_instance_type<CharacterController>("CharacterController",
-                                                   INSTANCE_HIDDEN | INSTANCE_NOTCREATABLE | INSTANCE_SERVICE);
+    return make_instance_type<CharacterController>(
+                "CharacterController",
+                INSTANCE_HIDDEN | INSTANCE_NOTCREATABLE | INSTANCE_SERVICE);
 }
 
 nullable std::shared_ptr<physics::PhysicsAssembly>
 CharacterController::characterAssembly() {
     if (!character()) return nullptr;
     auto torso = std::dynamic_pointer_cast<BasePart>(
-        character()->FindFirstChild("Torso"));
+                character()->FindFirstChild("Torso"));
     if (!torso) return nullptr;
 
     return torso->physicsAssembly();
@@ -63,11 +64,11 @@ void CharacterController::GameTick() {
     Vector3 groundMotion = assembly->characterGroundVelocity();
 
     Vector3 zDirection =
-        assembly->cframe().Inverse() *
-        (camera->cframe.LookVector() * Vector3(1, 0, 1)).Unit();
+                assembly->cframe().Inverse() *
+                (camera->cframe.LookVector() * Vector3(1, 0, 1)).Unit();
     Vector3 xDirection =
-        assembly->cframe().Inverse() *
-        (camera->cframe.RightVector() * Vector3(1, 0, 1)).Unit();
+                assembly->cframe().Inverse() *
+                (camera->cframe.RightVector() * Vector3(1, 0, 1)).Unit();
 
     auto direction = (zDirection * zMotion + xDirection * xMotion);
     if (direction.Magnitude() > 0.0001) direction = direction.Unit();
@@ -78,7 +79,8 @@ void CharacterController::GameTick() {
     if (std::abs(zMotion) > 0.0001 || std::abs(xMotion) > 0.0001) {
         // Lerp rotation toward direction
         Vector3 currentDirection = assembly->characterRotation().LookVector();
-        Vector3 targetDirection = (zDirection * zMotion + xDirection * xMotion).Unit();
+        Vector3 targetDirection =
+                    (zDirection * zMotion + xDirection * xMotion).Unit();
         Vector3 lerped = currentDirection.Lerp(targetDirection, 0.5f);
         assembly->setCharacterRotation(CFrame({}, lerped, Vector3(0, 1, 0)));
     }

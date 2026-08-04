@@ -26,7 +26,7 @@ class PartSelection {
 
 public:
     PartSelection(std::vector<std::shared_ptr<BasePart>>,
-                 bool worldMode = false);
+                  bool worldMode = false);
 
     static PartSelection
     FromSelection(std::vector<std::shared_ptr<Instance>> selection);

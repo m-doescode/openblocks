@@ -24,10 +24,11 @@ void RotateV::buildJoint() {
     _part1.lock()->cframe = newFrame;
     // TODO: (tgr) Physics refactor
     // Do NOT use Abs() in this scenario. For some reason that breaks it
-    // float vel = part0.lock()->GetSurfaceParamB(-c0.LookVector().Unit()) * 6.28;
-    // PhysMotorizedJointInfo jointInfo(c0, c1, vel);
+    // float vel = part0.lock()->GetSurfaceParamB(-c0.LookVector().Unit())
+    // * 6.28; PhysMotorizedJointInfo jointInfo(c0, c1, vel);
 
-    // this->joint = workspace->CreateJoint(jointInfo, part0.lock(), part1.lock());
+    // this->joint = workspace->CreateJoint(jointInfo, part0.lock(),
+    // part1.lock());
     jointWorkspace = workspace;
 }
 

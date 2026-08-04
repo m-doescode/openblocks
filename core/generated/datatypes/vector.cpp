@@ -30,9 +30,10 @@ static int __lua_impl__Vector3__Abs(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "Abs", "Vector3");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "Abs", "Vector3");
 }
 
 static int __lua_impl__Vector3__Cross(lua_State* L) {
@@ -45,9 +46,10 @@ static int __lua_impl__Vector3__Cross(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "Cross", "Vector3");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "Cross", "Vector3");
 }
 
 static int __lua_impl__Vector3__Dot(lua_State* L) {
@@ -60,9 +62,10 @@ static int __lua_impl__Vector3__Dot(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "Dot", "Vector3");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "Dot", "Vector3");
 }
 
 static int __lua_impl__Vector3__Magnitude(lua_State* L) {
@@ -74,9 +77,10 @@ static int __lua_impl__Vector3__Magnitude(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "Magnitude", "Vector3");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "Magnitude", "Vector3");
 }
 
 static int __lua_impl__Vector3__Unit(lua_State* L) {
@@ -88,9 +92,10 @@ static int __lua_impl__Vector3__Unit(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "Unit", "Vector3");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "Unit", "Vector3");
 }
 
 static int __lua_impl__Vector3__new(lua_State* L) {
@@ -109,9 +114,10 @@ static int __lua_impl__Vector3__new(lua_State* L) {
         return 1;
     }
 
-    return luaL_error(
-        L, "No definition of function '%s' in %s matches these argument types",
-        "new", "Vector3");
+    return luaL_error(L,
+                      "No definition of function '%s' in %s matches these "
+                      "argument types",
+                      "new", "Vector3");
 }
 
 static int data_Vector3__mul(lua_State*);
@@ -126,18 +132,18 @@ static int data_Vector3_gc(lua_State*);
 static int data_Vector3_index(lua_State*);
 static int data_Vector3_tostring(lua_State*);
 static const struct luaL_Reg Vector3_metatable[] = {
-    {"__gc", data_Vector3_gc},
-    {"__index", data_Vector3_index},
-    {"__tostring", data_Vector3_tostring},
-    {"__mul", data_Vector3__mul},
-    {"__add", data_Vector3__add},
-    {"__sub", data_Vector3__sub},
-    {"__unm", data_Vector3__unm},
-    {"__div", data_Vector3__div},
-    {"__lt", data_Vector3__lt},
-    {"__le", data_Vector3__le},
-    {"__eq", data_Vector3__eq},
-    {NULL, NULL} /* end of array */
+    { "__gc", data_Vector3_gc },
+    { "__index", data_Vector3_index },
+    { "__tostring", data_Vector3_tostring },
+    { "__mul", data_Vector3__mul },
+    { "__add", data_Vector3__add },
+    { "__sub", data_Vector3__sub },
+    { "__unm", data_Vector3__unm },
+    { "__div", data_Vector3__div },
+    { "__lt", data_Vector3__lt },
+    { "__le", data_Vector3__le },
+    { "__eq", data_Vector3__eq },
+    { NULL, NULL } /* end of array */
 };
 
 void Vector3::PushLuaValue(lua_State* L) const {
@@ -319,9 +325,9 @@ static int data_Vector3__eq(lua_State* L) {
 static int lib_Vector3_index(lua_State*);
 static int lib_Vector3_tostring(lua_State*);
 static const struct luaL_Reg lib_Vector3_metatable[] = {
-    {"__index", lib_Vector3_index},
-    {"__tostring", lib_Vector3_tostring},
-    {NULL, NULL} /* end of array */
+    { "__index", lib_Vector3_index },
+    { "__tostring", lib_Vector3_tostring },
+    { NULL, NULL } /* end of array */
 };
 
 void Vector3::PushLuaLibrary(lua_State* L) {

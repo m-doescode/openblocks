@@ -9,11 +9,11 @@ INSTANCE_IMPL(Motor6D)
 
 InstanceType Motor6D::__buildType() {
     return make_instance_type<Motor6D, JointInstance>(
-        "Motor6D",
+                "Motor6D",
 
-        def_property("CurrentAngle", &Motor6D::currentAngle),
-        def_property("DesiredAngle", &Motor6D::desiredAngle),
-        def_property("MaxVelocity", &Motor6D::maxVelocity));
+                def_property("CurrentAngle", &Motor6D::currentAngle),
+                def_property("DesiredAngle", &Motor6D::desiredAngle),
+                def_property("MaxVelocity", &Motor6D::maxVelocity));
 }
 
 Motor6D::~Motor6D() {}
@@ -32,7 +32,8 @@ void Motor6D::buildJoint() {
     // TODO: (tgr) Physics refactor
     // PhysStepperJointInfo jointInfo(c0, c1, desiredAngle, maxVelocity);
 
-    // this->joint = workspace->CreateJoint(jointInfo, part0.lock(), part1.lock());
+    // this->joint = workspace->CreateJoint(jointInfo, part0.lock(),
+    // part1.lock());
     jointWorkspace = workspace;
 }
 
@@ -50,8 +51,7 @@ void Motor6D::OnPhysicsStep(float deltaTime) {
     }
 
     // Shouldn't in theory be necessary, but just in case.
-    if (_part0.expired() || _part1.expired())
-        return;
+    if (_part0.expired() || _part1.expired()) return;
 
     // TODO: (tgr) Physics refactor
     // TODO: Re-add rotating only one part when both are unanchored, maybe?

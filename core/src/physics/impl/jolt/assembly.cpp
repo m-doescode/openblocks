@@ -57,7 +57,7 @@ void eraseIfFound(_Container<_Type>& container, const _Type& key) {
 static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart,
                              uint64_t userData = 0) {
     if (std::shared_ptr<Part> part =
-            std::dynamic_pointer_cast<Part>(basePart)) {
+                    std::dynamic_pointer_cast<Part>(basePart)) {
         switch (part->shape) {
         case PartType::Block: {
             auto shape = new JPH::BoxShape(convert<JPH::Vec3>(part->size / 2.f),
@@ -66,25 +66,28 @@ static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart,
             return shape;
         }
         case PartType::Ball: {
-            auto shape = new JPH::SphereShape(
-                glm::min(part->size.X(), part->size.Y(), part->size.Z()) / 2.f);
+            auto shape = new JPH::SphereShape(glm::min(part->size.X(),
+                                                       part->size.Y(),
+                                                       part->size.Z()) /
+                                              2.f);
             shape->SetUserData(userData);
             return shape;
         }
         case PartType::Cylinder:
             auto innerShape = new JPH::CylinderShape(
-                part->size.X() / 2.f,
-                glm::min(part->size.Z(), part->size.Y()) / 2.f);
+                        part->size.X() / 2.f,
+                        glm::min(part->size.Z(), part->size.Y()) / 2.f);
             innerShape->SetUserData(userData);
             return new JPH::RotatedTranslatedShape(
-                JPH::Vec3(),
-                JPH::Quat::sEulerAngles(JPH::Vec3(0, 0, JPH::JPH_PI * 0.5)),
-                innerShape);
+                        JPH::Vec3(),
+                        JPH::Quat::sEulerAngles(
+                                    JPH::Vec3(0, 0, JPH::JPH_PI * 0.5)),
+                        innerShape);
         }
     }
     // TODO: Re-add support for wedges
     else if (std::shared_ptr<WedgePart> part =
-                 std::dynamic_pointer_cast<WedgePart>(basePart)) {
+                         std::dynamic_pointer_cast<WedgePart>(basePart)) {
         auto innerShape = createWedgeShape();
         innerShape->SetUserData(userData);
         return new JPH::ScaledShape(innerShape,
@@ -95,7 +98,7 @@ static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart,
 
 PhysicsAssemblyImpl::PhysicsAssemblyImpl(PhysicsWorldImpl* world)
     : _world(world), _world_weak(std::dynamic_pointer_cast<PhysicsWorldImpl>(
-                         world->shared_from_this())),
+                                 world->shared_from_this())),
       physChar(nullptr) {}
 
 PhysicsAssemblyImpl::~PhysicsAssemblyImpl() {
@@ -113,9 +116,9 @@ PhysicsAssemblyImpl::~PhysicsAssemblyImpl() {
 }
 
 void PhysicsAssemblyImpl::build(
-    std::vector<std::shared_ptr<BasePart>> parts,
-    std::shared_ptr<BasePart> rootPart,
-    std::vector<std::shared_ptr<JointInstance>> internalJoints) {
+            std::vector<std::shared_ptr<BasePart>> parts,
+            std::shared_ptr<BasePart> rootPart,
+            std::vector<std::shared_ptr<JointInstance>> internalJoints) {
 #ifdef OB_ASSEMBLY_DEBUG
     Logger::debug("Building assembly. Root: {}", rootPart->name);
     for (auto& part : parts) {
@@ -125,8 +128,9 @@ void PhysicsAssemblyImpl::build(
 
     // Perform different logic if this is a character assembly
     bool isCharacter =
-        rootPart->name == "Torso" && rootPart->GetParent() != nullptr &&
-        rootPart->GetParent()->FindFirstChildWhichIsA("Humanoid") != nullptr;
+                rootPart->name == "Torso" && rootPart->GetParent() != nullptr &&
+                rootPart->GetParent()->FindFirstChildWhichIsA("Humanoid") !=
+                            nullptr;
 
     // Currently, we don't split bodies made up of multiple anchored parts. This
     // is probably okay (?)
@@ -134,7 +138,7 @@ void PhysicsAssemblyImpl::build(
                                 [](auto& part) { return part->anchored; });
 
     auto motionType =
-        anchored ? JPH::EMotionType::Static : JPH::EMotionType::Dynamic;
+                anchored ? JPH::EMotionType::Static : JPH::EMotionType::Dynamic;
     auto objectLayer = anchored ? Layers::ANCHORED : Layers::DYNAMIC;
 
     JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
@@ -144,14 +148,14 @@ void PhysicsAssemblyImpl::build(
     // Create and add shape for all parts
     for (auto& part : parts) {
         JPH::Shape* shape =
-            makeShape(part, reinterpret_cast<uint64_t>(part.get()));
+                    makeShape(part, reinterpret_cast<uint64_t>(part.get()));
 
         CFrame localFrame = rootPart->cframe.Inverse() * part->cframe;
         // Note: The user data parameter in this function is deceptive, because
         // it is actually different from the one set within shapes
         compoundShapeSettings.AddShape(
-            convert<JPH::Vec3>(localFrame.Position()),
-            convert<JPH::Quat>(localFrame), shape);
+                    convert<JPH::Vec3>(localFrame.Position()),
+                    convert<JPH::Quat>(localFrame), shape);
         offsets[part.get()] = localFrame;
         members.push_back(part.get());
         setAssembly(part, shared_from_this());
@@ -166,26 +170,28 @@ void PhysicsAssemblyImpl::build(
 
     if (!isCharacter) {
         JPH::BodyCreationSettings bodySettings(
-            compoundShape.Get(), convert<JPH::Vec3>(rootPart->position()),
-            convert<JPH::Quat>(rootPart->cframe), motionType, objectLayer);
+                    compoundShape.Get(),
+                    convert<JPH::Vec3>(rootPart->position()),
+                    convert<JPH::Quat>(rootPart->cframe), motionType,
+                    objectLayer);
         bodySettings.mLinearVelocity = convert<JPH::Vec3>(rootPart->velocity);
         bodySettings.mAngularVelocity =
-            convert<JPH::Vec3>(rootPart->rotVelocity);
+                    convert<JPH::Vec3>(rootPart->rotVelocity);
 
-        this->bodyId =
-            intf.CreateAndAddBody(bodySettings, JPH::EActivation::Activate);
+        this->bodyId = intf.CreateAndAddBody(bodySettings,
+                                             JPH::EActivation::Activate);
         intf.SetUserData(bodyId, reinterpret_cast<uint64_t>(this));
     } else {
         JPH::Ref<JPH::CharacterSettings> charSettings =
-            new JPH::CharacterSettings;
+                    new JPH::CharacterSettings;
         charSettings->mFriction = 1.f;
         charSettings->mShape = compoundShape.Get();
         charSettings->mMaxSlopeAngle = deg2rad(60.f);
         // charSettings->mAllowedDOFs |= JPH::EAllowedDOFs::RotationY;
         physChar = new JPH::Character(
-            charSettings, convert<JPH::Vec3>(rootPart->position()),
-            convert<JPH::Quat>(rootPart->cframe),
-            reinterpret_cast<uint64_t>(this), _world->system());
+                    charSettings, convert<JPH::Vec3>(rootPart->position()),
+                    convert<JPH::Quat>(rootPart->cframe),
+                    reinterpret_cast<uint64_t>(this), _world->system());
         physChar->AddToPhysicsSystem(JPH::EActivation::Activate);
         _world->AddCharacter(physChar);
     }
@@ -196,13 +202,13 @@ void PhysicsAssemblyImpl::build(
 }
 
 void PhysicsAssemblyImpl::mergeAssemblies(
-    PhysicsWorldImpl* world,
-    std::set<std::shared_ptr<PhysicsAssembly>> assemblies) {
+            PhysicsWorldImpl* world,
+            std::set<std::shared_ptr<PhysicsAssembly>> assemblies) {
     std::vector<std::shared_ptr<BasePart>> parts;
     std::set<std::shared_ptr<JointInstance>> internalJoints;
     for (auto& assembly : assemblies) {
         auto assemblyImpl =
-            std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly);
+                    std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly);
         auto members = assemblyImpl->members;
         for (auto& member : members) {
             parts.push_back(member->shared<BasePart>());
@@ -215,13 +221,13 @@ void PhysicsAssemblyImpl::mergeAssemblies(
 }
 
 void PhysicsAssemblyImpl::mergeOrBuildPartWithNeighbors(
-    PhysicsWorldImpl* world, std::shared_ptr<BasePart> part) {
+            PhysicsWorldImpl* world, std::shared_ptr<BasePart> part) {
     std::vector<std::shared_ptr<BasePart>> parts;
     std::set<std::shared_ptr<JointInstance>> internalJoints;
     auto assemblies = part->GetAdjacentAssemblies();
     for (auto& assembly : assemblies) {
         auto assemblyImpl =
-            std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly);
+                    std::dynamic_pointer_cast<PhysicsAssemblyImpl>(assembly);
         auto members = assemblyImpl->members;
         for (auto& member : members) {
             parts.push_back(member->shared<BasePart>());
@@ -247,8 +253,9 @@ void PhysicsAssemblyImpl::rebuild() {
 }
 
 void PhysicsAssemblyImpl::rebuildFromParts(
-    PhysicsWorldImpl* world, std::vector<std::shared_ptr<BasePart>> parts,
-    std::vector<std::shared_ptr<JointInstance>> formerInternalJoints) {
+            PhysicsWorldImpl* world,
+            std::vector<std::shared_ptr<BasePart>> parts,
+            std::vector<std::shared_ptr<JointInstance>> formerInternalJoints) {
     std::set<std::shared_ptr<JointInstance>> newlyActiveJoints;
 
     // While parts is not empty, take the first part, find all connected parts,
@@ -311,9 +318,9 @@ void PhysicsAssemblyImpl::syncPartProperties() {
         intf.GetPositionAndRotation(bodyId, jPos, jRot);
     }
     CFrame bodyFrame = CFrame(convert<Vector3>(jPos), convert<glm::quat>(jRot));
-    Vector3 rotVelocity = convert<Vector3>(
-        intf.GetAngularVelocity(bodyId)); // TODO: (tgr) double check that this
-                                          // uses the right units (ie deg/rad)
+    Vector3 rotVelocity = convert<Vector3>(intf.GetAngularVelocity(
+                bodyId)); // TODO: (tgr) double check that this
+                          // uses the right units (ie deg/rad)
 
     for (auto& [part, localFrame] : offsets) {
         // TODO: (tgr) fire update signals
@@ -321,7 +328,7 @@ void PhysicsAssemblyImpl::syncPartProperties() {
         part->cframe = partFrame;
         part->rotVelocity = rotVelocity;
         part->velocity = convert<Vector3>(intf.GetPointVelocity(
-            bodyId, convert<JPH::Vec3>(partFrame.Position())));
+                    bodyId, convert<JPH::Vec3>(partFrame.Position())));
     }
 }
 
@@ -347,16 +354,16 @@ CFrame PhysicsAssemblyImpl::cframe() {
 }
 
 static const JPH::EAllowedDOFs lockedDof =
-    JPH::EAllowedDOFs::TranslationX | JPH::EAllowedDOFs::TranslationY |
-    JPH::EAllowedDOFs::TranslationZ | JPH::EAllowedDOFs::RotationY;
+            JPH::EAllowedDOFs::TranslationX | JPH::EAllowedDOFs::TranslationY |
+            JPH::EAllowedDOFs::TranslationZ | JPH::EAllowedDOFs::RotationY;
 
 void PhysicsAssemblyImpl::setKeepUpright(bool upright) {
     JPH::BodyLockWrite lock(_world->system()->GetBodyLockInterface(), bodyId);
 
     auto& body = lock.GetBody();
     body.GetMotionProperties()->SetMassProperties(
-        upright ? lockedDof : JPH::EAllowedDOFs::All,
-        body.GetShape()->GetMassProperties());
+                upright ? lockedDof : JPH::EAllowedDOFs::All,
+                body.GetShape()->GetMassProperties());
 }
 
 bool PhysicsAssemblyImpl::keepUpright() {

@@ -91,8 +91,7 @@ public:
         return !heldConnection.expired() && heldConnection.lock()->Connected();
     }
     inline void Disconnect() {
-        if (!heldConnection.expired())
-            heldConnection.lock()->Disconnect();
+        if (!heldConnection.expired()) heldConnection.lock()->Disconnect();
     }
 };
 
@@ -115,8 +114,7 @@ public:
     SignalConnectionRef
     Connect(std::function<void(std::vector<Value>)> callback);
     SignalConnectionRef Connect(lua_State*);
-    SignalConnectionRef
-    Once(std::function<void(std::vector<Value>)> callback);
+    SignalConnectionRef Once(std::function<void(std::vector<Value>)> callback);
     SignalConnectionRef Once(lua_State*);
     int Wait(lua_State*);
 };

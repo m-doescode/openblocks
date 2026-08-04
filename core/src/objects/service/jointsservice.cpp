@@ -9,14 +9,14 @@ INSTANCE_IMPL(JointsService)
 
 InstanceType JointsService::__buildType() {
     return make_instance_type<JointsService>(
-        "JointsService", INSTANCE_HIDDEN | INSTANCE_NOTCREATABLE | INSTANCE_SERVICE);
+                "JointsService",
+                INSTANCE_HIDDEN | INSTANCE_NOTCREATABLE | INSTANCE_SERVICE);
 }
 
 JointsService::~JointsService() = default;
 
 void JointsService::InitService() {
-    if (initialized)
-        return;
+    if (initialized) return;
     initialized = true;
 
     // Clear children before any new joints are added
@@ -26,8 +26,7 @@ void JointsService::InitService() {
 }
 
 nullable std::shared_ptr<Workspace> JointsService::jointWorkspace() {
-    if (!dataModel())
-        return nullptr;
+    if (!dataModel()) return nullptr;
 
     return dataModel()->FindService<Workspace>();
 }

@@ -12,7 +12,7 @@
 public:                                                                        \
     static const TypeDesc TYPE;                                                \
     virtual void PushLuaValue(lua_State*) const;                               \
-    static result<Value, LuaCastError> FromLuaValue(lua_State*, int idx);    \
+    static result<Value, LuaCastError> FromLuaValue(lua_State*, int idx);      \
                                                                                \
 private:
 
@@ -29,14 +29,14 @@ struct TypeMeta;
 
 typedef std::function<void(Value, pugi::xml_node)> Serialize;
 typedef std::function<result<Value, DataParseError>(pugi::xml_node,
-                                                      const TypeMeta)>
-    Deserialize;
+                                                    const TypeMeta)>
+            Deserialize;
 typedef std::function<std::string(Value)> ToString;
 typedef std::function<result<Value, DataParseError>(std::string,
-                                                      const TypeMeta)>
-    FromString;
+                                                    const TypeMeta)>
+            FromString;
 typedef std::function<result<Value, LuaCastError>(lua_State*, int idx)>
-    FromLuaValue;
+            FromLuaValue;
 typedef std::function<void(Value self, lua_State*)> PushLuaValue;
 
 // Describes a concrete type

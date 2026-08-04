@@ -11,7 +11,8 @@
 INSTANCE_IMPL(Weld)
 
 InstanceType Weld::__buildType() {
-    return make_instance_type<Weld, JointInstance>("Weld", set_explorer_icon("weld"));
+    return make_instance_type<Weld, JointInstance>("Weld",
+                                                   set_explorer_icon("weld"));
 }
 
 Weld::~Weld() {}
@@ -27,6 +28,7 @@ void Weld::buildJoint() {
 
     // TODO: (tgr) Physics refactor
     // PhysFixedJointInfo jointInfo(c0, c1);
-    // this->joint = workspace->CreateJoint(jointInfo, part0.lock(), part1.lock());
+    // this->joint = workspace->CreateJoint(jointInfo, part0.lock(),
+    // part1.lock());
     jointWorkspace = workspace;
 }

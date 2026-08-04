@@ -5,8 +5,8 @@
 #include <pugixml.hpp>
 
 #include "color3.h"
-#include "types/value.h"
 #include "error/data.h"
+#include "types/value.h"
 
 Color3::Color3() {};
 Color3::Color3(float r, float g, float b)

@@ -61,8 +61,8 @@ void logQtMessage(QtMsgType type, const QMessageLogContext& context,
     // Logger::log("[Qt] " + msg.toStdString(),
     // QT_MESSAGE_TYPE_TO_LOG_LEVEL[type]);
     Logger::LogLevel logLevel = type == QtMsgType::QtFatalMsg
-                                    ? Logger::LogLevel::FATAL_ERROR
-                                    : Logger::LogLevel::DEBUG;
+                                            ? Logger::LogLevel::FATAL_ERROR
+                                            : Logger::LogLevel::DEBUG;
     Logger::log("[Qt] " + msg.toStdString(), logLevel);
 
     // if (defaultMessageHandler) defaultMessageHandler(type, context, msg);
@@ -83,14 +83,15 @@ MainWindow::MainWindow(QWidget* parent)
     setMouseTracking(true);
 
     setWindowTitle(QString() + "Openblocks Editor " + BUILD_VERSION);
-    setWindowIcon(QIcon(QString::fromStdString(resolveAssetPath("assets/icons/editor.png"))));
+    setWindowIcon(QIcon(QString::fromStdString(
+                resolveAssetPath("assets/icons/editor.png"))));
 
     ui->actionRedo->setShortcuts(
-        {QKeySequence("Ctrl+Shift+Z"), QKeySequence("Ctrl+Y")});
+                { QKeySequence("Ctrl+Shift+Z"), QKeySequence("Ctrl+Y") });
 
-    QIcon::setThemeSearchPaths(
-        QIcon::themeSearchPaths() +
-        QStringList{QString::fromStdString(resolveAssetPath("assets/icons"))});
+    QIcon::setThemeSearchPaths(QIcon::themeSearchPaths() +
+                               QStringList{ QString::fromStdString(
+                                           resolveAssetPath("assets/icons")) });
 
 // Force theme under windows
 #ifdef _WIN32
@@ -118,8 +119,7 @@ MainWindow::MainWindow(QWidget* parent)
     refreshRecentsMenu();
     for (QObject* child : ui->fileTools->children()) {
         if (auto toolButton = dynamic_cast<QToolButton*>(child)) {
-            if (toolButton->defaultAction() != ui->actionOpen)
-                continue;
+            if (toolButton->defaultAction() != ui->actionOpen) continue;
 
             // https://stackoverflow.com/a/12283957/16255372
             // https://stackoverflow.com/a/5365184/16255372
@@ -132,11 +132,11 @@ MainWindow::MainWindow(QWidget* parent)
     // Add open recents dropdown to file menu
     auto actions = ui->menuFile->actions();
     for (int i = 0; i < actions.size(); i++) {
-        if (actions[i] != ui->actionOpen)
-            continue;
+        if (actions[i] != ui->actionOpen) continue;
 
-        ui->menuFile->insertMenu(
-            (i + 1) < actions.size() ? actions[i + 1] : nullptr, recentsMenu);
+        ui->menuFile->insertMenu((i + 1) < actions.size() ? actions[i + 1]
+                                                          : nullptr,
+                                 recentsMenu);
     }
 
     // ui->explorerView->Init(ui);
@@ -185,16 +185,15 @@ void MainWindow::closeEvent(QCloseEvent* evt) {
     msgBox.setDefaultButton(QMessageBox::Save);
     int result = msgBox.exec();
 
-    if (result == QMessageBox::Cancel)
-        return evt->ignore();
+    if (result == QMessageBox::Cancel) return evt->ignore();
     if (result == QMessageBox::Save) {
         std::optional<std::string> path;
         if (!gDataModel->HasFile()) {
             path = openFileDialog(
-                "Openblocks Level (*.obl)", ".obl", QFileDialog::AcceptSave,
-                QString::fromStdString("Save " + gDataModel->name));
-            if (!path || path == "")
-                return evt->ignore();
+                        "Openblocks Level (*.obl)", ".obl",
+                        QFileDialog::AcceptSave,
+                        QString::fromStdString("Save " + gDataModel->name));
+            if (!path || path == "") return evt->ignore();
         }
 
         gDataModel->SaveToFile(path);
@@ -203,8 +202,7 @@ void MainWindow::closeEvent(QCloseEvent* evt) {
 }
 
 void MainWindow::refreshRecentsMenu() {
-    if (!recentsMenu)
-        recentsMenu = new QMenu();
+    if (!recentsMenu) recentsMenu = new QMenu();
 
     recentsMenu->setTitle("Open Recent");
     recentsMenu->setIcon(QIcon::fromTheme("document-open-recent"));
@@ -235,15 +233,15 @@ void MainWindow::refreshRecentsMenu() {
 
         connect(itemAction, &QAction::triggered, [item, this] {
             if (!QFile::exists(item)) {
-                QMessageBox::warning(
-                    this, "File not found",
-                    "The file '" + item +
-                        "' could not longer be found at that location.");
+                QMessageBox::warning(this, "File not found",
+                                     "The file '" + item +
+                                                 "' could not longer be found "
+                                                 "at that location.");
                 return;
             }
 
             std::shared_ptr<DataModel> newModel =
-                DataModel::LoadFromFile(item.toStdString());
+                        DataModel::LoadFromFile(item.toStdString());
             editModeDataModel = newModel;
             gDataModel = newModel;
             newModel->Init();
@@ -366,20 +364,20 @@ void MainWindow::connectActionHandlers() {
     ui->actionGridSnap1->setChecked(true);
     snappingMode = GridSnappingMode::SNAP_1_STUD;
 
-    connect(
-        ui->actionToggleEditSounds, &QAction::triggered, this, [&](bool state) {
-            editSoundEffects = state;
-            ui->actionToggleEditSounds->setIcon(QIcon::fromTheme(
-                editSoundEffects ? "audio-volume-high" : "audio-volume-muted"));
-        });
+    connect(ui->actionToggleEditSounds, &QAction::triggered, this,
+            [&](bool state) {
+                editSoundEffects = state;
+                ui->actionToggleEditSounds->setIcon(QIcon::fromTheme(
+                            editSoundEffects ? "audio-volume-high"
+                                             : "audio-volume-muted"));
+            });
     ui->actionToggleEditSounds->setChecked(true);
 
     connect(ui->actionRunSimulation, &QAction::triggered, this, [&]() {
         RunState prevState = placeDocument->runState();
         placeDocument->setRunState(RUN_RUNNING);
 
-        if (prevState == RUN_STOPPED)
-            ui->explorerView->updateRoot(gDataModel);
+        if (prevState == RUN_STOPPED) ui->explorerView->updateRoot(gDataModel);
         updateToolbars();
     });
 
@@ -423,16 +421,15 @@ void MainWindow::connectActionHandlers() {
         msgBox.setDefaultButton(QMessageBox::Save);
         int result = msgBox.exec();
 
-        if (result == QMessageBox::Cancel)
-            return;
+        if (result == QMessageBox::Cancel) return;
         if (result == QMessageBox::Save) {
             std::optional<std::string> path;
             if (!gDataModel->HasFile()) {
                 path = openFileDialog(
-                    "Openblocks Level (*.obl)", ".obl", QFileDialog::AcceptSave,
-                    QString::fromStdString("Save " + gDataModel->name));
-                if (!path || path == "")
-                    return;
+                            "Openblocks Level (*.obl)", ".obl",
+                            QFileDialog::AcceptSave,
+                            QString::fromStdString("Save " + gDataModel->name));
+                if (!path || path == "") return;
             }
 
             gDataModel->SaveToFile(path);
@@ -458,14 +455,15 @@ void MainWindow::connectActionHandlers() {
 
         // Baseplate
         gWorkspace()->AddChild(
-            placeDocument->placeWidget->lastPart = Part::New({
-                .position = glm::vec3(0, -5, 0),
-                .rotation = glm::vec3(0),
-                .size = glm::vec3(512, 1.2, 512),
-                .color = glm::vec3(0.388235, 0.372549, 0.384314),
-                .anchored = true,
-                .locked = true,
-            }));
+                    placeDocument->placeWidget->lastPart = Part::New({
+                                .position = glm::vec3(0, -5, 0),
+                                .rotation = glm::vec3(0),
+                                .size = glm::vec3(512, 1.2, 512),
+                                .color = glm::vec3(0.388235, 0.372549,
+                                                   0.384314),
+                                .anchored = true,
+                                .locked = true,
+                    }));
         placeDocument->placeWidget->lastPart->name = "Baseplate";
         // TODO: (tgr) Physics refactor (sync)
         //         gWorkspace()->SyncPartPhysics(placeDocument->placeWidget->lastPart);
@@ -475,41 +473,40 @@ void MainWindow::connectActionHandlers() {
         std::optional<std::string> path;
         if (!editModeDataModel->HasFile()) {
             path = openFileDialog(
-                "Openblocks Level (*.obl)", ".obl", QFileDialog::AcceptSave,
-                QString::fromStdString("Save " + editModeDataModel->name));
-            if (!path || path == "")
-                return;
+                        "Openblocks Level (*.obl)", ".obl",
+                        QFileDialog::AcceptSave,
+                        QString::fromStdString("Save " +
+                                               editModeDataModel->name));
+            if (!path || path == "") return;
         }
 
         editModeDataModel->SaveToFile(path);
-        if (path)
-            pushRecentFile(QString::fromStdString(path.value()));
+        if (path) pushRecentFile(QString::fromStdString(path.value()));
     });
 
     connect(ui->actionSaveAs, &QAction::triggered, this, [&]() {
         std::optional<std::string> path = openFileDialog(
-            "Openblocks Level (*.obl)", ".obl", QFileDialog::AcceptSave,
-            QString::fromStdString("Save as " + editModeDataModel->name));
-        if (!path || path == "")
-            return;
+                    "Openblocks Level (*.obl)", ".obl", QFileDialog::AcceptSave,
+                    QString::fromStdString("Save as " +
+                                           editModeDataModel->name));
+        if (!path || path == "") return;
 
         editModeDataModel->SaveToFile(path);
-        if (path)
-            pushRecentFile(QString::fromStdString(path.value()));
+        if (path) pushRecentFile(QString::fromStdString(path.value()));
     });
 
     connect(ui->actionOpen, &QAction::triggered, this, [&]() {
-        std::optional<std::string> path = openFileDialog(
-            "Openblocks Level (*.obl)", ".obl", QFileDialog::AcceptOpen);
-        if (!path || path == "")
-            return;
+        std::optional<std::string> path =
+                    openFileDialog("Openblocks Level (*.obl)", ".obl",
+                                   QFileDialog::AcceptOpen);
+        if (!path || path == "") return;
 
         // // See TODO: Also remove this (the reaso
         // ui->mainWidget->lastPart = Part::New();
 
         // simulationInit();
         std::shared_ptr<DataModel> newModel =
-            DataModel::LoadFromFile(path.value());
+                    DataModel::LoadFromFile(path.value());
         editModeDataModel = newModel;
         gDataModel = newModel;
         newModel->Init();
@@ -519,33 +516,31 @@ void MainWindow::connectActionHandlers() {
         placeDocument->setRunState(RUN_STOPPED);
         undoManager.Reset();
         updateToolbars();
-        if (path)
-            pushRecentFile(QString::fromStdString(path.value()));
+        if (path) pushRecentFile(QString::fromStdString(path.value()));
     });
 
     connect(ui->actionDelete, &QAction::triggered, this, [&]() {
         UndoState historyState;
         std::shared_ptr<Selection> selection =
-            gDataModel->GetService<Selection>();
+                    gDataModel->GetService<Selection>();
         for (std::weak_ptr<Instance> inst : selection->Get()) {
-            if (inst.expired())
-                continue;
+            if (inst.expired()) continue;
             historyState.push_back(UndoStateInstanceRemoved{
-                inst.lock(), inst.lock()->GetParent()});
+                        inst.lock(), inst.lock()->GetParent() });
             inst.lock()->SetParent(nullptr);
         }
         selection->Set({});
-        historyState.push_back(UndoStateSelectionChanged{selection->Get(), {}});
+        historyState.push_back(
+                    UndoStateSelectionChanged{ selection->Get(), {} });
         undoManager.PushState(historyState);
     });
 
     connect(ui->actionCopy, &QAction::triggered, this, [&]() {
         pugi::xml_document rootDoc;
         std::shared_ptr<Selection> selection =
-            gDataModel->GetService<Selection>();
+                    gDataModel->GetService<Selection>();
         for (std::weak_ptr<Instance> inst : selection->Get()) {
-            if (inst.expired())
-                continue;
+            if (inst.expired()) continue;
             inst.lock()->Serialize(rootDoc);
         }
 
@@ -562,17 +557,17 @@ void MainWindow::connectActionHandlers() {
         UndoState historyState;
         pugi::xml_document rootDoc;
         std::shared_ptr<Selection> selection =
-            gDataModel->GetService<Selection>();
+                    gDataModel->GetService<Selection>();
         for (std::weak_ptr<Instance> inst : selection->Get()) {
-            if (inst.expired())
-                continue;
+            if (inst.expired()) continue;
             historyState.push_back(UndoStateInstanceRemoved{
-                inst.lock(), inst.lock()->GetParent()});
+                        inst.lock(), inst.lock()->GetParent() });
             inst.lock()->Serialize(rootDoc);
             inst.lock()->SetParent(nullptr);
         }
         selection->Set({});
-        historyState.push_back(UndoStateSelectionChanged{selection->Get(), {}});
+        historyState.push_back(
+                    UndoStateSelectionChanged{ selection->Get(), {} });
         undoManager.PushState(historyState);
 
         std::ostringstream encoded;
@@ -587,8 +582,7 @@ void MainWindow::connectActionHandlers() {
     connect(ui->actionPaste, &QAction::triggered, this, [&]() {
         UndoState historyState;
         const QMimeData* mimeData = QApplication::clipboard()->mimeData();
-        if (!mimeData || !mimeData->hasFormat("application/xml"))
-            return;
+        if (!mimeData || !mimeData->hasFormat("application/xml")) return;
         QByteArray bytes = mimeData->data("application/xml");
         std::string encoded = bytes.toStdString();
 
@@ -597,13 +591,13 @@ void MainWindow::connectActionHandlers() {
 
         for (pugi::xml_node instNode : rootDoc.children()) {
             result<std::shared_ptr<Instance>, NoSuchInstance> inst =
-                Instance::Deserialize(instNode);
+                        Instance::Deserialize(instNode);
             if (!inst) {
                 inst.logError();
                 continue;
             }
-            historyState.push_back(
-                UndoStateInstanceCreated{inst.expect(), gWorkspace()});
+            historyState.push_back(UndoStateInstanceCreated{ inst.expect(),
+                                                             gWorkspace() });
             gWorkspace()->AddChild(inst.expect());
         }
 
@@ -613,15 +607,13 @@ void MainWindow::connectActionHandlers() {
     connect(ui->actionPasteInto, &QAction::triggered, this, [&]() {
         UndoState historyState;
         std::shared_ptr<Selection> selection =
-            gDataModel->GetService<Selection>();
-        if (selection->Get().size() != 1)
-            return;
+                    gDataModel->GetService<Selection>();
+        if (selection->Get().size() != 1) return;
 
         std::shared_ptr<Instance> selectedParent = selection->Get()[0];
 
         const QMimeData* mimeData = QApplication::clipboard()->mimeData();
-        if (!mimeData || !mimeData->hasFormat("application/xml"))
-            return;
+        if (!mimeData || !mimeData->hasFormat("application/xml")) return;
         QByteArray bytes = mimeData->data("application/xml");
         std::string encoded = bytes.toStdString();
 
@@ -630,13 +622,13 @@ void MainWindow::connectActionHandlers() {
 
         for (pugi::xml_node instNode : rootDoc.children()) {
             result<std::shared_ptr<Instance>, NoSuchInstance> inst =
-                Instance::Deserialize(instNode);
+                        Instance::Deserialize(instNode);
             if (!inst) {
                 inst.logError();
                 continue;
             }
-            historyState.push_back(
-                UndoStateInstanceCreated{inst.expect(), selectedParent});
+            historyState.push_back(UndoStateInstanceCreated{ inst.expect(),
+                                                             selectedParent });
             selectedParent->AddChild(inst.expect());
         }
 
@@ -650,31 +642,29 @@ void MainWindow::connectActionHandlers() {
 
         bool done = false;
         std::shared_ptr<Selection> selection =
-            gDataModel->GetService<Selection>();
+                    gDataModel->GetService<Selection>();
         for (auto object : selection->Get()) {
             if (!firstParent && object->GetParent() != nullptr)
                 firstParent = object->GetParent();
             historyState.push_back(UndoStateInstanceReparented{
-                object, object->GetParent(), model});
+                        object, object->GetParent(), model });
             object->SetParent(model);
             done = true;
         }
 
-        if (!done)
-            return;
+        if (!done) return;
 
         // Technically not how it works in the actual studio, but it's not an
         // API-breaking change and I think this implementation is more useful so
         // I'm sticking with it
-        if (firstParent == nullptr)
-            firstParent = gWorkspace();
-        historyState.push_back(UndoStateInstanceCreated{model, firstParent});
+        if (firstParent == nullptr) firstParent = gWorkspace();
+        historyState.push_back(UndoStateInstanceCreated{ model, firstParent });
         model->SetParent(firstParent);
 
         historyState.push_back(
-            UndoStateSelectionChanged{selection->Get(), {model}});
+                    UndoStateSelectionChanged{ selection->Get(), { model } });
         undoManager.PushState(historyState);
-        selection->Set({model});
+        selection->Set({ model });
         playSound("./assets/excluded/electronicpingshort.wav");
     });
 
@@ -684,7 +674,7 @@ void MainWindow::connectActionHandlers() {
 
         bool done = false;
         std::shared_ptr<Selection> selection =
-            gDataModel->GetService<Selection>();
+                    gDataModel->GetService<Selection>();
         for (auto model : selection->Get()) {
             // Not a model, skip
             if (!model->IsA<Model>()) {
@@ -695,31 +685,30 @@ void MainWindow::connectActionHandlers() {
 
             for (auto object : model->GetChildren()) {
                 historyState.push_back(UndoStateInstanceReparented{
-                    object, object->GetParent(), model->GetParent()});
+                            object, object->GetParent(), model->GetParent() });
                 object->SetParent(model->GetParent());
                 newSelection.push_back(object);
             }
 
             historyState.push_back(
-                UndoStateInstanceRemoved{model, model->GetParent()});
+                        UndoStateInstanceRemoved{ model, model->GetParent() });
             model->SetParent(nullptr);
         }
 
-        if (!done)
-            return;
+        if (!done) return;
 
-        historyState.push_back(
-            UndoStateSelectionChanged{selection->Get(), newSelection});
+        historyState.push_back(UndoStateSelectionChanged{ selection->Get(),
+                                                          newSelection });
         undoManager.PushState(historyState);
         selection->Set(newSelection);
         playSound("./assets/excluded/electronicpingshort.wav");
     });
 
     connect(ui->actionSaveModel, &QAction::triggered, this, [&]() {
-        std::optional<std::string> path = openFileDialog(
-            "Openblocks Model (*.obm)", ".obm", QFileDialog::AcceptSave);
-        if (!path)
-            return;
+        std::optional<std::string> path =
+                    openFileDialog("Openblocks Model (*.obm)", ".obm",
+                                   QFileDialog::AcceptSave);
+        if (!path) return;
         std::ofstream outStream(path.value());
 
         // Serialized XML for exporting
@@ -727,10 +716,9 @@ void MainWindow::connectActionHandlers() {
         pugi::xml_node modelRoot = modelDoc.append_child("openblocks");
 
         std::shared_ptr<Selection> selection =
-            gDataModel->GetService<Selection>();
+                    gDataModel->GetService<Selection>();
         for (std::weak_ptr<Instance> inst : selection->Get()) {
-            if (inst.expired())
-                continue;
+            if (inst.expired()) continue;
             inst.lock()->Serialize(modelRoot);
         }
 
@@ -740,15 +728,14 @@ void MainWindow::connectActionHandlers() {
     connect(ui->actionInsertModel, &QAction::triggered, this, [&]() {
         UndoState historyState;
         std::shared_ptr<Selection> selection =
-            gDataModel->GetService<Selection>();
-        if (selection->Get().size() != 1)
-            return;
+                    gDataModel->GetService<Selection>();
+        if (selection->Get().size() != 1) return;
         std::shared_ptr<Instance> selectedParent = selection->Get()[0];
 
-        std::optional<std::string> path = openFileDialog(
-            "Openblocks Model (*.obm)", ".obm", QFileDialog::AcceptOpen);
-        if (!path)
-            return;
+        std::optional<std::string> path =
+                    openFileDialog("Openblocks Model (*.obm)", ".obm",
+                                   QFileDialog::AcceptOpen);
+        if (!path) return;
         std::ifstream inStream(path.value());
 
         pugi::xml_document modelDoc;
@@ -757,13 +744,13 @@ void MainWindow::connectActionHandlers() {
         for (pugi::xml_node instNode :
              modelDoc.child("openblocks").children("Item")) {
             result<std::shared_ptr<Instance>, NoSuchInstance> inst =
-                Instance::Deserialize(instNode);
+                        Instance::Deserialize(instNode);
             if (!inst) {
                 inst.logError();
                 continue;
             }
-            historyState.push_back(
-                UndoStateInstanceCreated{inst.expect(), selectedParent});
+            historyState.push_back(UndoStateInstanceCreated{ inst.expect(),
+                                                             selectedParent });
             selectedParent->AddChild(inst.expect());
         }
     });
@@ -793,16 +780,15 @@ void MainWindow::openFile(std::string path) {
     msgBox.setDefaultButton(QMessageBox::Save);
     int result = msgBox.exec();
 
-    if (result == QMessageBox::Cancel)
-        return;
+    if (result == QMessageBox::Cancel) return;
     if (result == QMessageBox::Save) {
         std::optional<std::string> path;
         if (!gDataModel->HasFile()) {
             path = openFileDialog(
-                "Openblocks Level (*.obl)", ".obl", QFileDialog::AcceptSave,
-                QString::fromStdString("Save " + gDataModel->name));
-            if (!path || path == "")
-                return;
+                        "Openblocks Level (*.obl)", ".obl",
+                        QFileDialog::AcceptSave,
+                        QString::fromStdString("Save " + gDataModel->name));
+            if (!path || path == "") return;
         }
 
         gDataModel->SaveToFile(path);
@@ -849,18 +835,18 @@ void MainWindow::updateToolbars() {
                                       GridSnappingMode::SNAP_OFF);
 
     editorToolHandles.worldMode =
-        (selectedTool == TOOL_SCALE || selectedTool == TOOL_ROTATE)
-            ? false
-            : worldSpaceTransforms;
+                (selectedTool == TOOL_SCALE || selectedTool == TOOL_ROTATE)
+                            ? false
+                            : worldSpaceTransforms;
     editorToolHandles.nixAxes = selectedTool == TOOL_ROTATE;
 
     editorToolHandles.active =
-        selectedTool > TOOL_SELECT && selectedTool < TOOL_INTERACT;
+                selectedTool > TOOL_SELECT && selectedTool < TOOL_INTERACT;
     editorToolHandles.handlesType =
-        selectedTool == TOOL_MOVE     ? HandlesType::MoveHandles
-        : selectedTool == TOOL_SCALE  ? HandlesType::ScaleHandles
-        : selectedTool == TOOL_ROTATE ? HandlesType::RotateHandles
-                                      : HandlesType::ScaleHandles;
+                selectedTool == TOOL_MOVE     ? HandlesType::MoveHandles
+                : selectedTool == TOOL_SCALE  ? HandlesType::ScaleHandles
+                : selectedTool == TOOL_ROTATE ? HandlesType::RotateHandles
+                                              : HandlesType::ScaleHandles;
 
     ui->actionRunSimulation->setEnabled(placeDocument->runState() !=
                                         RUN_RUNNING);
@@ -882,13 +868,11 @@ std::optional<std::string>
 MainWindow::openFileDialog(QString filter, QString defaultExtension,
                            QFileDialog::AcceptMode acceptMode, QString title) {
     QFileDialog dialog(this);
-    if (title != "")
-        dialog.setWindowTitle(title);
-    dialog.setNameFilters(QStringList{filter, "All Files (*)"});
+    if (title != "") dialog.setWindowTitle(title);
+    dialog.setNameFilters(QStringList{ filter, "All Files (*)" });
     dialog.setDefaultSuffix(defaultExtension);
     dialog.setAcceptMode(acceptMode);
-    if (!dialog.exec())
-        return std::nullopt;
+    if (!dialog.exec()) return std::nullopt;
 
     return dialog.selectedFiles().front().toStdString();
 }
@@ -896,11 +880,9 @@ MainWindow::openFileDialog(QString filter, QString defaultExtension,
 ScriptDocument* MainWindow::findScriptWindow(std::shared_ptr<Script> script) {
     for (QMdiSubWindow* window : ui->mdiArea->subWindowList()) {
         ScriptDocument* doc = dynamic_cast<ScriptDocument*>(window);
-        if (doc == nullptr)
-            continue;
+        if (doc == nullptr) continue;
 
-        if (doc->getScript() == script)
-            return doc;
+        if (doc->getScript() == script) return doc;
     }
     return nullptr;
 }
@@ -911,15 +893,13 @@ void MainWindow::openScriptDocument(std::shared_ptr<Script> script, int line) {
     if (doc != nullptr) {
         ui->mdiArea->setActiveSubWindow(doc);
         doc->setFocus();
-        if (line > -1)
-            doc->moveCursor(line);
+        if (line > -1) doc->moveCursor(line);
         return;
     }
 
     doc = new ScriptDocument(script);
     doc->setAttribute(Qt::WA_DeleteOnClose, true);
-    if (line > -1)
-        doc->moveCursor(line);
+    if (line > -1) doc->moveCursor(line);
     ui->mdiArea->addSubWindow(doc);
     ui->mdiArea->setActiveSubWindow(doc);
     doc->showMaximized();
@@ -928,8 +908,7 @@ void MainWindow::openScriptDocument(std::shared_ptr<Script> script, int line) {
 
 void MainWindow::closeScriptDocument(std::shared_ptr<Script> script) {
     ScriptDocument* doc = findScriptWindow(script);
-    if (doc == nullptr)
-        return; // Script is not open
+    if (doc == nullptr) return; // Script is not open
     ui->mdiArea->removeSubWindow(doc);
     ui->mdiArea->activeSubWindow()->showMaximized();
     doc->deleteLater();

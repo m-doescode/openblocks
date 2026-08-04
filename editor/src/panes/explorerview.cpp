@@ -17,8 +17,8 @@
 
 ExplorerView::ExplorerView(QWidget* parent)
     : QTreeView(parent),
-      model(
-          ExplorerModel(std::dynamic_pointer_cast<Instance>(gDataModel), this)),
+      model(ExplorerModel(std::dynamic_pointer_cast<Instance>(gDataModel),
+                          this)),
       contextMenu(this) {
 
     this->setModel(&model);
@@ -43,41 +43,42 @@ ExplorerView::ExplorerView(QWidget* parent)
                 contextMenu.exec(this->viewport()->mapToGlobal(point));
             });
 
-    connect(
-        selectionModel(), &QItemSelectionModel::selectionChanged, this,
-        [&](const QItemSelection& selected, const QItemSelection& deselected) {
-            // Simple, good old debounce.
-            if (handlingSelectionUpdate)
-                return;
+    connect(selectionModel(), &QItemSelectionModel::selectionChanged, this,
+            [&](const QItemSelection& selected,
+                const QItemSelection& deselected) {
+                // Simple, good old debounce.
+                if (handlingSelectionUpdate) return;
 
-            std::vector<std::shared_ptr<Instance>> selectedInstances;
-            selectedInstances.reserve(
-                selectedIndexes().count()); // This doesn't reserve everything,
-                                            // but should enhance things anyway
+                std::vector<std::shared_ptr<Instance>> selectedInstances;
+                selectedInstances.reserve(
+                            selectedIndexes()
+                                        .count()); // This doesn't reserve
+                                                   // everything, but should
+                                                   // enhance things anyway
 
-            for (auto index : selectedIndexes()) {
-                selectedInstances.push_back(
-                    reinterpret_cast<Instance*>(index.internalPointer())
-                        ->shared_from_this());
-            }
+                for (auto index : selectedIndexes()) {
+                    selectedInstances.push_back(
+                                reinterpret_cast<Instance*>(
+                                            index.internalPointer())
+                                            ->shared_from_this());
+                }
 
-            std::shared_ptr<Selection> selection =
-                gDataModel->GetService<Selection>();
-            selection->Set(selectedInstances);
-        });
+                std::shared_ptr<Selection> selection =
+                            gDataModel->GetService<Selection>();
+                selection->Set(selectedInstances);
+            });
 }
 
 void ExplorerView::setSelectedObjects(
-    std::vector<std::shared_ptr<Instance>> selection) {
+            std::vector<std::shared_ptr<Instance>> selection) {
     handlingSelectionUpdate = true;
 
     this->clearSelection();
     for (std::weak_ptr<Instance> inst : selection) {
-        if (inst.expired())
-            continue;
+        if (inst.expired()) continue;
         QModelIndex index = this->model.ObjectToIndex(inst.lock());
         this->selectionModel()->select(
-            index, QItemSelectionModel::SelectionFlag::Select);
+                    index, QItemSelectionModel::SelectionFlag::Select);
     }
 
     handlingSelectionUpdate = false;
@@ -96,8 +97,7 @@ void ExplorerView::keyPressEvent(QKeyEvent* event) {
 void ExplorerView::mouseDoubleClickEvent(QMouseEvent* event) {
     QModelIndex index = indexAt(event->pos());
     std::shared_ptr<Instance> inst = model.fromIndex(index);
-    if (!inst->IsA<Script>())
-        return QTreeView::mouseDoubleClickEvent(event);
+    if (!inst->IsA<Script>()) return QTreeView::mouseDoubleClickEvent(event);
 
     MainWindow* mainWnd = dynamic_cast<MainWindow*>(window());
     mainWnd->openScriptDocument(inst->CastTo<Script>().expect());
@@ -125,19 +125,19 @@ void ExplorerView::buildContextMenu() {
             !type->constructor)
             continue;
 
-        QAction* instAction = new QAction(
-            model.iconOf(*type), QString::fromStdString(type->className));
+        QAction* instAction =
+                    new QAction(model.iconOf(*type),
+                                QString::fromStdString(type->className));
         insertObjectMenu->addAction(instAction);
         connect(instAction, &QAction::triggered, this, [&]() {
             std::shared_ptr<Selection> selection =
-                gDataModel->GetService<Selection>();
-            if (selection->Get().size() == 0)
-                return;
+                        gDataModel->GetService<Selection>();
+            if (selection->Get().size() == 0) return;
             std::shared_ptr<Instance> instParent = selection->Get()[0];
             std::shared_ptr<Instance> newInst = type->constructor.value()();
             newInst->SetParent(instParent);
             M_mainWindow->undoManager.PushState(
-                {UndoStateInstanceCreated{newInst, instParent}});
+                        { UndoStateInstanceCreated{ newInst, instParent } });
         });
     }
 }

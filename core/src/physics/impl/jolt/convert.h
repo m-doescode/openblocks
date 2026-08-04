@@ -38,7 +38,7 @@ template <> inline JPH::Quat convert<JPH::Quat>(glm::quat quat) {
 }
 
 template <> inline CFrame convert<CFrame>(JPH::Quat quat) {
-    return CFrame({0,0,0}, convert<glm::quat>(quat));
+    return CFrame({ 0, 0, 0 }, convert<glm::quat>(quat));
 }
 
 template <> inline JPH::Quat convert<JPH::Quat>(CFrame cframe) {

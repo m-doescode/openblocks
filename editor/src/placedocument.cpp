@@ -71,23 +71,25 @@ void PlaceDocument::setRunState(RunState newState) {
 }
 
 void PlaceDocument::updateSelectionListeners(
-    std::shared_ptr<Selection> selection) {
+            std::shared_ptr<Selection> selection) {
     MainWindow* mainWnd = dynamic_cast<MainWindow*>(window());
 
     if (!selectionConnection.expired())
         selectionConnection.lock()->Disconnect();
 
     selectionConnection = selection->SelectionChanged->Connect(
-        [selection, mainWnd](std::vector<Value> _) {
-            // Update properties
-            if (selection->Get().size() != 1)
-                mainWnd->ui->propertiesView->setSelected(nullptr);
-            else
-                mainWnd->ui->propertiesView->setSelected(selection->Get()[0]);
+                [selection, mainWnd](std::vector<Value> _) {
+                    // Update properties
+                    if (selection->Get().size() != 1)
+                        mainWnd->ui->propertiesView->setSelected(nullptr);
+                    else
+                        mainWnd->ui->propertiesView->setSelected(
+                                    selection->Get()[0]);
 
-            // Update explorer
-            mainWnd->ui->explorerView->setSelectedObjects(selection->Get());
-        });
+                    // Update explorer
+                    mainWnd->ui->explorerView->setSelectedObjects(
+                                selection->Get());
+                });
 }
 
 void PlaceDocument::closeEvent(QCloseEvent* closeEvent) {
@@ -104,8 +106,7 @@ void PlaceDocument::timerEvent(QTimerEvent* evt) {
     gDataModel->TickServices(_runState == RUN_RUNNING);
     placeWidget->repaint();
     placeWidget->updateCycle();
-    if (_runState != RUN_RUNNING)
-        return;
+    if (_runState != RUN_RUNNING) return;
     gDataModel->GetService<ScriptContext>()->RunSleepingThreads();
     gDataModel->GetService<Workspace>()->PhysicsStep(0.033);
 }
@@ -116,25 +117,26 @@ void PlaceDocument::init() {
 
     std::shared_ptr<BasePart> lastPart;
     // Baseplate
-    gWorkspace()->AddChild(lastPart = Part::New({
-                               .position = glm::vec3(0, -5, 0),
-                               .rotation = glm::vec3(0),
-                               .size = glm::vec3(512, 1.2, 512),
-                               .color = glm::vec3(0.388235, 0.372549, 0.384314),
-                               .anchored = true,
-                               .locked = true,
-                           }));
+    gWorkspace()->AddChild(
+                lastPart = Part::New({
+                            .position = glm::vec3(0, -5, 0),
+                            .rotation = glm::vec3(0),
+                            .size = glm::vec3(512, 1.2, 512),
+                            .color = glm::vec3(0.388235, 0.372549, 0.384314),
+                            .anchored = true,
+                            .locked = true,
+                }));
     lastPart->name = "Baseplate";
     // TODO: (tgr) Physics refactor (sync)
     //     gWorkspace()->SyncPartPhysics(lastPart);
 
     gWorkspace()->AddChild(
-        lastPart = Part::New({
-            .position = glm::vec3(-3.8),
-            .rotation = glm::vec3(0),
-            .size = glm::vec3(4, 1.2, 2),
-            .color = glm::vec3(0.639216f, 0.635294f, 0.647059f),
-        }));
+                lastPart = Part::New({
+                            .position = glm::vec3(-3.8),
+                            .rotation = glm::vec3(0),
+                            .size = glm::vec3(4, 1.2, 2),
+                            .color = glm::vec3(0.639216f, 0.635294f, 0.647059f),
+                }));
     // TODO: (tgr) Physics refactor (sync)
     //     gWorkspace()->SyncPartPhysics(lastPart);
     auto part0 = lastPart;
@@ -151,8 +153,7 @@ void PlaceDocument::dragEnterEvent(QDragEnterEvent* evt) {
 
 void PlaceDocument::dropEvent(QDropEvent* evt) {
     auto urls = evt->mimeData()->urls();
-    if (urls.size() == 0)
-        return;
+    if (urls.size() == 0) return;
     QString fileName = urls[0].toLocalFile();
     MainWindow* mainWnd = dynamic_cast<MainWindow*>(window());
     mainWnd->openFile(fileName.toStdString());

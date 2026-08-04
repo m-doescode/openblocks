@@ -10,5 +10,6 @@ void is_specialized_impl(const _Template<_Args...>&);
 }
 
 template <template <class...> class _Template, class _Type>
-concept is_specialized =
-    requires(const _Type& t) { __detail::is_specialized_impl<_Template>(t); };
+concept is_specialized = requires(const _Type& t) {
+    __detail::is_specialized_impl<_Template>(t);
+};

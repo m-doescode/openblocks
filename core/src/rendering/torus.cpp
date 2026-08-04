@@ -15,10 +15,8 @@ unsigned int torusVAO, torusVBO;
 int lastSize = 0;
 void initTorus(int tubeSides, int ringSides) {
     // Free existing buffer
-    if (torusVAO != 0)
-        glDeleteVertexArrays(1, &torusVAO);
-    if (torusVBO != 0)
-        glDeleteBuffers(1, &torusVBO);
+    if (torusVAO != 0) glDeleteVertexArrays(1, &torusVAO);
+    if (torusVBO != 0) glDeleteBuffers(1, &torusVBO);
 
     lastSize = tubeSides * ringSides;
 
@@ -71,8 +69,7 @@ void genTorusPoint(float* vertex, float outerRadius, float innerRadius,
 void genTorus(float outerRadius, float innerRadius, int tubeSides,
               int ringSides) {
     // Automatically generate VBO ad-hoc
-    if (lastSize != tubeSides * ringSides)
-        initTorus(tubeSides, ringSides);
+    if (lastSize != tubeSides * ringSides) initTorus(tubeSides, ringSides);
 
     float* vertices = new float[(tubeSides * ringSides * 6) * 8];
 

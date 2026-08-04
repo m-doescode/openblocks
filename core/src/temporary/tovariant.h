@@ -22,8 +22,7 @@ std::function<result<Value, E...>(Args...)>
 toVariantGenerator(result<T, E...>(f)(Args...)) {
     return [f](Args... args) -> result<Value, E...> {
         auto result = f(args...);
-        if (result.isSuccess())
-            return (Value)(result.success().value());
+        if (result.isSuccess()) return (Value)(result.success().value());
         return result.error().value();
     };
 }
@@ -33,8 +32,7 @@ std::function<result<Value, E...>(Args..., const TypeMeta)>
 toVariantGeneratorNoMeta(result<T, E...>(f)(Args...)) {
     return [f](Args... args, const TypeMeta) -> result<Value, E...> {
         auto result = f(args...);
-        if (result.isSuccess())
-            return Value::from(result.success().value());
+        if (result.isSuccess()) return Value::from(result.success().value());
         return result.error().value();
     };
 }

@@ -34,9 +34,9 @@ int main() {
     glfwInit();
     glfwWindowHint(GLFW_SAMPLES, 4);
     glfwWindowHint(
-        GLFW_OPENGL_PROFILE,
-        GLFW_OPENGL_COMPAT_PROFILE); // Valid only in OpenGL 3.2+, see:
-                                     // https://stackoverflow.com/a/70519392/16255372
+                GLFW_OPENGL_PROFILE,
+                GLFW_OPENGL_COMPAT_PROFILE); // Valid only in OpenGL 3.2+, see:
+                                             // https://stackoverflow.com/a/70519392/16255372
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     GLFWwindow* window = glfwCreateWindow(1200, 900, title.c_str(), NULL, NULL);
@@ -61,27 +61,26 @@ int main() {
 
     // Baseplate
     gWorkspace()->AddChild(Part::New({
-        .position = glm::vec3(0, -5, 0),
-        .rotation = glm::vec3(0),
-        .size = glm::vec3(512, 1.2, 512),
-        .color = glm::vec3(0.388235, 0.372549, 0.384314),
-        .anchored = true,
-        .locked = true,
+                .position = glm::vec3(0, -5, 0),
+                .rotation = glm::vec3(0),
+                .size = glm::vec3(512, 1.2, 512),
+                .color = glm::vec3(0.388235, 0.372549, 0.384314),
+                .anchored = true,
+                .locked = true,
     }));
 
     gWorkspace()->AddChild(
-        lastPart = Part::New({
-            .position = glm::vec3(0),
-            .rotation = glm::vec3(0),
-            .size = glm::vec3(4, 1.2, 2),
-            .color = glm::vec3(0.639216f, 0.635294f, 0.647059f),
-        }));
+                lastPart = Part::New({
+                            .position = glm::vec3(0),
+                            .rotation = glm::vec3(0),
+                            .size = glm::vec3(4, 1.2, 2),
+                            .color = glm::vec3(0.639216f, 0.635294f, 0.647059f),
+                }));
 
     for (std::shared_ptr<Instance> inst : gWorkspace()->GetChildren()) {
-        if (inst->GetType().className != "Part")
-            continue;
+        if (inst->GetType().className != "Part") continue;
         std::shared_ptr<BasePart> part =
-            std::dynamic_pointer_cast<BasePart>(inst);
+                    std::dynamic_pointer_cast<BasePart>(inst);
         // TODO: (tgr) Physics refactor (sync)
         //         gWorkspace()->SyncPartPhysics(part);
     }
@@ -141,8 +140,9 @@ void processInput(GLFWwindow* window) {
 
     if (mode == 2) {
         float shiftFactor =
-            (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) ? -0.5
-                                                                    : 0.5;
+                    (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
+                                ? -0.5
+                                : 0.5;
         shiftFactor *= deltaTime;
         if (glfwGetKey(window, GLFW_KEY_X) == GLFW_PRESS) {
             // lastPart->rotation *= glm::angleAxis(shiftFactor, glm::vec3(1, 0,
@@ -169,8 +169,7 @@ bool mouseCapturing = false;
 float lastX = 0, lastY = 0;
 bool mouseFirst = true;
 void mouseCallback(GLFWwindow* window, double xpos, double ypos) {
-    if (!mouseCapturing)
-        return;
+    if (!mouseCapturing) return;
     auto cameraController = gDataModel->GetService<CameraController>();
 
     if (mouseFirst) {
@@ -185,8 +184,7 @@ void mouseCallback(GLFWwindow* window, double xpos, double ypos) {
 }
 
 void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
-    if (button == GLFW_MOUSE_BUTTON_2)
-        mouseCapturing = action == GLFW_PRESS;
+    if (button == GLFW_MOUSE_BUTTON_2) mouseCapturing = action == GLFW_PRESS;
     if (mouseCapturing) {
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     } else {
@@ -201,14 +199,16 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action,
     auto camera = gWorkspace()->GetCamera();
     if (key == GLFW_KEY_F && action == GLFW_PRESS) {
         gWorkspace()->AddChild(
-            lastPart = Part::New({
-                .position = camera->cframe.Position() +
-                            gWorkspace()->GetCamera()->cframe.LookVector() *
-                                glm::vec3(3),
-                .rotation = glm::vec3(0),
-                .size = glm::vec3(1, 1, 1),
-                .color = glm::vec3(1.0f, 0.5f, 0.31f),
-            }));
+                    lastPart = Part::New({
+                                .position = camera->cframe.Position() +
+                                            gWorkspace()->GetCamera()
+                                                                    ->cframe
+                                                                    .LookVector() *
+                                                        glm::vec3(3),
+                                .rotation = glm::vec3(0),
+                                .size = glm::vec3(1, 1, 1),
+                                .color = glm::vec3(1.0f, 0.5f, 0.31f),
+                    }));
         // TODO: (tgr) Physics refactor (sync)
         //         gWorkspace()->SyncPartPhysics(lastPart);
     }
@@ -248,12 +248,9 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action,
         }
     }
 
-    if (key == GLFW_KEY_M && action == GLFW_PRESS)
-        mode = 0;
-    if (key == GLFW_KEY_E && action == GLFW_PRESS)
-        mode = 1; // Enlarge
-    if (key == GLFW_KEY_R && action == GLFW_PRESS)
-        mode = 2;
+    if (key == GLFW_KEY_M && action == GLFW_PRESS) mode = 0;
+    if (key == GLFW_KEY_E && action == GLFW_PRESS) mode = 1; // Enlarge
+    if (key == GLFW_KEY_R && action == GLFW_PRESS) mode = 2;
 
     if (key == GLFW_KEY_LEFT_BRACKET && action == GLFW_PRESS)
         setDebugRendererEnabled(doDebugRender = !doDebugRender);

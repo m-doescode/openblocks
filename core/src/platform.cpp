@@ -5,7 +5,7 @@
 
 // GNU/Linux implementation
 #if defined(_POSIX_VERSION) || defined(__linux) || defined(__linux__) ||       \
-    defined(__unix__)
+            defined(__unix__)
 
 #include <cstdio>
 #include <cstdlib>
@@ -44,8 +44,8 @@ void displayErrorMessage(std::string message) {
 
 std::string getProgramDataDir() {
     CHAR localAppData[MAX_PATH];
-    int status =
-        SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, localAppData);
+    int status = SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0,
+                                  localAppData);
     if (status != 0) {
         displayErrorMessage("Failed to find local appdata folder");
         panic();

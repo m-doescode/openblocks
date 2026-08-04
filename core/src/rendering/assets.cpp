@@ -16,16 +16,14 @@ std::string resolveAssetPath(std::string path) {
     std::string dataDir = getProgramDataDir();
 
     // Check current directory
-    if (exists(path))
-        return path;
+    if (exists(path)) return path;
 
     // Local user overrides
-    if (exists(dataDir + "/" + path))
-        return dataDir + "/" + path;
+    if (exists(dataDir + "/" + path)) return dataDir + "/" + path;
 
     // POSIX default system paths
 #if defined(_POSIX_VERSION) || defined(__linux) || defined(__linux__) ||       \
-    defined(__unix__)
+            defined(__unix__)
     if (exists("/usr/share/openblocks/" + path))
         return "/usr/share/openblocks/" + path;
 

@@ -8,9 +8,9 @@
 static int lib_Instance_index(lua_State*);
 static int lib_Instance_tostring(lua_State*);
 static const struct luaL_Reg lib_Instance_metatable[] = {
-    {"__index", lib_Instance_index},
-    {"__tostring", lib_Instance_tostring},
-    {NULL, NULL} /* end of array */
+    { "__index", lib_Instance_index },
+    { "__tostring", lib_Instance_tostring },
+    { NULL, NULL } /* end of array */
 };
 
 static int __lua_impl__Instance__new(lua_State* L) {
@@ -23,7 +23,7 @@ static int __lua_impl__Instance__new(lua_State* L) {
     std::shared_ptr<Instance> parent;
     if (n > 1) {
         parent = **(std::shared_ptr<Instance>**)luaL_checkudata(
-            L, 2, "__mt_instance");
+                    L, 2, "__mt_instance");
     }
 
     // Look up class name
@@ -35,15 +35,14 @@ static int __lua_impl__Instance__new(lua_State* L) {
 
     if (type->flags & (INSTANCE_NOTCREATABLE | INSTANCE_SERVICE) ||
         type->constructor == nullptr)
-        return luaL_error(
-            L,
-            "Attempt to create Instance of type '%s', which is not creatable",
-            className.c_str());
+        return luaL_error(L,
+                          "Attempt to create Instance of type '%s', which is "
+                          "not creatable",
+                          className.c_str());
 
     std::shared_ptr<Instance> object = type->constructor.value()();
 
-    if (parent != nullptr)
-        object->SetParent(parent);
+    if (parent != nullptr) object->SetParent(parent);
 
     InstanceRef(object).PushLuaValue(L);
     return 1;

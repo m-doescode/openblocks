@@ -24,19 +24,20 @@ Frustum::Frustum(CFrame frame, float aspect, float fovY, float zNear,
     const glm::vec3 frontMultFar = zFar * -cameraFront;
 
     // Don't forget to normalize!!!
-    glm::vec3 camRight = glm::normalize(glm::cross(
-        cameraFront, cameraUp)); // Technically this is left, but whatever
+    glm::vec3 camRight = glm::normalize(
+                glm::cross(cameraFront,
+                           cameraUp)); // Technically this is left, but whatever
     glm::vec3 trueCamUp = glm::cross(-cameraFront, camRight);
-    near = {cameraPos + zNear * -cameraFront, -cameraFront};
-    far = {cameraPos + frontMultFar, cameraFront};
-    right = {cameraPos,
-             glm::cross(frontMultFar - camRight * halfHSide, trueCamUp)};
-    left = {cameraPos,
-            glm::cross(trueCamUp, frontMultFar + camRight * halfHSide)};
-    top = {cameraPos,
-           glm::cross(camRight, frontMultFar - trueCamUp * halfVSide)};
-    bottom = {cameraPos,
-              glm::cross(frontMultFar + trueCamUp * halfVSide, camRight)};
+    near = { cameraPos + zNear * -cameraFront, -cameraFront };
+    far = { cameraPos + frontMultFar, cameraFront };
+    right = { cameraPos,
+              glm::cross(frontMultFar - camRight * halfHSide, trueCamUp) };
+    left = { cameraPos,
+             glm::cross(trueCamUp, frontMultFar + camRight * halfHSide) };
+    top = { cameraPos,
+            glm::cross(camRight, frontMultFar - trueCamUp * halfVSide) };
+    bottom = { cameraPos,
+               glm::cross(frontMultFar + trueCamUp * halfVSide, camRight) };
 }
 
 Frustum Frustum::createSliced(CFrame frame, float width, float height,
@@ -59,19 +60,22 @@ Frustum Frustum::createSliced(CFrame frame, float width, float height,
     float bottomSide = halfVSide * (bottom / height * 2 - 1);
 
     // Don't forget to normalize!!!
-    glm::vec3 camRight = glm::normalize(glm::cross(
-        cameraFront, cameraUp)); // Technically this is left, but whatever
+    glm::vec3 camRight = glm::normalize(
+                glm::cross(cameraFront,
+                           cameraUp)); // Technically this is left, but whatever
     glm::vec3 trueCamUp = glm::cross(-cameraFront, camRight);
-    frustum.near = {cameraPos + zNear * -cameraFront, -cameraFront};
-    frustum.far = {cameraPos + frontMultFar, cameraFront};
-    frustum.right = {
-        cameraPos, glm::cross(frontMultFar - camRight * rightSide, trueCamUp)};
-    frustum.left = {cameraPos,
-                    glm::cross(trueCamUp, frontMultFar + camRight * leftSide)};
-    frustum.top = {cameraPos,
-                   glm::cross(camRight, frontMultFar - trueCamUp * topSide)};
+    frustum.near = { cameraPos + zNear * -cameraFront, -cameraFront };
+    frustum.far = { cameraPos + frontMultFar, cameraFront };
+    frustum.right = { cameraPos, glm::cross(frontMultFar - camRight * rightSide,
+                                            trueCamUp) };
+    frustum.left = {
+        cameraPos, glm::cross(trueCamUp, frontMultFar + camRight * leftSide)
+    };
+    frustum.top = { cameraPos,
+                    glm::cross(camRight, frontMultFar - trueCamUp * topSide) };
     frustum.bottom = {
-        cameraPos, glm::cross(frontMultFar + trueCamUp * bottomSide, camRight)};
+        cameraPos, glm::cross(frontMultFar + trueCamUp * bottomSide, camRight)
+    };
     return frustum;
 }
 
