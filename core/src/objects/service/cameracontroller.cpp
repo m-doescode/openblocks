@@ -13,8 +13,9 @@
 INSTANCE_IMPL(CameraController)
 
 InstanceType CameraController::__buildType() {
-    return make_instance_type<CameraController>("CameraController",
-                                                INSTANCE_HIDDEN | INSTANCE_NOTCREATABLE | INSTANCE_SERVICE);
+    return make_instance_type<CameraController>(
+                "CameraController",
+                INSTANCE_HIDDEN | INSTANCE_NOTCREATABLE | INSTANCE_SERVICE);
 }
 
 void CameraController::InitService() {
@@ -33,7 +34,7 @@ void CameraController::RenderTick() {
         auto subject = camera->cameraSubject.lock();
         if (subject->IsA<BasePart>()) {
             auto subjectFrame =
-                std::dynamic_pointer_cast<BasePart>(subject)->cframe;
+                        std::dynamic_pointer_cast<BasePart>(subject)->cframe;
 
             camera->cframe = camera->cframe - camera->focus.Position() +
                              subjectFrame.Position();
@@ -42,19 +43,23 @@ void CameraController::RenderTick() {
     }
 
     // Cast ray to find minimum zoom distance that isn't obstructed
-    if (camera->mode == Camera::Mode::Orbit && camera->cameraSubject.lock() != nullptr) {
-        auto subject2 = std::dynamic_pointer_cast<BasePart>(camera->cameraSubject.lock());
+    if (camera->mode == Camera::Mode::Orbit &&
+        camera->cameraSubject.lock() != nullptr) {
+        auto subject2 = std::dynamic_pointer_cast<BasePart>(
+                    camera->cameraSubject.lock());
         auto workspace = dataModel()->GetService<Workspace>();
         // TODO: Use filters instead of this ignore hack
-        subject2->physicsAssembly()->ignoredFromRaycast = true;
+        // Note: we exclude the head from ray casts, otherwise it will default
+        // at the origin of the head, cause math errors and eventually a crash
+        subject2->excludedFromRayCasts = true;
         auto result = workspace->CastRayNearest(camera->focus.Position(),
                                                 -camera->cframe.LookVector(),
                                                 camera->distance);
-        subject2->physicsAssembly()->ignoredFromRaycast = false;
-        auto minDistance =
-            result == std::nullopt
-                ? camera->distance
-                : (result->worldPoint - camera->focus.Position()).Magnitude();
+        subject2->excludedFromRayCasts = false;
+        auto minDistance = result == std::nullopt ? camera->distance
+                                                  : (result->worldPoint -
+                                                     camera->focus.Position())
+                                                                .Magnitude();
 
         camera->cframe = camera->cframe.Rotation() + camera->focus.Position() -
                          camera->cframe.LookVector() * minDistance;
@@ -119,8 +124,8 @@ void CameraController::InputRotation(float deltaX, float deltaY) {
     deltaX *= this->mouseSensitivity;
     deltaY *= this->mouseSensitivity;
 
-    float dist =
-        (camera->cframe.Position() - camera->focus.Position()).Magnitude();
+    float dist = (camera->cframe.Position() - camera->focus.Position())
+                             .Magnitude();
     float pitch = camera->pitch, yaw = camera->yaw;
 
     yaw += -deltaX;

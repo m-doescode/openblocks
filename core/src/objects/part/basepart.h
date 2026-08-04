@@ -62,6 +62,8 @@ protected:
     BasePart(PartConstructParams params);
 
 public:
+    bool excludedFromRayCasts = false;
+
     Vector3 velocity;
     Vector3 rotVelocity;
     CFrame cframe;

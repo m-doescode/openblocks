@@ -69,7 +69,7 @@ PartSelection PartSelection::FromSelection(std::shared_ptr<Selection> selection)
 
 void PartSelection::SetCollisionsEnabled(bool enabled) {
     for (auto part : parts) {
-        part->physicsAssembly()->ignoredFromRaycast = !enabled;
+        part->excludedFromRayCasts = !enabled;
     }
 }
 

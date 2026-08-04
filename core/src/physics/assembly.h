@@ -18,8 +18,6 @@ protected:
 public:
     virtual ~PhysicsAssembly() = default;
 
-    bool ignoredFromRaycast = false;
-
     virtual physics::PhysicsWorld& world() = 0;
 
     virtual void rebuild() = 0;
