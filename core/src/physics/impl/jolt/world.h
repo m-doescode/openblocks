@@ -36,7 +36,7 @@ public:
     void RemovePartFromAssembly(std::shared_ptr<BasePart>) override;
 
     std::optional<const RaycastResult>
-    CastRayNearest(Vector3 point, Vector3 rotation, float maxLength) override;
+    CastRayNearest(Vector3 point, Vector3 rotation, float maxLength, RaycastPartFilter filter = nullptr) override;
 
     void AddCharacter(JPH::Character*);
     void RemoveCharacter(JPH::Character*);

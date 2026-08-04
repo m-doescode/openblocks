@@ -17,6 +17,8 @@ struct RaycastResult {
     nullable std::shared_ptr<BasePart> hitPart;
 };
 
+using RaycastPartFilter = std::function<bool(std::shared_ptr<BasePart>)>;
+
 class PhysicsWorld : public std::enable_shared_from_this<PhysicsWorld> {
 public:
     virtual ~PhysicsWorld() = default;
@@ -38,6 +40,6 @@ public:
     virtual void RemovePartFromAssembly(std::shared_ptr<BasePart>) = 0;
 
     virtual std::optional<const RaycastResult>
-    CastRayNearest(Vector3 point, Vector3 rotation, float maxLength) = 0;
+    CastRayNearest(Vector3 point, Vector3 rotation, float maxLength, RaycastPartFilter filter = nullptr) = 0;
 };
 } // namespace physics

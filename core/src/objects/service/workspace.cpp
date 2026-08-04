@@ -81,8 +81,8 @@ void Workspace::PhysicsStep(float deltaTime) {
 }
 
 std::optional<const physics::RaycastResult>
-Workspace::CastRayNearest(Vector3 point, Vector3 rotation, float maxLength) {
-    return _physicsWorld->CastRayNearest(point, rotation, maxLength);
+Workspace::CastRayNearest(Vector3 point, Vector3 rotation, float maxLength, physics::RaycastPartFilter filter) {
+    return _physicsWorld->CastRayNearest(point, rotation, maxLength, filter);
 }
 
 std::vector<std::shared_ptr<Instance>> Workspace::CastFrustum(Frustum frustum) {

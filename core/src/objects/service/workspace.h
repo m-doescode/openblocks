@@ -64,6 +64,6 @@ public:
 
     void PhysicsStep(float deltaTime);
     std::optional<const physics::RaycastResult>
-    CastRayNearest(Vector3 point, Vector3 rotation, float maxLength);
+    CastRayNearest(Vector3 point, Vector3 rotation, float maxLength, physics::RaycastPartFilter filter = nullptr);
     std::vector<std::shared_ptr<Instance>> CastFrustum(Frustum frustum);
 };

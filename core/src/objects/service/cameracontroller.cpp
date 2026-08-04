@@ -48,14 +48,18 @@ void CameraController::RenderTick() {
         auto subject2 = std::dynamic_pointer_cast<BasePart>(
                     camera->cameraSubject.lock());
         auto workspace = dataModel()->GetService<Workspace>();
-        // TODO: Use filters instead of this ignore hack
+
+        auto filter = [subject2](std::shared_ptr<BasePart> part) {
+            // return part != subject2 && part->canCollide;
+            // TODO: Is this correct?
+            return part->physicsAssembly() != subject2->physicsAssembly() && part->canCollide;
+        };
+
         // Note: we exclude the head from ray casts, otherwise it will default
         // at the origin of the head, cause math errors and eventually a crash
-        subject2->excludedFromRayCasts = true;
         auto result = workspace->CastRayNearest(camera->focus.Position(),
                                                 -camera->cframe.LookVector(),
-                                                camera->distance);
-        subject2->excludedFromRayCasts = false;
+                                                camera->distance, filter);
         auto minDistance = result == std::nullopt ? camera->distance
                                                   : (result->worldPoint -
                                                      camera->focus.Position())

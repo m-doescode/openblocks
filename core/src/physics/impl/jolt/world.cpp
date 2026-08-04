@@ -15,6 +15,7 @@
 #include "physics.h"
 #include "physics/impl/jolt/assembly.h"
 #include "physics/impl/jolt/convert.h"
+#include "physics/world.h"
 #include "world.h"
 
 using namespace physics;
@@ -81,21 +82,26 @@ void PhysicsWorldImpl::RemovePartFromAssembly(std::shared_ptr<BasePart> part) {
 
 namespace {
 class RayCastShapeFilter : public JPH::ShapeFilter {
+    RaycastPartFilter filter;
+
     bool
     ShouldCollide(const JPH::Shape* inShape2,
                   const JPH::SubShapeID& inSubShapeIDOfShape2) const override {
         // Ignore parent shapes
         if (inShape2->GetUserData() == 0) return true;
-        BasePart* part = reinterpret_cast<BasePart*>(
-                    inShape2->GetUserData());
-        return !part->excludedFromRayCasts;
+        BasePart* part = reinterpret_cast<BasePart*>(inShape2->GetUserData());
+        return !part->excludedFromRayCasts &&
+               (!filter || filter(part->shared<BasePart>()));
     }
+
+public:
+    RayCastShapeFilter(RaycastPartFilter filter = nullptr) : filter(filter) {}
 };
 }; // namespace
 
 std::optional<const RaycastResult>
 PhysicsWorldImpl::CastRayNearest(Vector3 point, Vector3 rotation,
-                                 float maxLength) {
+                                 float maxLength, RaycastPartFilter filter) {
     const JPH::BodyLockInterface& lockIntf = _system->GetBodyLockInterface();
     const JPH::NarrowPhaseQuery& query = _system->GetNarrowPhaseQuery();
 
@@ -104,7 +110,8 @@ PhysicsWorldImpl::CastRayNearest(Vector3 point, Vector3 rotation,
     JPH::RRayCast ray{ convert<JPH::Vec3>(point), convert<JPH::Vec3>(end) };
     JPH::ClosestHitCollisionCollector<JPH::CastRayCollector> collector;
     JPH::RayCastSettings settings;
-    query.CastRay(ray, settings, collector, {}, {}, {}, RayCastShapeFilter{});
+    query.CastRay(ray, settings, collector, {}, {}, {},
+                  RayCastShapeFilter(filter));
 
     // No matches found, return empty
     if (!collector.HadHit()) return std::nullopt;
