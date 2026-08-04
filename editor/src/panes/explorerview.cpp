@@ -91,6 +91,10 @@ void ExplorerView::keyPressEvent(QKeyEvent* event) {
     case Qt::Key_Delete:
         M_mainWindow->ui->actionDelete->trigger();
         break;
+    case Qt::Key_F2:
+        if (selectedIndexes().size() == 0) break;
+        edit(selectedIndexes()[0]);
+        break;
     }
 }
 
