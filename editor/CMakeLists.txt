@@ -34,3 +34,7 @@ target_sources(openblocks-editor PRIVATE
 )
 
 install(TARGETS openblocks-editor RUNTIME)
+
+# Copy libraries used by Windows
+install(FILES $<TARGET_RUNTIME_DLLS:openblocks-editor> DESTINATION ${CMAKE_INSTALL_BINDIR})
+include(deploywin)

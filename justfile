@@ -74,6 +74,19 @@ test-win: build-win
 test-dbg-win: build-win
     winedbg --gdb ./build-mingw/bin/openblocks-test.exe
 
+win-gather-dlls:
+    # Source - https://stackoverflow.com/a/36388450
+    # Posted by maxschlepzig, modified by community. See post 'Timeline' for change history
+    # Retrieved 2026-08-05, License - CC BY-SA 3.0
+
+    WINEDEBUG=+loaddll wine ./build-mingw/bin/openblocks-editor.exe 2>&1 >/dev/null \
+        | grep Loaded \
+        | grep -v 'system32\|:load_builtin_dll' \
+        | awk -F'"' '{print $2}' \
+        | sed -e 's@\\\\@/@g' -e 's/^[A-Z]://' \
+        | sort > ./build-mingw/dll.list
+
+
 # Formats staged files
 fmts:
     clang-format -i $(git diff --name-only --cached --diff-filter=AM -- "*.h" "*.c" "*.cpp")
@@ -81,3 +94,6 @@ fmts:
 # Formats all files
 fmt-all:
     clang-format -i $(find client core editor -iname "*.cpp" -or -iname "*.c" -or -iname "*.h" )
+
+install-test-win: cfg-win
+    cmake --install build-mingw --prefix install

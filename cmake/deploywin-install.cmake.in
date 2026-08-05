@@ -1,0 +1,11 @@
+# Windows deployment script
+
+# https://stackoverflow.com/a/36388450/16255372
+
+set(CMAKE_BINARY_DIR @CMAKE_BINARY_DIR@)
+set(CMAKE_INSTALL_BINDIR @CMAKE_INSTALL_BINDIR@)
+
+file(STRINGS ${CMAKE_BINARY_DIR}/dll.list DEPLOYWIN_DLLS)
+
+# TODO: This isn't done yet, we still need to move plugins into their correct locations
+file(COPY ${DEPLOYWIN_DLLS} DESTINATION ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR} FOLLOW_SYMLINK_CHAIN)

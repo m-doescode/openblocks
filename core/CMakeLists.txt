@@ -116,3 +116,8 @@ target_compile_definitions(openblocks-core PRIVATE ${OPENBLOCKS_PLATFORM_DEFINIT
 include(GNUInstallDirs)
 install(TARGETS openblocks-core LIBRARY)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets DESTINATION ${CMAKE_INSTALL_DATADIR}/openblocks)
+
+# Copy libraries used by Windows
+if (BUILD_SHARED_LIBS)
+    install(FILES $<TARGET_RUNTIME_DLLS:openblocks-core> DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()

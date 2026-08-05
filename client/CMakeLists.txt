@@ -6,3 +6,6 @@ target_sources(openblocks-client PRIVATE
 )
 
 install(TARGETS openblocks-client RUNTIME)
+
+# Copy libraries used by Windows
+install(FILES $<TARGET_RUNTIME_DLLS:openblocks-client> DESTINATION ${CMAKE_INSTALL_BINDIR})
