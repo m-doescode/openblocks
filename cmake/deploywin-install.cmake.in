@@ -5,7 +5,22 @@
 set(CMAKE_BINARY_DIR @CMAKE_BINARY_DIR@)
 set(CMAKE_INSTALL_BINDIR @CMAKE_INSTALL_BINDIR@)
 
-file(STRINGS ${CMAKE_BINARY_DIR}/dll.list DEPLOYWIN_DLLS)
+file(STRINGS ${CMAKE_BINARY_DIR}/dll.list DEPLOYWIN_RAW_DLLS)
 
-# TODO: This isn't done yet, we still need to move plugins into their correct locations
+# Note: Not a foolproof method. Any DLL stored in a path containing a directory
+# named "plugins" will be included. Keep that in mind
+
+# Normal DLLs -- not Qt plugins
+set(DEPLOYWIN_DLLS ${DEPLOYWIN_RAW_DLLS})
+list(FILTER DEPLOYWIN_DLLS EXCLUDE REGEX /plugins/)
 file(COPY ${DEPLOYWIN_DLLS} DESTINATION ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR} FOLLOW_SYMLINK_CHAIN)
+
+# Qt plugins
+set(DEPLOYWIN_QT_PLUGINS ${DEPLOYWIN_RAW_DLLS})
+list(FILTER DEPLOYWIN_DLLS INCLUDE REGEX /plugins/)
+
+foreach(DEPLOYWIN_DLL_SRC IN LISTS DEPLOYWIN_QT_PLUGINS)
+    string(REGEX MATCH "(/plugins/.*/)" DEPLOYWIN_DLL_DEST ${DEPLOYWIN_DLL_SRC})
+    set(DEPLOYWIN_DLL_DEST ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/${DEPLOYWIN_DLL_DEST})
+    file(COPY ${DEPLOYWIN_DLL_SRC} DESTINATION ${DEPLOYWIN_DLL_DEST} FOLLOW_SYMLINK_CHAIN)
+endforeach()
