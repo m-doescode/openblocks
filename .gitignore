@@ -2,6 +2,10 @@
 /build-rel/
 /build-mingw/
 
+# CMake
+/_CPack_Packages/
+/cpack-out/
+
 # Qt
 /*.pro.user*
 /CMakeLists.txt.user*

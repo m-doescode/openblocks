@@ -86,6 +86,9 @@ win-gather-dlls:
         | sed -e 's@\\\\@/@g' -e 's/^[A-Z]://' \
         | sort > ./build-mingw/dll.list
 
+cpack-win:
+    mkdir -p cpack-out
+    (cd cpack-out; cpack --config ../build-mingw/CPackConfig.cmake)
 
 # Formats staged files
 fmts:
