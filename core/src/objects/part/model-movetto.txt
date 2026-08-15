@@ -1,0 +1,20 @@
+Model PrimaryPart must be set to an object within it. Otherwise, unset it (ie if Part is reparented outside of it)
+
+model:moveto
+
+Moves all parts such that PrimaryPart is at the desired position, or until there is enough room for all to fit (not necessarily within AABB of model, just
+keep moving up until it fits)
+
+If a piece of an assembly is within the model, then break joints connecting the other piece
+
+------
+
+Moving multiple parts at once.
+
+Find all inner joints from the assembly, subtract the ones that connect to parts
+within the selection
+
+Break them
+
+Then for each part, get its assembly, and move it such that the part is in the correct place
+Then add it to the ignore set
