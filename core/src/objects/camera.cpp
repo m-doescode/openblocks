@@ -47,21 +47,19 @@ glm::mat4 Camera::getCameraLookAt() {
 }
 
 Vector3 Camera::GetScreenDirection(glm::vec2 screenPos, glm::vec2 screenSize) {
-    // VVV Thank goodness for this person's answer
-    // https://stackoverflow.com/a/30005258/16255372
+    // Adapted from
+    // https://stackoverflow.com/q/41898673/16255372
+    float x = 2 * screenPos.x / screenSize.x - 1.f;
+    float y = 2 * screenPos.y / screenSize.y - 1.f;
 
-    // glm::vec3 worldPos = camera.cameraPos +
-    // glm::vec3(glm::vec4(float(position.x()) / width() - 0.5f,
-    // float(position.y()) / height() - 0.5f, 0, 0) * camera.getLookAt());
-    glm::mat4 projection = GetCameraPerspective(screenSize.x, screenSize.y);
-    glm::mat4 view = getCameraLookAt();
-    glm::mat4 inverseViewport = glm::inverse(projection * view);
+    Vector3 ray = { x, -y, 1.f };
 
-    glm::vec2 ndc = glm::vec2(screenPos.x / screenSize.x * 2.f - 1.f,
-                              -screenPos.y / screenSize.y * 2.f + 1.f);
-    glm::vec4 world = glm::normalize(inverseViewport * glm::vec4(ndc, 1, 1));
-    // glm::vec3 flat = glm::vec3(world) / world.w; //
-    // https://stackoverflow.com/a/68870587/16255372
+    glm::mat3 projection = GetCameraPerspective(screenSize.x, screenSize.y);
+    ray = (glm::vec3)ray * glm::inverse(projection);
 
-    return glm::vec3(world);
+    glm::mat3 view = getCameraLookAt();
+    ray = (glm::vec3)ray * glm::transpose(glm::inverse(view));
+    ray = ray.Unit();
+
+    return ray;
 }
