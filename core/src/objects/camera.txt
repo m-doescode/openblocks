@@ -1,0 +1,8 @@
+Rewrite camera code
+
+Principally use yaw, pitch, zoom, and pos, not cframe
+
+When cframe is set, backfill yaw, pitch, and pos, set zoom to 0
+
+When rotating or moving, set cframe from those previous values, and fire update signal
+
