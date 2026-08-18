@@ -7,6 +7,7 @@ cfg:
 # Configure the version file
 cfg-ver version: cfg
     cmake -Bbuild -DOPENBLOCKS_BUILDVER_SHORT={{version}} -DOPENBLOCKS_BUILDVER_HASH=$(git rev-parse --short --verify HEAD)
+    cmake -Bbuild-mingw -DOPENBLOCKS_BUILDVER_SHORT={{version}} -DOPENBLOCKS_BUILDVER_HASH=$(git rev-parse --short --verify HEAD)
 
 softcfg:
     [ -d "build" ] || just cfg
@@ -86,7 +87,7 @@ win-gather-dlls:
         | sed -e 's@\\\\@/@g' -e 's/^[A-Z]://' \
         | sort > ./build-mingw/dll.list
 
-cpack-win:
+cpack-win: build-win
     mkdir -p cpack-out
     (cd cpack-out; cpack --config ../build-mingw/CPackConfig.cmake)
 
@@ -100,3 +101,6 @@ fmt-all:
 
 install-test-win: cfg-win
     cmake --install build-mingw --prefix install
+
+install-test: cfg
+    cmake --install build --prefix install

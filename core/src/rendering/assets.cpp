@@ -31,5 +31,10 @@ std::string resolveAssetPath(std::string path) {
         return "/app/share/openblocks/" + path;
 #endif
 
+    // Needed for CPack release, check ../share directory
+    // TODO: Make this based on executable's location, not current path
+    if (exists("../share/openblocks/" + path))
+        return "../share/openblocks/" + path;
+
     return ""; // Not found
 }
