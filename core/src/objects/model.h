@@ -14,6 +14,9 @@ class Model : public PVInstance {
 public:
     ~Model();
 
+    /** Teleports contained parts such that the primary part is at the desired position */
+    void MoveTo(Vector3 position);
+
     static inline std::shared_ptr<Model> New() {
         return new_instance<Model>();
     };

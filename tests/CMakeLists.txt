@@ -20,6 +20,7 @@ target_sources(openblocks-test PRIVATE
     src/objectmodelv2/categories.cpp
     src/objectmodelv2/inheritance.cpp
     src/physics/assembly.cpp
+    src/physics/move.cpp
     src/reflect/value.cpp
 )
 

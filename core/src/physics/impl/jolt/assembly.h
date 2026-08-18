@@ -60,6 +60,14 @@ public:
     void setKeepUpright(bool) override;
     bool keepUpright() override;
 
+    std::vector<std::shared_ptr<JointInstance>> getInternalJoints() override;
+    void move(CFrame newFrame) override;
+
+    // physChar's cframe is different from the body one for some reason, breaking
+    // all the charactercontroller code. I don't want to fix that right now so this is
+    // a hotfix
+    void moveBy(Vector3 offset) override;
+
     Vector3 characterGroundVelocity() override;
     bool characterOnGround() override;
     Vector3 characterVelocity() override;

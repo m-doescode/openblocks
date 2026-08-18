@@ -85,6 +85,12 @@ template <typename _Type> std::vector<_Type> set_to_vec(std::set<_Type> set) {
     return vec;
 }
 
+template <typename _Type> std::set<_Type> vec_to_set(std::vector<_Type> vec) {
+    std::set<_Type> set;
+    set.insert(vec.begin(), vec.end());
+    return set;
+}
+
 // Other utils
 
 [[noreturn]] inline void unreachable() { panic(); }

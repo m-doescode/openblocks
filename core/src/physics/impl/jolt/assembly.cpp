@@ -343,6 +343,9 @@ const JPH::Shape* PhysicsAssemblyImpl::shapeFromSubShapeID(JPH::SubShapeID id) {
     return rootShape->GetLeafShape(id, remainder);
 }
 
+// TODO: This is inaccurate, because it doesn't read the characters position and rotation.
+// This is because it's broken for some reason within the character controller. Figure out
+// why and get rid of moveBy
 CFrame PhysicsAssemblyImpl::cframe() {
     JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
 
@@ -370,6 +373,51 @@ bool PhysicsAssemblyImpl::keepUpright() {
     JPH::BodyLockRead lock(_world->system()->GetBodyLockInterface(), bodyId);
 
     return lock.GetBody().GetMotionProperties()->GetAllowedDOFs() == lockedDof;
+}
+
+std::vector<std::shared_ptr<JointInstance>>
+PhysicsAssemblyImpl::getInternalJoints() {
+    return internalJoints;
+}
+
+void PhysicsAssemblyImpl::move(CFrame newFrame) {
+    if (physChar == nullptr) {
+        JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
+
+        intf.SetPositionAndRotation(
+                    bodyId, convert<JPH::Vec3>(newFrame.Position()),
+                    convert<JPH::Quat>(newFrame), JPH::EActivation::Activate);
+    } else {
+        physChar->SetPositionAndRotation(
+                    convert<JPH::Vec3>(newFrame.Position()),
+                    convert<JPH::Quat>(newFrame), JPH::EActivation::Activate);
+    }
+
+    syncPartProperties();
+}
+
+void PhysicsAssemblyImpl::moveBy(Vector3 offset) {
+    JPH::Vec3 pos;
+
+    if (physChar == nullptr) {
+        JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
+        pos = intf.GetPosition(bodyId);
+    } else {
+        pos = physChar->GetPosition();
+    }
+
+    if (physChar == nullptr) {
+        JPH::BodyInterface& intf = _world->system()->GetBodyInterface();
+
+        Logger::debug("cur: {}, sum: {}", convert<Vector3>(pos).ToString(), (convert<Vector3>(pos) + offset).ToString());
+        intf.SetPosition(bodyId, pos + convert<JPH::Vec3>(offset),
+                         JPH::EActivation::Activate);
+    } else {
+        physChar->SetPosition(pos + convert<JPH::Vec3>(offset),
+                              JPH::EActivation::Activate);
+    }
+
+    syncPartProperties();
 }
 
 Vector3 PhysicsAssemblyImpl::characterGroundVelocity() {

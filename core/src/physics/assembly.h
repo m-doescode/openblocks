@@ -1,11 +1,13 @@
 #pragma once
 
 #include <memory>
+#include <vector>
 
 #include "types/cframe.h"
 #include "types/vector.h"
 
 class BasePart;
+class JointInstance;
 
 namespace physics {
 class PhysicsWorld;
@@ -27,6 +29,10 @@ public:
 
     virtual void setKeepUpright(bool) = 0;
     virtual bool keepUpright() = 0;
+
+    virtual std::vector<std::shared_ptr<JointInstance>> getInternalJoints() = 0;
+    virtual void move(CFrame newFrame) = 0;
+    virtual void moveBy(Vector3 offset) = 0;
 
     virtual Vector3 characterGroundVelocity() = 0;
     virtual bool characterOnGround() = 0;
