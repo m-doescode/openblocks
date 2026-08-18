@@ -5,7 +5,6 @@
 #include <pugixml.hpp>
 
 #include "error/data.h"
-#include "logger.h"
 #include "luaapis.h"
 #include "objects/base/instance.h"
 #include "objects/base/member.h"
@@ -281,6 +280,10 @@ static int inst_eq(lua_State* L) {
     return 1;
 }
 
+static const char* lua_type_to_str(lua_State* L, int type) {
+    return lua_typename(L, type == LUA_TNONE ? LUA_TNIL : type);
+}
+
 static int inst_methodcall(lua_State* L) {
     std::string key = lua_tostring(L, lua_upvalueindex(1));
     std::shared_ptr<Instance> obj = fromLuaFallible(L, 1);
@@ -303,12 +306,13 @@ static int inst_methodcall(lua_State* L) {
         TypeMeta& meta = method.paramTypes[i];
         auto result = meta.descriptor->fromLuaValue(L, idx);
         if (result.isError())
+            // TODO: Use a common "type of" function for this
             return luaL_error(L,
-                              "Could not cast %s to %s for argument #%d of %s "
-                              "in %s\n",
-                              lua_typename(L, lua_type(L, idx)),
-                              meta.descriptor->name.c_str(), key.c_str(),
-                              type.className.c_str());
+                              "Could not convert %s to %s for argument #%d of "
+                              "%s:%s\n",
+                              lua_type_to_str(L, lua_type(L, idx)),
+                              meta.descriptor->name.c_str(), i + 1,
+                              type.className.c_str(), key.c_str());
         args.push_back(result.expect());
     }
 
