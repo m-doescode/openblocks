@@ -5,6 +5,7 @@
 
 #include "./ui_aboutdialog.h"
 #include "aboutdialog.h"
+#include "license.h"
 #include "version.h"
 
 class LicenseDialog : public QDialog {
@@ -16,10 +17,7 @@ public:
 
         setWindowTitle("License");
 
-        QFile licenseFile(":/LICENSE");
-        licenseFile.open(QFile::ReadOnly);
-        QString licenseContent = licenseFile.readAll();
-        licenseFile.close();
+        QString licenseContent = LICENSE_TEXT;
 
         QPlainTextEdit* licenseText = new QPlainTextEdit(this);
         licenseText->setGeometry(QRect(10, 10, 500 - 20, 500 - 20 - 32 - 10));

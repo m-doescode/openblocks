@@ -30,7 +30,7 @@ target_sources(openblocks-editor PRIVATE
     src/aboutdialog.ui
     src/aboutdialog.h
     src/aboutdialog.cpp
-    src/editor.qrc
+    ${CMAKE_CURRENT_BINARY_DIR}/src/license.cpp
 )
 
 install(TARGETS openblocks-editor RUNTIME)
@@ -40,3 +40,8 @@ if(WIN32)
     install(FILES $<TARGET_RUNTIME_DLLS:openblocks-editor> DESTINATION ${CMAKE_INSTALL_BINDIR})
     include(deploywin)
 endif()
+
+# License file
+
+file(READ ${CMAKE_SOURCE_DIR}/LICENSE OB_LICENSE_TEXT)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/license.cpp.in ${CMAKE_CURRENT_BINARY_DIR}/src/license.cpp @ONLY)

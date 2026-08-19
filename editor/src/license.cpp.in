@@ -1,0 +1,3 @@
+#include "license.h"
+
+const char* LICENSE_TEXT = R"(@OB_LICENSE_TEXT@)";
