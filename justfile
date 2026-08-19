@@ -6,8 +6,8 @@ cfg:
 
 # Configure the version file
 cfg-ver version: cfg
-    cmake -Bbuild -DOPENBLOCKS_BUILDVER_SHORT={{version}} -DOPENBLOCKS_BUILDVER_HASH=$(git rev-parse --short --verify HEAD)
-    cmake -Bbuild-mingw -DOPENBLOCKS_BUILDVER_SHORT={{version}} -DOPENBLOCKS_BUILDVER_HASH=$(git rev-parse --short --verify HEAD)
+    cmake -Bbuild -DOPENBLOCKS_BUILDVER_SHORT={{version}} -DOPENBLOCKS_BUILDVER_HASH=$(git rev-parse --verify HEAD)
+    cmake -Bbuild-mingw -DOPENBLOCKS_BUILDVER_SHORT={{version}} -DOPENBLOCKS_BUILDVER_HASH=$(git rev-parse --verify HEAD)
 
 softcfg:
     [ -d "build" ] || just cfg
