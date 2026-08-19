@@ -1,8 +1,12 @@
 #pragma once
 
+#include <map>
+#include <memory>
+#include <utility>
 #include <vector>
 
 #include <Jolt/Jolt.h>
+#include <Jolt/Physics/Collision/ContactListener.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 
 #include "physics/impl/jolt/filter.h"
@@ -14,6 +18,23 @@ class Character;
 
 namespace physics::jolt {
 class PhysicsWorldImpl : public PhysicsWorld {
+    class ContactListener : public JPH::ContactListener {
+        PhysicsWorldImpl* world;
+        std::map<JPH::SubShapeIDPair,
+                 std::pair<std::weak_ptr<BasePart>, std::weak_ptr<BasePart>>>
+                    activeContacts;
+
+    public:
+        ContactListener(PhysicsWorldImpl* world) : world(world) {}
+
+        void OnContactAdded(const JPH::Body& inBody1, const JPH::Body& inBody2,
+                            const JPH::ContactManifold& inManifold,
+                            JPH::ContactSettings& ioSettings) override;
+
+        void
+        OnContactRemoved(const JPH::SubShapeIDPair& inSubShapePair) override;
+    };
+
     JPH::PhysicsSystem* _system;
     std::vector<JPH::Character*> activeCharacters;
 
@@ -21,6 +42,8 @@ class PhysicsWorldImpl : public PhysicsWorld {
     BroadPhaseLayerInterface broadLayers;
     ObjectLayerPairFilter objectLayerFilter;
     ObjectBroadPhaseFilter objectBroadFilter;
+
+    ContactListener contactListener{ this };
 
 public:
     PhysicsWorldImpl();

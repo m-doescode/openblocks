@@ -1,7 +1,5 @@
-#include <algorithm>
 #include <memory>
 #include <set>
-#include <vector>
 
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Body/BodyInterface.h>
@@ -10,6 +8,7 @@
 #include <Jolt/Physics/Collision/CastResult.h>
 #include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
 #include <Jolt/Physics/Collision/RayCast.h>
+#include <Jolt/Physics/Collision/Shape/SubShapeIDPair.h>
 
 #include "objects/part/basepart.h"
 #include "physics.h"
@@ -25,11 +24,50 @@ constexpr int maxBodies = 4096;
 constexpr int maxBodyPairs = 4096;
 constexpr int maxContactContraints = 4096;
 
+void PhysicsWorldImpl::ContactListener::OnContactAdded(
+            const JPH::Body& inBody1, const JPH::Body& inBody2,
+            const JPH::ContactManifold& inManifold,
+            JPH::ContactSettings& ioSettings) {
+
+    std::shared_ptr<BasePart> part1 =
+                reinterpret_cast<BasePart*>(
+                            inBody1.GetShape()->GetSubShapeUserData(
+                                        inManifold.mSubShapeID1))
+                            ->shared<BasePart>();
+
+    std::shared_ptr<BasePart> part2 =
+                reinterpret_cast<BasePart*>(
+                            inBody2.GetShape()->GetSubShapeUserData(
+                                        inManifold.mSubShapeID2))
+                            ->shared<BasePart>();
+
+    part1->Touched->Fire({ Value::from(part2) });
+    part2->Touched->Fire({ Value::from(part1) });
+
+    JPH::SubShapeIDPair idPair{ inBody1.GetID(), inManifold.mSubShapeID1,
+                                inBody2.GetID(), inManifold.mSubShapeID2 };
+    activeContacts[idPair] = { part1, part2 };
+}
+
+void PhysicsWorldImpl::ContactListener::OnContactRemoved(
+            const JPH::SubShapeIDPair& inSubShapePair) {
+    if (activeContacts.contains(inSubShapePair)) {
+        auto& pair = activeContacts[inSubShapePair];
+
+        auto part1 = pair.first.lock();
+        auto part2 = pair.second.lock();
+
+        if (part1 != nullptr) part1->TouchEnded->Fire({ Value::from(part2) });
+        if (part2 != nullptr) part2->TouchEnded->Fire({ Value::from(part1) });
+    }
+}
+
 PhysicsWorldImpl::PhysicsWorldImpl() {
     _system = new JPH::PhysicsSystem();
     _system->Init(maxBodies, 0, maxBodyPairs, maxContactContraints, broadLayers,
                   objectBroadFilter, objectLayerFilter);
     _system->SetGravity(JPH::Vec3(0, -196, 0));
+    _system->SetContactListener(&contactListener);
 
     // JPH::PhysicsSettings settings = system->GetPhysicsSettings();
     // system->SetPhysicsSettings(settings);

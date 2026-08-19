@@ -18,20 +18,8 @@ class Weld;
 class Rotate;
 class RotateV;
 
-struct ContactItem {
-    std::shared_ptr<BasePart> part0;
-    std::shared_ptr<BasePart> part1;
-    enum {
-        CONTACTITEM_TOUCHED,
-        CONTACTITEM_TOUCHENDED,
-    } action;
-};
-
 class Workspace : public Service {
     INSTANCE_HEADER
-
-    std::queue<ContactItem> contactQueue;
-    std::mutex contactQueueLock;
 
     std::shared_ptr<physics::PhysicsWorld> _physicsWorld;
 
