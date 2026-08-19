@@ -53,6 +53,7 @@ class PhysicsWorldImpl : public PhysicsWorld {
     BroadPhaseLayerInterface broadLayers;
     ObjectLayerPairFilter objectLayerFilter;
     ObjectBroadPhaseFilter objectBroadFilter;
+    SimShapeFilter simShapeFilter;
 
     ContactListener contactListener{ this };
     std::queue<ContactEvent> contactEventQueue;

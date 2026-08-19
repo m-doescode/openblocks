@@ -77,9 +77,7 @@ PhysicsWorldImpl::PhysicsWorldImpl() {
                   objectBroadFilter, objectLayerFilter);
     _system->SetGravity(JPH::Vec3(0, -196, 0));
     _system->SetContactListener(&contactListener);
-
-    // JPH::PhysicsSettings settings = system->GetPhysicsSettings();
-    // system->SetPhysicsSettings(settings);
+    _system->SetSimShapeFilter(&simShapeFilter);
 }
 
 PhysicsWorldImpl::~PhysicsWorldImpl() { delete _system; }

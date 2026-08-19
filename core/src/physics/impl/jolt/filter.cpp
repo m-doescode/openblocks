@@ -1,5 +1,9 @@
+#include <Jolt/Jolt.h>
+#include <Jolt/Physics/Collision/Shape/Shape.h>
+
 #include "filter.h"
 #include "layers.h"
+#include "objects/part/basepart.h"
 #include "panic.h"
 
 using namespace physics::jolt;
@@ -60,4 +64,21 @@ bool ObjectLayerPairFilter::ShouldCollide(JPH::ObjectLayer inLayer1,
     default:
         panic();
     }
+}
+
+bool SimShapeFilter::ShouldCollide(
+            const JPH::Body& inBody1, const JPH::Shape* inShape1,
+            const JPH::SubShapeID& inSubShapeIDOfShape1,
+            const JPH::Body& inBody2, const JPH::Shape* inShape2,
+            const JPH::SubShapeID& inSubShapeIDOfShape2) const {
+    // Ignore parent shapes
+    if (inShape1->GetUserData() == 0 || inShape2->GetUserData() == 0) return true;
+
+    auto part1 = reinterpret_cast<BasePart*>(
+                inShape1->GetSubShapeUserData(inSubShapeIDOfShape1));
+    auto part2 = reinterpret_cast<BasePart*>(
+                inShape2->GetSubShapeUserData(inSubShapeIDOfShape2));
+
+    return part1 == nullptr || part1->canCollide && part2 == nullptr ||
+           part2->canCollide;
 }
