@@ -26,3 +26,7 @@ if(OPENBLOCKS_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
 endif()
+
+# CPack
+set(CPACK_PACKAGE_VERSION ${OPENBLOCKS_BUILDVER_SHORT})
+include(CPack)

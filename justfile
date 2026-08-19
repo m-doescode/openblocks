@@ -89,7 +89,7 @@ win-gather-dlls:
 
 cpack-win: build-win
     mkdir -p cpack-out
-    (cd cpack-out; cpack --config ../build-mingw/CPackConfig.cmake)
+    (cd cpack-out; cpack -G ZIP --config ../build-mingw/CPackConfig.cmake)
 
 # Formats staged files
 fmts:
