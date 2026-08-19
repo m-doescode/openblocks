@@ -79,6 +79,6 @@ bool SimShapeFilter::ShouldCollide(
     auto part2 = reinterpret_cast<BasePart*>(
                 inShape2->GetSubShapeUserData(inSubShapeIDOfShape2));
 
-    return part1 == nullptr || part1->canCollide && part2 == nullptr ||
-           part2->canCollide;
+    return (part1 == nullptr || part1->canCollide) && (part2 == nullptr ||
+           part2->canCollide);
 }
