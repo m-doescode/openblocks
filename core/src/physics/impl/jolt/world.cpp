@@ -1,4 +1,5 @@
 #include <memory>
+#include <mutex>
 #include <set>
 
 #include <Jolt/Jolt.h>
@@ -41,8 +42,11 @@ void PhysicsWorldImpl::ContactListener::OnContactAdded(
                                         inManifold.mSubShapeID2))
                             ->shared<BasePart>();
 
-    part1->Touched->Fire({ Value::from(part2) });
-    part2->Touched->Fire({ Value::from(part1) });
+    {
+        std::scoped_lock lock(world->contactEventQueueMutex);
+        world->contactEventQueue.push(
+                    { ContactEvent::Type::ADDED, part1, part2 });
+    }
 
     JPH::SubShapeIDPair idPair{ inBody1.GetID(), inManifold.mSubShapeID1,
                                 inBody2.GetID(), inManifold.mSubShapeID2 };
@@ -57,8 +61,13 @@ void PhysicsWorldImpl::ContactListener::OnContactRemoved(
         auto part1 = pair.first.lock();
         auto part2 = pair.second.lock();
 
-        if (part1 != nullptr) part1->TouchEnded->Fire({ Value::from(part2) });
-        if (part2 != nullptr) part2->TouchEnded->Fire({ Value::from(part1) });
+        {
+            std::scoped_lock lock(world->contactEventQueueMutex);
+            world->contactEventQueue.push(
+                        { ContactEvent::Type::REMOVED, part1, part2 });
+        }
+
+        activeContacts.erase(inSubShapePair);
     }
 }
 
@@ -96,6 +105,30 @@ void PhysicsWorldImpl::Step(float deltaTime) {
     // Post-simulate characters
     for (JPH::Character* character : activeCharacters) {
         character->PostSimulation(0.01f);
+    }
+
+    // Fire contact events
+    {
+        std::scoped_lock lock(contactEventQueueMutex);
+        while (!contactEventQueue.empty()) {
+            auto event = contactEventQueue.front();
+            contactEventQueue.pop();
+
+            auto part1 = event.part1.lock();
+            auto part2 = event.part2.lock();
+
+            if (event.type == ContactEvent::Type::ADDED) {
+                if (part1 != nullptr)
+                    part1->Touched->Fire({ Value::from(part2) });
+                if (part2 != nullptr)
+                    part2->Touched->Fire({ Value::from(part1) });
+            } else if (event.type == ContactEvent::Type::REMOVED) {
+                if (part1 != nullptr)
+                    part1->TouchEnded->Fire({ Value::from(part2) });
+                if (part2 != nullptr)
+                    part2->TouchEnded->Fire({ Value::from(part1) });
+            }
+        }
     }
 }
 

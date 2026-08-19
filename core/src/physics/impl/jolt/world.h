@@ -2,6 +2,8 @@
 
 #include <map>
 #include <memory>
+#include <mutex>
+#include <queue>
 #include <utility>
 #include <vector>
 
@@ -17,6 +19,15 @@ class Character;
 }
 
 namespace physics::jolt {
+struct ContactEvent {
+    enum class Type {
+        ADDED,
+        REMOVED
+    } type;
+    std::weak_ptr<BasePart> part1;
+    std::weak_ptr<BasePart> part2;
+};
+
 class PhysicsWorldImpl : public PhysicsWorld {
     class ContactListener : public JPH::ContactListener {
         PhysicsWorldImpl* world;
@@ -44,6 +55,8 @@ class PhysicsWorldImpl : public PhysicsWorld {
     ObjectBroadPhaseFilter objectBroadFilter;
 
     ContactListener contactListener{ this };
+    std::queue<ContactEvent> contactEventQueue;
+    std::mutex contactEventQueueMutex;
 
 public:
     PhysicsWorldImpl();
