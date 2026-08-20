@@ -13,9 +13,6 @@ class Workspace;
 class JointInstance : public Instance {
     INSTANCE_HEADER
 
-    std::weak_ptr<BasePart> oldPart0;
-    std::weak_ptr<BasePart> oldPart1;
-
 protected:
     // The workspace the joint was created in, if it exists
     std::weak_ptr<Workspace> jointWorkspace;
@@ -40,6 +37,9 @@ protected:
     virtual void OnBecomeValid();
     virtual void OnBecomeInvalid();
 
+    CFrame _c0;
+    CFrame _c1;
+
 public:
     void Update(std::string = "", Value = {}, Value = {});
     virtual void OnPartParamsUpdated();
@@ -51,8 +51,6 @@ public:
     // TODO: (tgr) Make these private
     std::weak_ptr<BasePart> _part0;
     std::weak_ptr<BasePart> _part1;
-    CFrame _c0;
-    CFrame _c1;
 
     inline std::shared_ptr<BasePart> part0() { return _part0.lock(); }
     inline std::shared_ptr<BasePart> part1() { return _part1.lock(); }
