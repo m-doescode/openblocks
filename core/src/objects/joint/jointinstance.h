@@ -51,14 +51,18 @@ public:
     // TODO: (tgr) Make these private
     std::weak_ptr<BasePart> _part0;
     std::weak_ptr<BasePart> _part1;
-    CFrame c0;
-    CFrame c1;
+    CFrame _c0;
+    CFrame _c1;
 
     inline std::shared_ptr<BasePart> part0() { return _part0.lock(); }
     inline std::shared_ptr<BasePart> part1() { return _part1.lock(); }
+    inline CFrame c0() { return _c0; }
+    inline CFrame c1() { return _c1; }
 
     virtual void setPart0(std::shared_ptr<BasePart>);
     virtual void setPart1(std::shared_ptr<BasePart>);
+    virtual void setC0(CFrame);
+    virtual void setC1(CFrame);
 
     inline bool active() { return _active; }
     void setActive(bool value);

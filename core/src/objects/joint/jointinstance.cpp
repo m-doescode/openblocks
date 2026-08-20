@@ -21,9 +21,9 @@ InstanceType JointInstance::__buildType() {
                 def_property("Part1", &JointInstance::part1,
                              &JointInstance::setPart1, 0,
                              &JointInstance::onUpdated),
-                def_property("C0", &JointInstance::c0, 0,
+                def_property("C0", &JointInstance::c0, &JointInstance::setC0, 0,
                              &JointInstance::onUpdated),
-                def_property("C1", &JointInstance::c1, 0,
+                def_property("C1", &JointInstance::c1, &JointInstance::setC1, 0,
                              &JointInstance::onUpdated));
 }
 
@@ -91,6 +91,16 @@ void JointInstance::setPart1(std::shared_ptr<BasePart> part) {
         OnBecomeValid();
         lastValid = true;
     }
+}
+
+void JointInstance::setC0(CFrame frame) {
+    _c0 = frame;
+    // if (part0() != nullptr) part0()->physicsAssembly()->reposeShapes();
+}
+
+void JointInstance::setC1(CFrame frame) {
+    _c1 = frame;
+    // if (part0() != nullptr) part0()->physicsAssembly()->reposeShapes();
 }
 
 void JointInstance::OnAncestryChanged(nullable std::shared_ptr<Instance>,

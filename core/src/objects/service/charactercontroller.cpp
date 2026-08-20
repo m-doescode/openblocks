@@ -8,7 +8,7 @@
 #include "charactercontroller.h"
 #include "common.h"
 #include "objects/humanoid.h"
-#include "objects/joint/weld.h"
+#include "objects/joint/motor6d.h"
 #include "objects/model.h"
 #include "objects/part/basepart.h"
 #include "objects/part/part.h"
@@ -161,27 +161,27 @@ void CharacterController::MakeCharacter() {
 
     // Joints
     // TODO: replace with m6d
-    auto neck = Weld::New();
+    auto neck = Motor6D::New();
     neck->name = "Neck";
     neck->setPart0(torso);
     neck->setPart1(head);
     neck->SetParent(torso);
-    auto leftShoulder = Weld::New();
+    auto leftShoulder = Motor6D::New();
     leftShoulder->name = "LeftShoulder";
     leftShoulder->setPart0(torso);
     leftShoulder->setPart1(leftArm);
     leftShoulder->SetParent(torso);
-    auto rightShoulder = Weld::New();
+    auto rightShoulder = Motor6D::New();
     rightShoulder->name = "RightShoulder";
     rightShoulder->setPart0(torso);
     rightShoulder->setPart1(rightArm);
     rightShoulder->SetParent(torso);
-    auto leftHip = Weld::New();
+    auto leftHip = Motor6D::New();
     leftHip->name = "LeftHip";
     leftHip->setPart0(torso);
     leftHip->setPart1(leftLeg);
     leftHip->SetParent(torso);
-    auto rightHip = Weld::New();
+    auto rightHip = Motor6D::New();
     rightHip->name = "RightHip";
     rightHip->setPart0(torso);
     rightHip->setPart1(rightLeg);

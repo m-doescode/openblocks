@@ -20,7 +20,7 @@ void RotateV::buildJoint() {
     // Update Part1's rotation and cframe prior to creating the joint as
     // reactphysics3d locks rotation based on how it used to be rather than
     // specifying an anchor rotation, so whatever.
-    CFrame newFrame = _part0.lock()->cframe * (c0 * c1.Inverse());
+    CFrame newFrame = _part0.lock()->cframe * (_c0 * _c1.Inverse());
     _part1.lock()->cframe = newFrame;
     // TODO: (tgr) Physics refactor
     // Do NOT use Abs() in this scenario. For some reason that breaks it
@@ -33,7 +33,7 @@ void RotateV::buildJoint() {
 }
 
 void RotateV::OnPartParamsUpdated() {
-    float vel = _part0.lock()->GetSurfaceParamB(-c0.LookVector().Unit()) * 6.28;
+    float vel = _part0.lock()->GetSurfaceParamB(-_c0.LookVector().Unit()) * 6.28;
 
     // TODO: (tgr) Physics refactor
     // this->joint.setAngularVelocity(vel);

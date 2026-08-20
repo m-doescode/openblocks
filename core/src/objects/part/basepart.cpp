@@ -481,8 +481,8 @@ void BasePart::MakeJoints() {
                 std::shared_ptr<JointInstance> joint = joint_;
                 joint->setPart0(shared<BasePart>());
                 joint->setPart1(otherPart);
-                joint->c0 = contact0;
-                joint->c1 = contact1;
+                joint->_c0 = contact0;
+                joint->_c1 = contact1;
                 // // If both parts touch directly, this can cause friction in
                 // Rotate and RotateV joints, so we leave a little extra space
                 // if (joint->IsA("Rotate") || joint->IsA("RotateV"))
