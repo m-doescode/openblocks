@@ -9,7 +9,9 @@
 #include "platform.h"
 #include "panic.h"
 
-std::string platform::userDataDirectory() {
+namespace fs = std::filesystem;
+
+fs::path platform::userDataDirectory() {
     CHAR localAppData[MAX_PATH];
     int status = SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0,
                                   localAppData);
@@ -17,7 +19,7 @@ std::string platform::userDataDirectory() {
         platform::displayErrorMessage("Failed to find local appdata folder");
         panic();
     }
-    return std::string(localAppData) + "/openblocks";
+    return fs::path(localAppData) / "openblocks";
 }
 
 void platform::displayErrorMessage(std::string message) {

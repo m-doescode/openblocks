@@ -1,19 +1,13 @@
+#include <filesystem>
+
 #include "assets.h"
 #include "platform.h"
 
-#ifdef WIN32
-#include <io.h>
-#define F_OK 0
-#define access _access
-#else
-#include <pwd.h>
-#include <unistd.h>
-#endif
-
-static bool exists(std::string path) { return access(path.c_str(), F_OK) == 0; }
+static bool exists(std::string path) { return std::filesystem::exists(path); }
 
 std::string resolveAssetPath(std::string path) {
-    std::string dataDir = platform::userDataDirectory();
+    // TODO: Use paths here instead
+    std::string dataDir = platform::userDataDirectory().string();
 
     // Check current directory
     if (exists(path)) return path;

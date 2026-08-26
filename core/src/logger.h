@@ -26,8 +26,6 @@ typedef std::function<void(LogLevel logLevel, std::string message,
                            ScriptSource source)>
             LogListener;
 
-extern std::string currentLogDir;
-
 void init();
 void initTest(std::stringstream* out); // Testing only!
 void finish();

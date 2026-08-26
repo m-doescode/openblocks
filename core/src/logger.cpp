@@ -9,12 +9,15 @@
 #include "logger.h"
 #include "platform.h"
 
+namespace fs = std::filesystem;
+
 static std::ofstream logStream;
 static std::vector<Logger::LogListener> logListeners;
-std::string Logger::currentLogDir = "NULL";
 static std::stringstream* rawOutputBuffer = nullptr;
 
-static std::string logsDirectory() { return platform::userDataDirectory() + "/logs"; }
+static fs::path logsDirectory() {
+    return platform::userDataDirectory() / "logs";
+}
 
 void Logger::init() {
     std::filesystem::create_directories(logsDirectory());
@@ -24,8 +27,7 @@ void Logger::init() {
 
     std::string fileName = std::format("log_{0:%Y%m%d}_{0:%H%M%S}.txt", nows);
 
-    logStream = std::ofstream(
-                currentLogDir = (logsDirectory() + "/" + fileName));
+    logStream = std::ofstream(logsDirectory() / fileName);
     Logger::debug("Logger initialized");
 }
 

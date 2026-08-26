@@ -2,7 +2,7 @@
 #include "panic.h"
 #include "platform.h"
 
-static std::string logsDirectory() { return platform::userDataDirectory() + "/logs"; }
+static std::string logsDirectoryString() { return platform::userDataDirectory().string() + "/logs"; }
 
 bool trySafeAbort = false;
 void panic() {
@@ -14,7 +14,7 @@ void panic() {
     platform::displayErrorMessage(std::string(
                 "A fatal error has occurred and Openblocks had to shut down.\n\
 The currently open document will be attempted to be saved, and logs will be written to " +
-                logsDirectory()));
+                logsDirectoryString()));
 #endif
 
     // Finalize logger
