@@ -1,3 +1,9 @@
+if (UNIX)
+    set(PLATFORM_NAME unix)
+elseif(WIN32)
+    set(PLATFORM_NAME win)
+endif()
+
 add_library(openblocks-core)
 add_library(openblocks::core ALIAS openblocks-core)
 target_sources(openblocks-core PRIVATE
@@ -87,7 +93,7 @@ target_sources(openblocks-core PRIVATE
     src/lua/enum.cpp
     
     # Platform
-    src/platform.cpp
+    src/platform/${PLATFORM_NAME}/platform.cpp
 
     # Generated
     # until reflection module is rewritten, we keep around generated files
