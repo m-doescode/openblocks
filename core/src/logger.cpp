@@ -13,7 +13,7 @@ std::string Logger::currentLogDir = "NULL";
 static std::stringstream* rawOutputBuffer = nullptr;
 
 void Logger::init() {
-    initProgramLogsDir();
+    platform::initProgramLogsDir();
 
     const auto now = std::chrono::system_clock::now();
     const auto nows = std::chrono::floor<std::chrono::seconds>(now);
@@ -21,7 +21,7 @@ void Logger::init() {
     std::string fileName = std::format("log_{0:%Y%m%d}_{0:%H%M%S}.txt", nows);
 
     logStream = std::ofstream(
-                currentLogDir = (getProgramLogsDir() + "/" + fileName));
+                currentLogDir = (platform::getProgramLogsDir() + "/" + fileName));
     Logger::debug("Logger initialized");
 }
 
@@ -62,7 +62,7 @@ void Logger::log(std::string message, Logger::LogLevel logLevel,
     }
 
     if (logLevel == Logger::LogLevel::FATAL_ERROR) {
-        displayErrorMessage(message);
+        platform::displayErrorMessage(message);
     }
 }
 

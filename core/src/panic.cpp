@@ -9,10 +9,10 @@ void panic() {
     trySafeAbort = true;
 
 #ifdef NDEBUG
-    displayErrorMessage(std::string(
+    platform::displayErrorMessage(std::string(
                 "A fatal error has occurred and Openblocks had to shut down.\n\
 The currently open document will be attempted to be saved, and logs will be written to " +
-                getProgramLogsDir()));
+                platform::getProgramLogsDir()));
 #endif
 
     // Finalize logger

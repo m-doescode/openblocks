@@ -14,7 +14,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-std::string getProgramDataDir() {
+std::string platform::getProgramDataDir() {
     // https://stackoverflow.com/a/26696759/16255372
 
     const char* homedir;
@@ -26,7 +26,7 @@ std::string getProgramDataDir() {
     return std::string(homedir) + "/.local/share/openblocks";
 }
 
-void displayErrorMessage(std::string message) {
+void platform::displayErrorMessage(std::string message) {
     fprintf(stderr, "FATAL ERROR: %s\n", message.c_str());
 }
 
@@ -42,18 +42,18 @@ void displayErrorMessage(std::string message) {
 #include <wincon.h>
 #include <winuser.h>
 
-std::string getProgramDataDir() {
+std::string platform::getProgramDataDir() {
     CHAR localAppData[MAX_PATH];
     int status = SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0,
                                   localAppData);
     if (status != 0) {
-        displayErrorMessage("Failed to find local appdata folder");
+        platform::displayErrorMessage("Failed to find local appdata folder");
         panic();
     }
     return std::string(localAppData) + "/openblocks";
 }
 
-void displayErrorMessage(std::string message) {
+void platform::displayErrorMessage(std::string message) {
     fprintf(stderr, "FATAL ERROR: %s\n", message.c_str());
     if (!GetConsoleWindow())
         MessageBoxA(NULL, message.c_str(), "Fatal Error", MB_OK | MB_ICONERROR);
@@ -61,12 +61,12 @@ void displayErrorMessage(std::string message) {
 
 #endif // WIN32
 
-std::string getProgramLogsDir() { return getProgramDataDir() + "/logs"; }
+std::string platform::getProgramLogsDir() { return platform::getProgramDataDir() + "/logs"; }
 
-void initProgramDataDir() {
-    std::filesystem::create_directories(getProgramDataDir());
+void platform::initProgramDataDir() {
+    std::filesystem::create_directories(platform::getProgramDataDir());
 }
 
-void initProgramLogsDir() {
-    std::filesystem::create_directories(getProgramLogsDir());
+void platform::initProgramLogsDir() {
+    std::filesystem::create_directories(platform::getProgramLogsDir());
 }
