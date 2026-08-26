@@ -13,7 +13,7 @@
 static bool exists(std::string path) { return access(path.c_str(), F_OK) == 0; }
 
 std::string resolveAssetPath(std::string path) {
-    std::string dataDir = platform::getProgramDataDir();
+    std::string dataDir = platform::userDataDirectory();
 
     // Check current directory
     if (exists(path)) return path;

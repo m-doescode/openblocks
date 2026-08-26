@@ -14,7 +14,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-std::string platform::getProgramDataDir() {
+std::string platform::userDataDirectory() {
     // https://stackoverflow.com/a/26696759/16255372
 
     const char* homedir;
@@ -42,7 +42,7 @@ void platform::displayErrorMessage(std::string message) {
 #include <wincon.h>
 #include <winuser.h>
 
-std::string platform::getProgramDataDir() {
+std::string platform::userDataDirectory() {
     CHAR localAppData[MAX_PATH];
     int status = SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0,
                                   localAppData);
@@ -60,13 +60,3 @@ void platform::displayErrorMessage(std::string message) {
 }
 
 #endif // WIN32
-
-std::string platform::getProgramLogsDir() { return platform::getProgramDataDir() + "/logs"; }
-
-void platform::initProgramDataDir() {
-    std::filesystem::create_directories(platform::getProgramDataDir());
-}
-
-void platform::initProgramLogsDir() {
-    std::filesystem::create_directories(platform::getProgramLogsDir());
-}

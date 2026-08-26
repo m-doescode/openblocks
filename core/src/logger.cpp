@@ -1,6 +1,8 @@
 #include <chrono>
+#include <filesystem>
 #include <format>
 #include <fstream>
+#include <iostream>
 #include <string>
 #include <vector>
 
@@ -12,8 +14,10 @@ static std::vector<Logger::LogListener> logListeners;
 std::string Logger::currentLogDir = "NULL";
 static std::stringstream* rawOutputBuffer = nullptr;
 
+static std::string logsDirectory() { return platform::userDataDirectory() + "/logs"; }
+
 void Logger::init() {
-    platform::initProgramLogsDir();
+    std::filesystem::create_directories(logsDirectory());
 
     const auto now = std::chrono::system_clock::now();
     const auto nows = std::chrono::floor<std::chrono::seconds>(now);
@@ -21,7 +25,7 @@ void Logger::init() {
     std::string fileName = std::format("log_{0:%Y%m%d}_{0:%H%M%S}.txt", nows);
 
     logStream = std::ofstream(
-                currentLogDir = (platform::getProgramLogsDir() + "/" + fileName));
+                currentLogDir = (logsDirectory() + "/" + fileName));
     Logger::debug("Logger initialized");
 }
 
@@ -53,9 +57,9 @@ void Logger::log(std::string message, Logger::LogLevel logLevel,
                                                logLevelStr, message);
 
     logStream << formattedLogLine << std::endl;
-    printf("%s\n", formattedLogLine.c_str());
+    std::cerr << formattedLogLine << std::endl;
     if (rawOutputBuffer != nullptr)
-        *rawOutputBuffer << logLevelStr << ": " << message << "\n";
+        *rawOutputBuffer << logLevelStr << ": " << message << std::endl;
 
     for (Logger::LogListener listener : logListeners) {
         listener(logLevel, message, source);
