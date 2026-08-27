@@ -37,6 +37,7 @@
 #include "rendering/assets.h"
 #include "script/commandedit.h"
 #include "script/scriptdocument.h"
+#include "serialization/xml.h"
 #include "undohistory.h"
 #include "version.h"
 
@@ -544,7 +545,7 @@ void MainWindow::connectActionHandlers() {
                     gDataModel->GetService<Selection>();
         for (std::weak_ptr<Instance> inst : selection->Get()) {
             if (inst.expired()) continue;
-            inst.lock()->Serialize(rootDoc);
+            xml::serializeInstance(rootDoc, inst.lock());
         }
 
         std::ostringstream encoded;
@@ -565,7 +566,7 @@ void MainWindow::connectActionHandlers() {
             if (inst.expired()) continue;
             historyState.push_back(UndoStateInstanceRemoved{
                         inst.lock(), inst.lock()->GetParent() });
-            inst.lock()->Serialize(rootDoc);
+            xml::serializeInstance(rootDoc, inst.lock());
             inst.lock()->SetParent(nullptr);
         }
         selection->Set({});
@@ -594,7 +595,7 @@ void MainWindow::connectActionHandlers() {
 
         for (pugi::xml_node instNode : rootDoc.children()) {
             result<std::shared_ptr<Instance>, NoSuchInstance> inst =
-                        Instance::Deserialize(instNode);
+                        xml::deserializeInstance(instNode);
             if (!inst) {
                 inst.logError();
                 continue;
@@ -625,7 +626,7 @@ void MainWindow::connectActionHandlers() {
 
         for (pugi::xml_node instNode : rootDoc.children()) {
             result<std::shared_ptr<Instance>, NoSuchInstance> inst =
-                        Instance::Deserialize(instNode);
+                        xml::deserializeInstance(instNode);
             if (!inst) {
                 inst.logError();
                 continue;
@@ -722,7 +723,7 @@ void MainWindow::connectActionHandlers() {
                     gDataModel->GetService<Selection>();
         for (std::weak_ptr<Instance> inst : selection->Get()) {
             if (inst.expired()) continue;
-            inst.lock()->Serialize(modelRoot);
+            xml::serializeInstance(modelRoot, inst.lock());
         }
 
         modelDoc.save(outStream);
@@ -747,7 +748,7 @@ void MainWindow::connectActionHandlers() {
         for (pugi::xml_node instNode :
              modelDoc.child("openblocks").children("Item")) {
             result<std::shared_ptr<Instance>, NoSuchInstance> inst =
-                        Instance::Deserialize(instNode);
+                        xml::deserializeInstance(instNode);
             if (!inst) {
                 inst.logError();
                 continue;

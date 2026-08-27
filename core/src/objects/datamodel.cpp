@@ -15,6 +15,7 @@
 #include "objects/service/script/serverscriptservice.h"
 #include "objects/service/workspace.h"
 #include "panic.h"
+#include "serialization/xml.h"
 #include "types/ref.h"
 #include "types/value.h"
 #include "version.h"
@@ -83,7 +84,7 @@ void DataModel::SaveToFile(std::optional<std::string> path) {
     root.append_attribute("build").set_value(BUILD_COMMIT_HASH);
 
     for (std::shared_ptr<Instance> child : this->GetChildren()) {
-        child->Serialize(root);
+        xml::serializeInstance(root, child);
     }
 
     doc.save(outStream);

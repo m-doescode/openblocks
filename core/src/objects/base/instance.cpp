@@ -25,6 +25,7 @@
 #include "objects/meta.h"
 #include "panic.h"
 #include "ptr_helpers.h" // IWYU pragma: keep
+#include "serialization/xml.h"
 #include "types/base.h"
 #include "types/ref.h"
 #include "types/value.h"
@@ -469,9 +470,9 @@ void Instance::Serialize(pugi::xml_node parent, RefStateSerialize state) {
                 state->refsAwaitingRemap[ref] = refs;
             }
         } else {
-            GetProperty(name)
-                        .expect("Declared property is missing")
-                        .Serialize(propertyNode);
+            xml::serialize(propertyNode,
+                           GetProperty(name).expect(
+                                       "Declared property is missing"));
         }
     }
 
@@ -548,7 +549,7 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
                 object->SetProperty(propertyName, Value()).expect();
             }
         } else {
-            auto valueResult = Value::Deserialize(propertyNode, meta.type);
+            auto valueResult = xml::deserialize(propertyNode, meta.type);
             if (valueResult.isError()) {
                 valueResult.logError();
                 continue;

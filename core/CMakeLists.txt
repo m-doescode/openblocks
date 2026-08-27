@@ -29,6 +29,7 @@ target_sources(openblocks-core PRIVATE
     src/panic.cpp
     src/timeutil.cpp
     src/handles.cpp
+    src/serialization/xml.cpp
     
     # Rendering
     src/rendering/assets.cpp
