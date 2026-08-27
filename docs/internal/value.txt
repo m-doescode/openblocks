@@ -1,0 +1,56 @@
+Value - Container wrapper for all in-engine values
+
+Stores:
+    - Simple primitives (int, bool, string, null)
+    - Compound structures (Vector3, CFrame, Color3)
+    - Special types (Instance pointer, Enum, ExtensionUserType)
+    - Container types (vector, map)
+
+TypeId - Identifies the type of data stored
+
+Identifies:
+    - Primitives
+    - Kind of Instance identified by the pointer
+    - Kind of enum
+    - What data is stored in a container
+    - etc.
+
+--
+
+Data stored in Value are *NOT* mutually exclusive. Null overlaps with a nullptr Instance pointer,
+and long overlaps with int.
+
+Values from scripting engines *can* be "deduced", but it's better to query the destination's type,
+and then convert using that.
+
+For example, when calling a method foo(int), we know that its first parameter is of type int, so
+we use that knowledge to convert our lua_Number into the desired type (int), rather than, say, a
+long.
+
+--
+
+Converting to/from Value is easy, as you can just use the default constructor and conversion
+operator. To support this, multiple constructor and operator overloads are defined, by
+specialized with a concept
+
+--
+
+Dealing with cycles
+
+TypeId and Value should stand on their own and *not* rely on reflection in any way, as
+reflection highly depends on them.
+
+Ostensibly, Instance will rely on Value and TypeId existing, but TypeId will need to query
+that Instance's type, which may cause issues
+
+--
+
+Value itself, and its constituent data types *should not* handle serialization or conversion
+to Lua themselves. These are implementation specific *to* the serializer/scripting backend;
+new ones may be added at any time which can cause issues
+
+Instead, the serializer or scripting engine should *consume* the Value, and perform a
+util::match onto it. Special types, then, are handled in different ways by each backend.
+Compound types should describe their contents using a common descriptor, describing
+what data needs to be saved, what interfaces are available to scripts, and the scripting
+engine and serializer should utilize this descriptor as they see fit
