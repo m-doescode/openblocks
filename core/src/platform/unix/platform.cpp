@@ -1,15 +1,27 @@
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <ranges>
+#include <vector>
 
+#include <libgen.h>
+#include <limits.h>
+#include <linux/limits.h>
 #include <pwd.h>
 #include <sys/types.h>
 #include <unistd.h>
 
 #include "platform.h"
+#include "utils.h"
 
 namespace fs = std::filesystem;
 
-fs::path platform::userDataDirectory() {
+void platform::displayErrorMessage(std::string message) {
+    fprintf(stderr, "FATAL ERROR: %s\n", message.c_str());
+}
+
+static fs::path homeDir() {
     // https://stackoverflow.com/a/26696759/16255372
 
     const char* homedir;
@@ -18,10 +30,43 @@ fs::path platform::userDataDirectory() {
         homedir = getpwuid(getuid())->pw_dir;
     }
 
+    return homedir;
+};
+
+fs::path platform::userDataDirectory() {
     // TODO: Use the correct XDG variable to find this
-    return fs::path(homedir) / ".local/share/openblocks";
+    return homeDir() / ".local/share/openblocks";
 }
 
-void platform::displayErrorMessage(std::string message) {
-    fprintf(stderr, "FATAL ERROR: %s\n", message.c_str());
+std::filesystem::path platform::executableDirectory() {
+    char exePath[PATH_MAX];
+    ssize_t result = readlink("/proc/self/exe", exePath, PATH_MAX);
+    if (result == -1) return {}; // Failed to get path
+
+    return dirname(exePath);
+}
+
+std::vector<fs::path> platform::assetSearchPaths() {
+    // Should search in the following order:
+    // - home local share
+    // - xdg share
+    // - cwd (dev purposes)
+
+    const char* env;
+
+    fs::path home = homeDir();
+    fs::path homeShare = (env = getenv("XDG_DATA_HOME"))
+                                     ? env
+                                     : home / ".local" / "share";
+    std::string sysShare = (env = getenv("XDG_DATA_DIRS"))
+                                       ? env
+                                       : "/usr/local/share:/usr/share";
+
+    std::vector<fs::path> paths{ homeShare / "openblocks" };
+    for (auto path : std::views::split(sysShare, ":")) {
+        paths.push_back(fs::path(util::view_to_string(path)) / "openblocks");
+    }
+    paths.push_back(std::filesystem::current_path());
+
+    return paths;
 }

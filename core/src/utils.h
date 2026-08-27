@@ -109,4 +109,8 @@ bool ptr_equal(const _Type1& a, const _Type2& b) {
     return __detail::lock(a) == __detail::lock(b);
 }
 
+template <typename _Type> std::string_view view_to_string(const _Type& view) {
+    return std::string_view(&*view.begin(), std::ranges::distance(view));
+}
+
 } // namespace util

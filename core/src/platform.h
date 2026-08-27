@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <string>
+#include <vector>
 
 // Collection of platform-dependent APIs
 
@@ -13,4 +14,12 @@ std::filesystem::path userDataDirectory();
 
 // Displays an error message box on Windows, or prints to eprintf
 void displayErrorMessage(std::string message);
+
+// Gets the directory the executable is stored under
+std::filesystem::path executableDirectory();
+
+// Returns a list of paths to search for assets under
+// Windows (example): %localappdata%/openblocks, $(exe dir)/../share
+// Linux (example): ~/.local/share/openblocks, /usr/share/openblocks
+std::vector<std::filesystem::path> assetSearchPaths();
 }; // namespace platform

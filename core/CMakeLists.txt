@@ -1,11 +1,12 @@
+add_library(openblocks-core)
+add_library(openblocks::core ALIAS openblocks-core)
+
 if (UNIX)
     set(PLATFORM_NAME unix)
 elseif(WIN32)
     set(PLATFORM_NAME win)
 endif()
 
-add_library(openblocks-core)
-add_library(openblocks::core ALIAS openblocks-core)
 target_sources(openblocks-core PRIVATE
     # External libraries
     src/stb.cpp
