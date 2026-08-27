@@ -76,10 +76,6 @@ struct Value : ValueVariantType {
 
     std::string ToString() const;
 
-    // TODO: (tgr) TEMPORARY
-    void Serialize(pugi::xml_node node) const;
-    static result<Value, DataParseError> Deserialize(pugi::xml_node node,
-                                                     const TypeMeta);
     void PushLuaValue(lua_State* state) const;
 };
 

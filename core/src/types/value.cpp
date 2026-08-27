@@ -21,25 +21,6 @@ std::string Value::ToString() const {
     return getTypeMeta(*this).descriptor->toString(*this);
 }
 
-void Value::Serialize(pugi::xml_node node) const {
-    if (!getTypeMeta(*this).descriptor->serialize) {
-        Logger::fatalError("Data type {} does not implement serializer",
-                           getTypeMeta(*this).descriptor->name);
-    }
-
-    getTypeMeta(*this).descriptor->serialize(*this, node);
-}
-
-result<Value, DataParseError> Value::Deserialize(pugi::xml_node node,
-                                                 const TypeMeta meta) {
-    if (!meta.descriptor->deserialize) {
-        Logger::fatalError("Data type {} does not implement deserializer",
-                           meta.descriptor->name);
-    }
-
-    return meta.descriptor->deserialize(node, meta);
-}
-
 void Value::PushLuaValue(lua_State* state) const {
     if (!getTypeMeta(*this).descriptor->pushLuaValue) {
         Logger::fatalError("Data type {} does not implement pushLuaValue",
