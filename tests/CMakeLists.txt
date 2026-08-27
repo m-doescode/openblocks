@@ -22,6 +22,7 @@ target_sources(openblocks-test PRIVATE
     src/physics/assembly.cpp
     src/physics/move.cpp
     src/reflect/value.cpp
+    src/serialization/xml.cpp
 )
 
 target_link_libraries(openblocks-test PRIVATE openblocks::core Catch2::Catch2WithMain)
