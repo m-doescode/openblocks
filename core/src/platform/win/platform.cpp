@@ -46,3 +46,7 @@ std::vector<fs::path> platform::assetSearchPaths() {
     return { exePath, exePath.parent_path() / "share" / "openblocks",
              std::filesystem::current_path() };
 }
+
+std::string platform::transformHostPath(std::string internalPath) {
+    return internalPath;
+}

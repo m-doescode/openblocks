@@ -22,4 +22,8 @@ std::filesystem::path executableDirectory();
 // Windows (example): %localappdata%/openblocks, $(exe dir)/../share
 // Linux (example): ~/.local/share/openblocks, /usr/share/openblocks
 std::vector<std::filesystem::path> assetSearchPaths();
+
+// Transforms an XDG portal path to the host path for displaying
+// to the user. Is a no-op on Windows and non-XDG platforms
+std::string transformHostPath(std::string internalPath);
 }; // namespace platform

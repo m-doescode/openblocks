@@ -10,6 +10,7 @@
 #include <linux/limits.h>
 #include <pwd.h>
 #include <sys/types.h>
+#include <sys/xattr.h>
 #include <unistd.h>
 
 #include "platform.h"
@@ -69,4 +70,17 @@ std::vector<fs::path> platform::assetSearchPaths() {
     paths.push_back(std::filesystem::current_path());
 
     return paths;
+}
+
+std::string platform::transformHostPath(std::string internalPath) {
+    if (!fs::exists(internalPath)) return internalPath;
+
+    char hostPath[PATH_MAX];
+    ssize_t result = getxattr(internalPath.c_str(), "user.document-portal.host-path", hostPath, PATH_MAX);
+
+    // Error occurred or value is unset (maybe not in XDG portal)
+    if (result < 0)
+        return internalPath;
+
+    return std::string(hostPath, result);
 }

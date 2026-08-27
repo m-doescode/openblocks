@@ -33,6 +33,7 @@
 #include "objects/part/part.h"
 #include "objects/service/selection.h"
 #include "placedocument.h"
+#include "platform.h"
 #include "rendering/assets.h"
 #include "script/commandedit.h"
 #include "script/scriptdocument.h"
@@ -224,6 +225,8 @@ void MainWindow::refreshRecentsMenu() {
         const QString homePath = QDir::homePath();
         QString path = url.toDisplayString(QUrl::PreferLocalFile |
                                            QUrl::StripTrailingSlash);
+        path = QString::fromStdString(
+                    platform::transformHostPath(path.toStdString()));
         if (path.startsWith(homePath)) {
             path = QLatin1String("~") +
                    path.right(path.length() - homePath.length());
