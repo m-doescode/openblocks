@@ -5,7 +5,6 @@ AccessModifierOffset: -4
 IncludeBlocks: Regroup
 NamespaceIndentation: Inner
 AllowShortIfStatementsOnASingleLine: WithoutElse
-ContinuationIndentWidth: 12
 Cpp11BracedListStyle: Block
 
 IncludeCategories:

@@ -4,15 +4,18 @@
 #include <pugixml.hpp>
 
 #include "enum/part.h"
+#include "error/instance.h"
 #include "objectmodel/property.h"
 #include "objects/base/instance.h"
+#include "objects/meta.h"
 #include "serialization/xml.h"
+#include "types/meta.h"
 #include "types/value.h"
 
 namespace {
 struct Object : public Instance {
     static inline const InstanceType Type_ =
-                make_instance_type<Object, Instance>("TestObject");
+        make_instance_type<Object, Instance>("TestObject");
 
     static const InstanceType& Type() { return Type_; }
     const InstanceType& GetType() override { return Type_; }
@@ -25,8 +28,8 @@ struct Link : public Instance {
     std::weak_ptr<Instance> target1;
 
     static inline const InstanceType Type_ = make_instance_type<Link, Instance>(
-                "TestLink", def_property("Target0", &Link::target0),
-                def_property("Target1", &Link::target1));
+        "TestLink", def_property("Target0", &Link::target0),
+        def_property("Target1", &Link::target1));
 
     static const InstanceType& Type() { return Type_; }
     const InstanceType& GetType() override { return Type_; }
@@ -90,5 +93,82 @@ TEST_CASE("Serialization/XML") {
                 "name=\"Name\">TestLink</string>\n<Ref "
                 "name=\"Target0\">OB1</Ref>\n<Ref name=\"Target1\" "
                 "/>\n</Properties>\n</Item>\n</Item>\n");
+    }
+}
+
+static result<Value, DataParseError>
+deserialize_from_str(std::string src, const TypeMeta& type) {
+    pugi::xml_document doc;
+    doc.load_string(src.c_str());
+    return xml::deserialize(doc, type);
+}
+
+static result<std::shared_ptr<Instance>, NoSuchInstance>
+deserialize_inst_from_str(std::string src) {
+    pugi::xml_document doc;
+    doc.load_string(src.c_str());
+    return xml::deserializeInstance(doc.first_child());
+}
+
+TEST_CASE("Deserialization/XML") {
+    SECTION("Primitives") {
+        REQUIRE_NOTHROW(deserialize_from_str("123", type_meta_of<int>())
+                            .expect()
+                            .get<int>() == 123);
+        REQUIRE_NOTHROW(deserialize_from_str("123", type_meta_of<float>())
+                            .expect()
+                            .get<float>() == 123);
+        REQUIRE_NOTHROW(deserialize_from_str("true", type_meta_of<bool>())
+                            .expect()
+                            .get<bool>() == true);
+        REQUIRE_NOTHROW(deserialize_from_str("Foo", type_meta_of<std::string>())
+                            .expect()
+                            .get<std::string>() == "Foo");
+        REQUIRE_NOTHROW(deserialize_from_str("<X>1.000000</X>\n<Y>2.000000</"
+                                             "Y>\n<Z>3.000000</Z>\n",
+                                             type_meta_of<Vector3>())
+                            .expect()
+                            .get<Vector3>() == Vector3(1, 2, 3));
+        // TODO: Color3
+        // Instance - Serialized separately
+        // Signal/SignalConnection - Unserializable
+        // Enum - Unserializable
+        REQUIRE_NOTHROW(deserialize_from_str("1", type_meta_of<PartType>())
+                            .expect()
+                            .to<PartType>() == PartType::Block);
+        // TODO: vector<>
+    }
+
+    SECTION("Instance") {
+        std::shared_ptr<Instance> root;
+
+        // TODO: Maybe this isn't a great way of accomplishing this?
+        INSTANCE_MAP["TestObject"] = &Object::Type_;
+        INSTANCE_MAP["TestLink"] = &Link::Type_;
+
+        REQUIRE_NOTHROW(root = deserialize_inst_from_str(
+                                   "<Item class=\"TestObject\" "
+                                   "referent=\"OB0\">\n<Properties>\n<"
+                                   "string "
+                                   "name=\"Name\">TestObject</string>\n</"
+                                   "Properties>\n<Item "
+                                   "class=\"TestObject\" "
+                                   "referent=\"OB1\">\n<Properties>\n<"
+                                   "string "
+                                   "name=\"Name\">TestObject</string>\n</"
+                                   "Properties>\n</"
+                                   "Item>\n<Item class=\"TestLink\" "
+                                   "referent=\"OB2\">\n<Properties>\n<"
+                                   "string "
+                                   "name=\"Name\">TestLink</string>\n<Ref "
+                                   "name=\"Target0\">OB1</Ref>\n<Ref "
+                                   "name=\"Target1\" "
+                                   "/>\n</Properties>\n</Item>\n</Item>\n")
+                                   .expect());
+
+        REQUIRE(root->GetType().className == "TestObject");
+        REQUIRE(root->GetChildren().size() == 2);
+        REQUIRE(root->FindFirstChildWhichIsA<Link>()->target0.lock() != nullptr);
+        REQUIRE(root->FindFirstChildWhichIsA<Link>()->target1.lock() == nullptr);
     }
 }
