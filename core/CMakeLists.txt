@@ -17,6 +17,7 @@ target_sources(openblocks-core PRIVATE
     src/types/cframe.cpp
     src/types/signal.cpp
     src/types/enum.cpp
+    src/types/typeid.cpp
     src/types/value.cpp
     src/types/color3.cpp
     src/types/primitives.cpp

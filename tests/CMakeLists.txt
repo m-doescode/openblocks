@@ -22,6 +22,7 @@ target_sources(openblocks-test PRIVATE
     src/physics/assembly.cpp
     src/physics/move.cpp
     src/reflect/value.cpp
+    src/reflect/type.cpp
     src/serialization/xml.cpp
 )
 
