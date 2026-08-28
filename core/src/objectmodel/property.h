@@ -98,7 +98,7 @@ InstanceProperty def_property(std::string name, T (C::*supplier)(),
                               MemberPropertyListener<C2> listener = {}) {
     return { name,
              type_meta_of<T>(),
-             flags | PROP_READONLY,
+             flags,
              "",
 
              [supplier](std::shared_ptr<Instance> instance) {

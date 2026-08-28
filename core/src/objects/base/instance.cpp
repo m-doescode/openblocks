@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include <pugixml.hpp>
@@ -546,7 +547,7 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
                 refs.push_back(std::make_pair(object, propertyName));
                 state->refsAwaitingRemap[refId] = refs;
 
-                object->SetProperty(propertyName, Value()).expect();
+                object->SetProperty(propertyName, Value(std::shared_ptr<Instance>())).expect();
             }
         } else {
             auto valueResult = xml::deserialize(propertyNode, meta.type);
@@ -555,8 +556,11 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
                 continue;
             }
             auto value = valueResult.expect();
-            object->SetProperty(propertyName, value)
-                        .expect("Declared property was missing");
+            auto result = object->SetProperty(propertyName, value);
+            if (result.isError() && std::holds_alternative<MemberNotFound>(result.error().value())) {
+                Logger::fatalError("Declared property was missing");
+                panic();
+            }
         }
     }
 
