@@ -113,4 +113,7 @@ template <typename _Type> std::string_view view_to_string(const _Type& view) {
     return std::string_view(&*view.begin(), std::ranges::distance(view));
 }
 
+template<class... _Args>
+struct match : _Args... { using _Args::operator()...; };
+
 } // namespace util
