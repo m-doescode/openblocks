@@ -11,11 +11,11 @@ struct ExampleStruct {};
 
 TEST_CASE("Reflection/TypeId") {
     SECTION("Primitives") {
-        TypeId::of<std::nullptr_t>();
-        TypeId::of<int>();
-        TypeId::of<float>();
-        TypeId::of<bool>();
-        TypeId::of<std::string>();
+        REQUIRE(TypeId::of<std::nullptr_t>().index() == 0);
+        REQUIRE(TypeId::of<int>().index() == 1);
+        REQUIRE(TypeId::of<float>().index() == 2);
+        REQUIRE(TypeId::of<bool>().index() == 3);
+        REQUIRE(TypeId::of<std::string>().index() == 4);
     }
 
     SECTION("Instance") {

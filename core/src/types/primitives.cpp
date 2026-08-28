@@ -8,6 +8,7 @@
 #include "primitives.h"
 #include "types/base.h"
 #include "types/enum.h"
+#include "types/ref.h"
 #include "value.h"
 
 TypeMeta::TypeMeta(const TypeMeta& src) : descriptor(src.descriptor) {

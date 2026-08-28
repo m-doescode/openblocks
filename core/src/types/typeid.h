@@ -1,13 +1,13 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <string>
-#include <variant>
-
 #include <type_traits>
+#include <variant>
+#include <vector>
 
 #include "types/enummeta.h"
-#include "types/signal.h"
 
 class TypeId;
 
@@ -19,8 +19,10 @@ class SignalConnectionRef;
 class Enum;
 class EnumItem;
 
+class Instance;
 class InstanceType;
 class _EnumData;
+class Value;
 
 template <typename _Type> struct ExactType {};
 

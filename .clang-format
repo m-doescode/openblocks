@@ -9,7 +9,7 @@ Cpp11BracedListStyle: Block
 
 IncludeCategories:
     # Standard library headers
-  - Regex:           '<[[:alnum:]]+>'
+  - Regex:           '<[[:alnum:]_]+>'
     Priority:        -4
 
     # Important library headers

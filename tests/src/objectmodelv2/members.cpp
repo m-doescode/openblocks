@@ -1,3 +1,4 @@
+#include <iostream>
 #include <memory>
 
 #include <catch2/catch_test_macros.hpp>
@@ -71,7 +72,8 @@ TEST_CASE("Introspection") {
         REQUIRE(zProp.listener != std::nullopt);
 
         REQUIRE(testInstance->updated == false);
-        zProp.listener.value()(testInstance, "z", Value::from(123), Value::from(456));
+        zProp.listener.value()(testInstance, "z", Value::from(123),
+                               Value::from(456));
         REQUIRE(testInstance->updated == true);
     }
 

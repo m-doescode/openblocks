@@ -12,6 +12,7 @@
 #include "types/enum.h"
 #include "types/meta.h"
 #include "types/primitives.h"
+#include "types/ref.h"
 
 #define DECLINST(className)                                                    \
     class className {                                                          \
