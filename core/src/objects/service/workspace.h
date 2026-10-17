@@ -10,7 +10,7 @@
 #include "objects/base/service.h"
 #include "objects/camera.h"
 #include "physics/world.h"
-#include "rendering/frustum.h"
+#include "frustum.h"
 
 class BasePart;
 class Snap;

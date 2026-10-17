@@ -15,7 +15,7 @@
 #include "objectmodel/type.h"
 #include "objects/base/refstate.h"
 #include "types/signal.h"
-#include "utils.h"
+#include "util/utils.h"
 
 // Used exclusively by Instance
 #define INSTANCE_HEADER_APEX                                                   \

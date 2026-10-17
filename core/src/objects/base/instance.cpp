@@ -25,7 +25,7 @@
 #include "objects/datamodel.h"
 #include "objects/meta.h"
 #include "panic.h"
-#include "ptr_helpers.h" // IWYU pragma: keep
+#include "util/ptr_helpers.h" // IWYU pragma: keep
 #include "serialization/xml.h"
 #include "types/base.h"
 #include "types/ref.h"

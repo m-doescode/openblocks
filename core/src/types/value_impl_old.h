@@ -10,7 +10,7 @@
 #include <type_traits>
 
 #include "ref.h"
-#include "typehelpers/specialized.h"
+#include "util/specialized.h"
 #include "types/enummeta.h"
 
 template <typename _Type> _Type Value::to() {

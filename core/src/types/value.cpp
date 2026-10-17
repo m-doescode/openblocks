@@ -9,7 +9,7 @@
 #include "objects/base/instance.h"
 #include "types/signal.h"
 #include "types/typeid.h"
-#include "utils.h"
+#include "util/utils.h"
 #include "value.h"
 
 // TODO: (tgr) Replace these with overloaded visits

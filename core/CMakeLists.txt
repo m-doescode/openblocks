@@ -31,9 +31,12 @@ target_sources(openblocks-core PRIVATE
     src/timeutil.cpp
     src/handles.cpp
     src/serialization/xml.cpp
+    src/frustum.cpp
     
     # Rendering
-    src/graphics/gl/
+    src/graphics/gl/drawpass.cpp
+    src/graphics/gl/mesh.cpp
+    src/graphics/defaultmesh.cpp
     src/graphics/scene.cpp
 
     # World

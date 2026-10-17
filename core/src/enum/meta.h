@@ -3,6 +3,6 @@
 #include <map>
 
 #include "types/enum.h"
-#include "utils.h"
+#include "util/utils.h"
 
 extern Lazy<std::map<std::string, const Enum*>> ENUM_MAP;

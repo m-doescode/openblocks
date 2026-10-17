@@ -24,7 +24,7 @@
 #include "types/cframe.h"
 #include "types/color3.h"
 #include "types/vector.h"
-#include "utils.h"
+#include "util/utils.h"
 
 INSTANCE_IMPL(BasePart)
 

@@ -7,8 +7,8 @@
 #include <type_traits>
 
 #include "base.h"
-#include "typehelpers/specialized.h"
-#include "utils.h"
+#include "util/specialized.h"
+#include "util/utils.h"
 
 class Instance;
 

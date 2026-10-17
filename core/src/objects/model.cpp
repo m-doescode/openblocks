@@ -8,7 +8,7 @@
 #include "objects/joint/jointinstance.h"
 #include "objects/part/basepart.h"
 #include "physics/assembly.h"
-#include "utils.h"
+#include "util/utils.h"
 
 INSTANCE_IMPL(Model)
 
