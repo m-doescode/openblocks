@@ -7,7 +7,6 @@
 #include "objects/base/instance.h"
 #include "types/signal.h"
 #include "types/value.h"
-#include "util/utils.h"
 
 struct UndoStatePropertyChanged {
     std::shared_ptr<Instance> affectedInstance;

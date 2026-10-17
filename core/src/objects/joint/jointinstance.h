@@ -5,7 +5,7 @@
 #include "objectmodel/macro.h"
 #include "objects/base/instance.h"
 #include "types/cframe.h"
-#include "util/utils.h"
+#include "util/nullable.h"
 
 class BasePart;
 class Workspace;

@@ -5,7 +5,7 @@
 
 #include "physics/assembly.h"
 #include "types/vector.h"
-#include "util/utils.h"
+#include "util/nullable.h"
 
 class BasePart;
 
