@@ -8,7 +8,7 @@
 
 #include "base.h"
 #include "util/specialized.h"
-#include "util/utils.h"
+#include "util/nullable.h"
 
 class Instance;
 
