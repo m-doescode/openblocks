@@ -33,19 +33,8 @@ target_sources(openblocks-core PRIVATE
     src/serialization/xml.cpp
     
     # Rendering
-    src/rendering/assets.cpp
-    src/rendering/skybox.cpp
-    src/rendering/mesh2d.cpp
-    src/rendering/torus.cpp
-    src/rendering/font.cpp
-    src/rendering/debug/debugrenderer.cpp
-    src/rendering/defaultmeshes.cpp
-    src/rendering/renderer.cpp
-    src/rendering/texture.cpp
-    src/rendering/shader.cpp
-    src/rendering/mesh.cpp
-    src/rendering/texture3d.cpp
-    src/rendering/frustum.cpp
+    src/graphics/gl/
+    src/graphics/scene.cpp
 
     # World
     src/objects/service/jointsservice.cpp
