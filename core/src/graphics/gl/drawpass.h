@@ -2,4 +2,8 @@
 
 namespace graphics::gl {
 
+class DrawPass {
+
+};
+
 }
