@@ -2,6 +2,8 @@
 
 #include <glm/fwd.hpp>
 
+#include "renderoptions.h"
+
 namespace graphics::gl {
 
 // Represents the current rendering context
@@ -11,6 +13,9 @@ class RenderContext {
 public:
     void clear(glm::vec4 color);
     void setViewport(glm::vec2 viewport);
+
+    // Implementation-specific
+    static void applyRenderOptions(const RenderOptions& renderOptions);
 };
 
 } // namespace graphics::gl
