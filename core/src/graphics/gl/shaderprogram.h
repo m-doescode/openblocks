@@ -1,5 +1,8 @@
 #pragma once
 
+#include <filesystem>
+#include <map>
+
 #include <glad/gl.h>
 
 #include "graphics/gl/uniforms.h"
@@ -12,8 +15,13 @@ class DrawPass;
 class ShaderProgram : public util::nocopy {
     GLuint shaderProgram;
 
+    std::map<std::string, GLint> uniformLocationCache;
+
+    GLuint getLoc(std::string key);
+    
 public:
-    ShaderProgram();
+    ShaderProgram(std::filesystem::path vertexShaderPath,
+                  std::filesystem::path fragmentShaderPath);
     ~ShaderProgram();
 
     // Implementation-specific

@@ -36,6 +36,8 @@ target_sources(openblocks-core PRIVATE
     # Rendering
     src/graphics/gl/drawpass.cpp
     src/graphics/gl/mesh.cpp
+    src/graphics/gl/rendercontext.cpp
+    src/graphics/gl/shaderprogram.cpp
     src/graphics/defaultmesh.cpp
     src/graphics/scene.cpp
 
