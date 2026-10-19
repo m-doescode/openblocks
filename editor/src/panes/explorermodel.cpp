@@ -3,12 +3,12 @@
 #include <qicon.h>
 #include <qmimedata.h>
 
+#include "asset/asset.h"
 #include "common.h"
 #include "explorermodel.h"
 #include "mainwindow.h"
 #include "objects/base/instance.h"
 #include "objects/base/member.h"
-#include "rendering/assets.h"
 #include "undohistory.h"
 
 #define M_mainWindow                                                           \
@@ -184,7 +184,7 @@ QIcon ExplorerModel::iconOf(const InstanceType& type) const {
 
     // We only resolve assets/icons because we don't know the extension of the
     // icon
-    QIcon icon(QString::fromStdString(resolveAssetPath("assets/icons/") +
+    QIcon icon(QString::fromStdString(asset::resolvePath("assets/icons/") +
                                       currentClass->explorerIcon));
     instanceIconCache[type.className] = icon;
     return icon;

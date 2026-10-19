@@ -4,7 +4,7 @@
 
 using namespace graphics::gl;
 
-MeshDescription partMeshDescription = {
+MeshDescription scene::internal::partMeshDescription = {
     8 * sizeof(float),
     {
         { 0, 3 * sizeof(float), VertexAttribute::VEC3F },
@@ -13,13 +13,13 @@ MeshDescription partMeshDescription = {
     },
 };
 
-Mesh* cubeMesh;
-Mesh* wedgeMesh;
-Mesh* sphereMesh;
-Mesh* arrowMesh;
-Mesh* outlineMesh;
-Mesh* cylinderMesh;
-Mesh* cylinderCheapMesh;
+Mesh* scene::internal::cubeMesh;
+Mesh* scene::internal::wedgeMesh;
+Mesh* scene::internal::sphereMesh;
+Mesh* scene::internal::arrowMesh;
+Mesh* scene::internal::outlineMesh;
+Mesh* scene::internal::cylinderMesh;
+Mesh* scene::internal::cylinderCheapMesh;
 
 void scene::internal::setup(RenderContext& renderContext) {
     cubeMesh = new Mesh(renderContext, partMeshDescription);

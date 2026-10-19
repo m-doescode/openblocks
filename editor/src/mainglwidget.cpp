@@ -8,6 +8,7 @@
 #include <qnamespace.h>
 
 #include "./ui_mainwindow.h"
+#include "asset/asset.h"
 #include "common.h"
 #include "mainglwidget.h"
 #include "mainwindow.h"
@@ -18,8 +19,7 @@
 #include "objects/service/charactercontroller.h"
 #include "objects/service/selection.h"
 #include "partselection.h"
-#include "rendering/assets.h"
-#include "rendering/renderer.h"
+#include "graphics/scene.h"
 
 #define M_mainWindow dynamic_cast<MainWindow*>(window())
 
@@ -32,6 +32,10 @@ MainGLWidget::MainGLWidget(QWidget* parent)
     setMouseTracking(true);
 }
 
+MainGLWidget::~MainGLWidget() {
+    scene::finish();
+}
+
 void MainGLWidget::initializeGL() {
     int version = gladLoaderLoadGL();
     if (version == 0) {
@@ -41,12 +45,12 @@ void MainGLWidget::initializeGL() {
         Logger::debug("Initialized GL context version {}.{}",
                       GLAD_VERSION_MAJOR(version), GLAD_VERSION_MINOR(version));
     }
-    renderInit(width(), height());
+    scene::setup(width(), height());
 }
 
 extern ma_engine miniaudio;
 inline void playSound(std::string path) {
-    std::string resolvedPath = resolveAssetPath(path);
+    std::string resolvedPath = asset::resolvePath(path);
     ma_engine_stop(&miniaudio);
     ma_engine_play_sound(&miniaudio, resolvedPath.c_str(), NULL);
 }
@@ -59,7 +63,7 @@ void MainGLWidget::resizeGL(int w, int h) {
     // m_projection.perspective(45.0f, w / float(h), 0.01f, 100.0f);
     // ...
     // glViewport(0, 0, w, h);
-    setViewport(w, h);
+    scene::setViewport(w, h);
 }
 
 glm::vec2 firstPoint;
@@ -71,7 +75,7 @@ void MainGLWidget::paintGL() {
     QPainter painter(this);
 
     painter.beginNativePainting();
-    ::render();
+    scene::render();
     painter.endNativePainting();
 
     painter.setPen(QColor(200, 200, 200));
@@ -317,7 +321,7 @@ void MainGLWidget::handleLinearTransform(QMouseEvent* evt) {
 
         if (snappingFactor() > 0 && oldSize != selectionAssembly.size() &&
             mainWindow()->editSoundEffects &&
-            resolveAssetPath("assets/excluded/switch.wav") != "")
+            asset::resolvePath("assets/excluded/switch.wav") != "")
             playSound("assets/excluded/switch.wav");
     }
 }
@@ -477,7 +481,7 @@ void MainGLWidget::wheelEvent(QWheelEvent* evt) {
     }
 
     if (mainWindow()->editSoundEffects &&
-        resolveAssetPath("assets/excluded/SWITCH3.wav") != "")
+        asset::resolvePath("assets/excluded/SWITCH3.wav") != "")
         playSound("assets/excluded/SWITCH3.wav");
 }
 
@@ -644,7 +648,7 @@ bool MainGLWidget::handlePartClick(QMouseEvent* evt) {
                     Value::from(newSurface) } });
 
         if (mainWindow()->editSoundEffects &&
-            resolveAssetPath("assets/excluded/electronicpingshort.wav") != "")
+            asset::resolvePath("assets/excluded/electronicpingshort.wav") != "")
             playSound("assets/excluded/electronicpingshort.wav");
 
         return true;
@@ -878,7 +882,7 @@ void MainGLWidget::keyPressEvent(QKeyEvent* evt) {
     if (evt->key() == Qt::Key_BracketLeft) {
         static bool debugRenderEnabled;
         debugRenderEnabled = !debugRenderEnabled;
-        setDebugRendererEnabled(debugRenderEnabled);
+        scene::setShowDebugStats(debugRenderEnabled);
     }
 
     if (evt->key() == Qt::Key_N) adjustFov = true;

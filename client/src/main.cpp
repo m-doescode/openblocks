@@ -7,7 +7,7 @@
 #include "objects/service/cameracontroller.h"
 #include "panic.h"
 #include "physics/physics.h"
-#include "rendering/renderer.h"
+#include "graphics/scene.h"
 #include "version.h"
 
 void errorCatcher(int id, const char* str);
@@ -57,7 +57,7 @@ int main() {
 
     physics::init();
     gDataModel->Init();
-    renderInit(1200, 900);
+    scene::setup(1200, 900);
 
     // Baseplate
     gWorkspace()->AddChild(Part::New({
@@ -92,7 +92,7 @@ int main() {
 
         processInput(window);
         gWorkspace()->PhysicsStep(deltaTime);
-        render();
+        scene::render();
 
         glfwSwapBuffers(window);
         glfwPollEvents();
@@ -253,10 +253,10 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action,
     if (key == GLFW_KEY_R && action == GLFW_PRESS) mode = 2;
 
     if (key == GLFW_KEY_LEFT_BRACKET && action == GLFW_PRESS)
-        setDebugRendererEnabled(doDebugRender = !doDebugRender);
+        scene::setShowDebugStats(doDebugRender = !doDebugRender);
 }
 
 void resizeCallback(GLFWwindow* window, int width, int height) {
     glViewport(0, 0, width, height);
-    setViewport(width, height);
+    scene::setViewport(width, height);
 }

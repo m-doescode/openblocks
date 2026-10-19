@@ -1,6 +1,5 @@
 #include "objects/part/basepart.h" // IWYU pragma: keep
 #include "objects/service/workspace.h"
-#include "rendering/renderer.h"
 #include "rotatev.h"
 
 INSTANCE_IMPL(RotateV)

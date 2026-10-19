@@ -1,6 +1,5 @@
-#pragma once
-
 #include <glad/gl.h>
+#include <glm/glm.hpp>
 
 #include "rendercontext.h"
 
@@ -35,4 +34,8 @@ void RenderContext::applyRenderOptions(const RenderOptions& renderOptions) {
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
     previousRenderOptions = renderOptions;
+}
+
+void RenderContext::setViewport(glm::vec2 viewport) {
+    glViewport(0, 0, viewport.x, viewport.y);
 }

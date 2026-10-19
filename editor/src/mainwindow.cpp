@@ -25,6 +25,7 @@
 
 #include "./ui_mainwindow.h"
 #include "aboutdialog.h"
+#include "asset/asset.h"
 #include "common.h"
 #include "logger.h"
 #include "mainwindow.h"
@@ -34,7 +35,6 @@
 #include "objects/service/selection.h"
 #include "placedocument.h"
 #include "platform.h"
-#include "rendering/assets.h"
 #include "script/commandedit.h"
 #include "script/scriptdocument.h"
 #include "serialization/xml.h"
@@ -86,14 +86,14 @@ MainWindow::MainWindow(QWidget* parent)
 
     setWindowTitle(QString() + "Openblocks Editor " + BUILD_VERSION);
     setWindowIcon(QIcon(QString::fromStdString(
-                resolveAssetPath("assets/icons/editor.png"))));
+                asset::resolvePath("assets/icons/editor.png"))));
 
     ui->actionRedo->setShortcuts(
                 { QKeySequence("Ctrl+Shift+Z"), QKeySequence("Ctrl+Y") });
 
     QIcon::setThemeSearchPaths(QIcon::themeSearchPaths() +
                                QStringList{ QString::fromStdString(
-                                           resolveAssetPath("assets/icons")) });
+                                           asset::resolvePath("assets/icons")) });
 
 // Force theme under windows
 #ifdef _WIN32

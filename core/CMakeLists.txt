@@ -11,6 +11,9 @@ target_sources(openblocks-core PRIVATE
     # External libraries
     src/stb.cpp
 
+    # Assets
+    src/asset/asset.cpp
+
     # Data
     src/enum/surface.cpp
     src/types/vector.cpp

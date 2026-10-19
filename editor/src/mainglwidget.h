@@ -15,6 +15,7 @@ class MainWindow;
 class MainGLWidget : public QOpenGLWidget {
 public:
     MainGLWidget(QWidget* parent = nullptr);
+    ~MainGLWidget();
     void updateCycle();
     std::shared_ptr<BasePart> lastPart;
 

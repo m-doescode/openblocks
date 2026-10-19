@@ -19,7 +19,6 @@
 #include "objects/joint/weld.h"
 #include "objects/service/jointsservice.h"
 #include "physics/assembly.h"
-#include "rendering/renderer.h"
 #include "types/base.h"
 #include "types/cframe.h"
 #include "types/color3.h"
