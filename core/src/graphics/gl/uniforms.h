@@ -19,8 +19,11 @@ struct UniformType : public std::variant<
     glm::mat4,
     DirLight,
     PointLight,
-    Material
+    Material,
+    std::vector<UniformType>
     > {
+
+    using variant::variant;
 };
 
 using Uniforms = std::map<std::string, UniformType>;

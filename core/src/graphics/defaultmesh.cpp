@@ -21,7 +21,7 @@ Mesh* scene::internal::outlineMesh;
 Mesh* scene::internal::cylinderMesh;
 Mesh* scene::internal::cylinderCheapMesh;
 
-void scene::internal::setup(RenderContext& renderContext) {
+void scene::internal::setupMeshes(RenderContext& renderContext) {
     cubeMesh = new Mesh(renderContext, partMeshDescription);
     cubeMesh->uploadMeshData(CUBE_VERTICES, sizeof(CUBE_VERTICES));
     wedgeMesh = new Mesh(renderContext, partMeshDescription);
@@ -38,7 +38,7 @@ void scene::internal::setup(RenderContext& renderContext) {
     cylinderCheapMesh->uploadMeshData(CYLINDER_CHEAP_VERTICES, sizeof(CYLINDER_CHEAP_VERTICES));
 }
 
-void scene::internal::cleanup() {
+void scene::internal::cleanupMeshes() {
     delete cubeMesh;
     delete wedgeMesh;
     delete sphereMesh;

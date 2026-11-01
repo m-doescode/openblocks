@@ -18,6 +18,7 @@ class ShaderProgram : public util::nocopy {
     std::map<std::string, GLint> uniformLocationCache;
 
     GLuint getLoc(std::string key);
+    void setUniform(const std::string& key, const UniformType& value);
     
 public:
     ShaderProgram(std::filesystem::path vertexShaderPath,

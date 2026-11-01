@@ -1,11 +1,14 @@
 #pragma once
 
+#include <memory>
 #include <glm/glm.hpp>
+
+class DataModel;
 
 namespace scene {
 void setup(int width, int height);
 void finish();
-void render();
+void render(const std::shared_ptr<DataModel>& root);
 void setViewport(int width, int height);
 void setShowDebugStats(bool shown);
 

@@ -92,7 +92,7 @@ int main() {
 
         processInput(window);
         gWorkspace()->PhysicsStep(deltaTime);
-        scene::render();
+        scene::render(gDataModel);
 
         glfwSwapBuffers(window);
         glfwPollEvents();

@@ -17,7 +17,7 @@ extern graphics::gl::Mesh* outlineMesh;
 extern graphics::gl::Mesh* cylinderMesh;
 extern graphics::gl::Mesh* cylinderCheapMesh;
 
-void setup(graphics::gl::RenderContext&);
-void cleanup();
+void setupMeshes(graphics::gl::RenderContext&);
+void cleanupMeshes();
 
 }

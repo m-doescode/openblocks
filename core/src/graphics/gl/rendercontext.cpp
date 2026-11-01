@@ -11,6 +11,11 @@ static void glSet(GLenum cap, GLboolean value) {
     value ? glEnable(cap) : glDisable(cap);
 }
 
+void RenderContext::clear(glm::vec4 color) {
+    glClearColor(color.x, color.y, color.z, color.w);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
 void RenderContext::applyRenderOptions(const RenderOptions& renderOptions) {
     glSet(GL_DEPTH_TEST, renderOptions.depthTest);
     glDepthMask(renderOptions.depthMask);
@@ -37,5 +42,10 @@ void RenderContext::applyRenderOptions(const RenderOptions& renderOptions) {
 }
 
 void RenderContext::setViewport(glm::vec2 viewport) {
+    viewportWidth = viewport.x, viewportHeight = viewport.y;
     glViewport(0, 0, viewport.x, viewport.y);
+}
+
+glm::vec2 RenderContext::viewport() {
+    return { viewportWidth, viewportHeight };
 }
