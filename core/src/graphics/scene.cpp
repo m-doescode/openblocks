@@ -24,7 +24,9 @@ using namespace graphics::gl;
 
 static std::optional<RenderContext> renderContext;
 static std::map<Mesh*, std::shared_ptr<DrawPass>> drawPasses;
+static std::shared_ptr<DrawPass> skyboxDrawPass;
 static std::shared_ptr<ShaderProgram> partMaterialShader;
+static std::shared_ptr<ShaderProgram> skyboxShader;
 static std::shared_ptr<Texture3D> studsTexture;
 static std::shared_ptr<CubeMapTexture> skyboxTexture;
 
@@ -36,6 +38,8 @@ void scene::setup(int width, int height) {
 
     partMaterialShader = std::make_shared<ShaderProgram>(
         "assets/shaders/phong.vs", "assets/shaders/phong.fs");
+    skyboxShader = std::make_shared<ShaderProgram>("assets/shaders/skybox.vs",
+                                                   "assets/shaders/skybox.fs");
 
     studsTexture =
         std::make_shared<Texture3D>("assets/textures/studs.png", 128, 128, 6);
@@ -47,6 +51,9 @@ void scene::setup(int width, int height) {
         "assets/textures/skybox/null_plainsky512_ft.jpg",
         "assets/textures/skybox/null_plainsky512_bk.jpg",
     });
+
+    skyboxDrawPass = std::make_shared<DrawPass>();
+    skyboxDrawPass->setMesh(*internal::cubeMesh);
 
     for (auto mesh : {
              internal::cubeMesh,
@@ -64,8 +71,10 @@ void scene::setup(int width, int height) {
 
 void scene::finish() {
     drawPasses.clear();
+    skyboxDrawPass = {};
     skyboxTexture = {};
     studsTexture = {};
+    skyboxShader = {};
     partMaterialShader = {};
 
     internal::cleanupMeshes();
@@ -190,9 +199,39 @@ static void renderParts(const std::shared_ptr<DataModel>& root) {
     }
 }
 
+static void renderSkybox(const std::shared_ptr<DataModel>& root) {
+    auto workspace = root->GetService<Workspace>();
+    auto camera = workspace->GetCamera();
+
+    glm::mat4 projection = camera->GetCameraPerspective(
+        renderContext->viewport().x, renderContext->viewport().y);
+    // Remove translation component of view, making us always at (0, 0, 0)
+    glm::mat4 view = glm::mat3(camera->getCameraLookAt());
+    auto viewPos = camera->cframe.Position();
+
+    // clang-format off
+    skyboxDrawPass->render(*skyboxShader, {
+        { "projection", projection },
+        { "view", view },
+        { "skybox", 1 },
+    }, {
+        .depthTest = true,
+        .depthMask = false,
+        .blending = true,
+        .cullFace = graphics::gl::RenderOptions::BackFace,
+        .multisampling = true,
+        .textures = {
+            studsTexture.get(),
+            skyboxTexture.get(),
+        }
+    });
+    // clang-format on
+}
+
 void scene::render(const std::shared_ptr<DataModel>& root) {
     renderContext->clear({ 0.1, 0.1, 0.1, 1 });
 
+    renderSkybox(root);
     renderParts(root);
 }
 
