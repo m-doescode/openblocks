@@ -1,6 +1,13 @@
 #pragma once
 
+#include <variant>
+
 namespace graphics::gl {
+
+class Texture;
+class Texture3D;
+
+using TextureVariant = std::variant<std::nullptr_t, Texture*, Texture3D*>;
 
 struct RenderOptions {
     bool depthTest : 1 = false;
@@ -9,7 +16,7 @@ struct RenderOptions {
     enum { NeitherFace, BackFace, FrontFace } cullFace : 2;
     bool multisampling : 1 = false;
 
-    // TODO: textures
+    TextureVariant textures[16];
 };
 
 }

@@ -1,7 +1,13 @@
+#include <cstddef>
+
 #include <glad/gl.h>
 #include <glm/glm.hpp>
 
 #include "rendercontext.h"
+#include "texture.h"
+#include "texture3d.h"
+#include "util/utils.h"
+#include "util/views.h"
 
 using namespace graphics::gl;
 
@@ -37,6 +43,30 @@ void RenderContext::applyRenderOptions(const RenderOptions& renderOptions) {
     }
 
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+
+    for (auto [i, textureVariant] : util::enumerated(renderOptions.textures)) {
+        // Ignore if unchanged
+        if (previousRenderOptions.textures[i] == textureVariant) continue;
+
+        // clang-format off
+        std::visit(util::match{
+            [&](const std::nullptr_t&) {
+                glActiveTexture(GL_TEXTURE0 + i);
+                glBindTexture(GL_TEXTURE_2D, 0);
+                glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
+            },
+            [&](Texture* const& texture) {
+                glActiveTexture(GL_TEXTURE0 + i);
+                glBindTexture(GL_TEXTURE_2D, texture->textureId);
+            },
+            [&](Texture3D* const& texture) {
+                glActiveTexture(GL_TEXTURE0 + i);
+                glBindTexture(GL_TEXTURE_2D_ARRAY, texture->textureId);
+            },
+        },
+        textureVariant);
+        // clang-format on
+    }
 
     previousRenderOptions = renderOptions;
 }

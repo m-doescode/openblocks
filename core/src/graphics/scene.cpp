@@ -5,9 +5,12 @@
 #include <glm/glm.hpp>
 
 #include "defaultmesh.h"
+#include "graphics/gl/cubemaptexture.h"
 #include "graphics/gl/drawpass.h"
 #include "graphics/gl/rendercontext.h"
+#include "graphics/gl/renderoptions.h"
 #include "graphics/gl/shaderprogram.h"
+#include "graphics/gl/texture3d.h"
 #include "objects/base/instance.h"
 #include "objects/datamodel.h"
 #include "objects/part/basepart.h"
@@ -22,6 +25,8 @@ using namespace graphics::gl;
 static std::optional<RenderContext> renderContext;
 static std::map<Mesh*, std::shared_ptr<DrawPass>> drawPasses;
 static std::shared_ptr<ShaderProgram> partMaterialShader;
+static std::shared_ptr<Texture3D> studsTexture;
+static std::shared_ptr<CubeMapTexture> skyboxTexture;
 
 void scene::setup(int width, int height) {
     renderContext = std::make_optional<RenderContext>();
@@ -31,6 +36,17 @@ void scene::setup(int width, int height) {
 
     partMaterialShader = std::make_shared<ShaderProgram>(
         "assets/shaders/phong.vs", "assets/shaders/phong.fs");
+
+    studsTexture =
+        std::make_shared<Texture3D>("assets/textures/studs.png", 128, 128, 6);
+    skyboxTexture = std::make_shared<CubeMapTexture>(std::array<std::string, 6>{
+        "assets/textures/skybox/null_plainsky512_lf.jpg",
+        "assets/textures/skybox/null_plainsky512_rt.jpg",
+        "assets/textures/skybox/null_plainsky512_up.jpg",
+        "assets/textures/skybox/null_plainsky512_dn.jpg",
+        "assets/textures/skybox/null_plainsky512_ft.jpg",
+        "assets/textures/skybox/null_plainsky512_bk.jpg",
+    });
 
     for (auto mesh : {
              internal::cubeMesh,
@@ -95,7 +111,7 @@ static void renderPart(std::shared_ptr<BasePart>& part,
         } },
         { "numPointLights", 0 },
         { "studs", 0 },
-        { "skybox", 0 },
+        { "skybox", 1 },
         { "viePos", viewPos },
 
         { "model", model },
@@ -117,7 +133,14 @@ static void renderPart(std::shared_ptr<BasePart>& part,
                 static_cast<int>(part->frontSurface),
             } },
     }, {
-        
+        .depthTest = true,
+        .depthMask = true,
+        .blending = true,
+        .cullFace = graphics::gl::RenderOptions::BackFace,
+        .multisampling = true,
+        .textures = {
+            
+        }
     });
     // clang-format on
 }

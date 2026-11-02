@@ -37,10 +37,13 @@ target_sources(openblocks-core PRIVATE
     src/frustum.cpp
     
     # Rendering
+    src/graphics/gl/cubemaptexture.cpp
     src/graphics/gl/drawpass.cpp
     src/graphics/gl/mesh.cpp
     src/graphics/gl/rendercontext.cpp
     src/graphics/gl/shaderprogram.cpp
+    src/graphics/gl/texture.cpp
+    src/graphics/gl/texture3d.cpp
     src/graphics/defaultmesh.cpp
     src/graphics/scene.cpp
 
