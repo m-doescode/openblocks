@@ -11,7 +11,7 @@ template <typename _InnerIterator> struct enumerated {
         _InnerIterator inner;
         std::size_t i;
 
-        bool operator!=(const Iterator& other) { return inner == other.inner; }
+        bool operator!=(const Iterator& other) { return inner != other.inner; }
 
         void operator++() {
             inner++;

@@ -6,8 +6,9 @@ namespace graphics::gl {
 
 class Texture;
 class Texture3D;
+class CubeMapTexture;
 
-using TextureVariant = std::variant<std::nullptr_t, Texture*, Texture3D*>;
+using TextureVariant = std::variant<std::nullptr_t, Texture*, Texture3D*, CubeMapTexture*>;
 
 struct RenderOptions {
     bool depthTest : 1 = false;

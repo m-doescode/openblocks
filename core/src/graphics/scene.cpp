@@ -64,6 +64,11 @@ void scene::setup(int width, int height) {
 
 void scene::finish() {
     drawPasses.clear();
+    skyboxTexture = {};
+    studsTexture = {};
+    partMaterialShader = {};
+
+    internal::cleanupMeshes();
 
     renderContext = {};
 }
@@ -112,7 +117,7 @@ static void renderPart(std::shared_ptr<BasePart>& part,
         { "numPointLights", 0 },
         { "studs", 0 },
         { "skybox", 1 },
-        { "viePos", viewPos },
+        { "viewPos", viewPos },
 
         { "model", model },
         { "material", graphics::Material{
@@ -136,10 +141,11 @@ static void renderPart(std::shared_ptr<BasePart>& part,
         .depthTest = true,
         .depthMask = true,
         .blending = true,
-        .cullFace = graphics::gl::RenderOptions::BackFace,
+        .cullFace = graphics::gl::RenderOptions::FrontFace,
         .multisampling = true,
         .textures = {
-            
+            studsTexture.get(),
+            skyboxTexture.get(),
         }
     });
     // clang-format on

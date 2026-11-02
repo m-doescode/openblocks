@@ -3,6 +3,7 @@
 #include <glad/gl.h>
 #include <glm/glm.hpp>
 
+#include "cubemaptexture.h"
 #include "rendercontext.h"
 #include "texture.h"
 #include "texture3d.h"
@@ -62,6 +63,10 @@ void RenderContext::applyRenderOptions(const RenderOptions& renderOptions) {
             [&](Texture3D* const& texture) {
                 glActiveTexture(GL_TEXTURE0 + i);
                 glBindTexture(GL_TEXTURE_2D_ARRAY, texture->textureId);
+            },
+            [&](CubeMapTexture* const& texture) {
+                glActiveTexture(GL_TEXTURE0 + i);
+                glBindTexture(GL_TEXTURE_CUBE_MAP, texture->textureId);
             },
         },
         textureVariant);
