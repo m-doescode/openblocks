@@ -12,5 +12,6 @@
 		".cache/**": true,
 		"build/**": true,
 		"build-mingw/**": true,
-	}
+	},
+	"search.followSymlinks": false
 }
