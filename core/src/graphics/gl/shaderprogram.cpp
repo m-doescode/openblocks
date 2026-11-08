@@ -9,7 +9,7 @@
 
 using namespace graphics::gl;
 
-static void checkShaderStatus(GLuint shader) {
+static void checkShaderStatus(std::string path, GLuint shader) {
     int success;
     char infoLog[512];
 
@@ -17,10 +17,10 @@ static void checkShaderStatus(GLuint shader) {
     if (success) return;
 
     glGetShaderInfoLog(shader, 512, NULL, infoLog);
-    Logger::error("Shader compile error: {}", infoLog);
+    Logger::error("{}: Shader compile error: {}", path, infoLog);
 }
 
-static void checkShaderProgramStatus(GLuint program) {
+static void checkShaderProgramStatus(std::string path, GLuint program) {
     int success;
     char infoLog[512];
 
@@ -28,17 +28,17 @@ static void checkShaderProgramStatus(GLuint program) {
     if (success) return;
 
     glGetProgramInfoLog(program, 512, NULL, infoLog);
-    Logger::error("Shader link error: {}", infoLog);
+    Logger::error("{}: Shader link error: {}", path, infoLog);
 }
 
-static GLuint compileShader(GLenum type, const std::string& source) {
+static GLuint compileShader(GLenum type, const std::string& source, const std::string& dbgPath) {
     GLuint shader = glCreateShader(type);
 
     const char* shaderSources[] = { source.c_str() };
     GLint shaderSourceSizes[] = { (GLint) source.size() };
     glShaderSource(shader, 1, shaderSources, shaderSourceSizes);
     glCompileShader(shader);
-    checkShaderStatus(shader);
+    checkShaderStatus(dbgPath, shader);
     return shader;
 }
 
@@ -46,14 +46,15 @@ ShaderProgram::ShaderProgram(std::filesystem::path vertexShaderPath, std::filesy
     std::stringstream vertexShaderStream, fragmentShaderStream;
     vertexShaderStream << std::ifstream(vertexShaderPath).rdbuf();
     fragmentShaderStream << std::ifstream(fragmentShaderPath).rdbuf();
-    GLuint vertexShader = compileShader(GL_VERTEX_SHADER, vertexShaderStream.str());
-    GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentShaderStream.str());
+    GLuint vertexShader = compileShader(GL_VERTEX_SHADER, vertexShaderStream.str(), vertexShaderPath.string());
+    GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentShaderStream.str(), fragmentShaderPath.string());
 
+    auto dbgPath = std::format("{}+{}", vertexShaderPath.string(), fragmentShaderPath.string());
     shaderProgram = glCreateProgram();
     glAttachShader(shaderProgram, vertexShader);
     glAttachShader(shaderProgram, fragmentShader);
     glLinkProgram(shaderProgram);
-    checkShaderProgramStatus(shaderProgram);
+    checkShaderProgramStatus(dbgPath, shaderProgram);
 
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);

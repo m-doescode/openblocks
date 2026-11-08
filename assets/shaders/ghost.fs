@@ -1,7 +1,6 @@
 #version 330 core
 
 in vec3 vPos;
-in vec3 vNormal;
 
 out vec4 FragColor;
 

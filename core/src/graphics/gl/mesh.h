@@ -12,11 +12,12 @@ class DrawPass;
 
 class Mesh : util::nocopy {
     const MeshDescription* description;
+    bool dynamic;
 
     GLuint vertexBuffer;
     size_t vertexCount;
 public:
-    Mesh(RenderContext& context, const MeshDescription& description);
+    Mesh(RenderContext& context, const MeshDescription& description, bool dynamic = false);
     ~Mesh();
 
     void uploadMeshData(void* data, size_t size);

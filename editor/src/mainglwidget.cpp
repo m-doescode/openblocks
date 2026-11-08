@@ -72,15 +72,14 @@ glm::vec2 secondPoint;
 extern std::weak_ptr<BasePart> draggingObject;
 extern std::optional<HandleFace> draggingHandle;
 void MainGLWidget::paintGL() {
-    // QPainter painter(this);
-
-    // painter.beginNativePainting();
     scene::render(gDataModel);
-    // painter.endNativePainting();
 
-    // painter.setPen(QColor(200, 200, 200));
-    // painter.drawRect(selectionLasso);
-    // painter.end();
+    if (selectionLasso.width() != 0) {
+        scene::drawRect(
+            { selectionLasso.topLeft().x(), selectionLasso.topLeft().y() },
+            { selectionLasso.width(), selectionLasso.height() }, { 0, 0, 0, 0 },
+            { 0.78, 0.78, 0.78, 1.f }, 1);
+    }
 }
 
 bool isMouseRightDragging = false;

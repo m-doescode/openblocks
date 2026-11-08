@@ -16,6 +16,7 @@ struct RenderOptions {
     bool blending : 1 = false;
     enum { NeitherFace, BackFace, FrontFace } cullFace : 2;
     bool multisampling : 1 = false;
+    bool outline: 1 = false;
 
     TextureVariant textures[16];
 };
