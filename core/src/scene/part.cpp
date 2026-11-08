@@ -21,8 +21,9 @@ static std::shared_ptr<ShaderProgram> partMaterialShader;
 static std::shared_ptr<ShaderProgram> surfaceOrnamentShader;
 static std::shared_ptr<Texture3D> studsTexture;
 
-void scene::internal::setupParts(RenderContext& renderContext) {
-    internal::setupMeshes(renderContext);
+void scene::internal::setupParts() {
+    // Setup meshes
+    internal::setupMeshes(*renderContext);
 
     partMaterialShader = std::make_shared<ShaderProgram>(
         "assets/shaders/phong.vs", "assets/shaders/phong.fs");
@@ -190,8 +191,7 @@ static void renderPart(std::shared_ptr<BasePart>& part,
     renderSurfaceOrnaments(part, projection, view);
 }
 
-void scene::internal::renderParts(RenderContext& renderContext,
-                                  const std::shared_ptr<DataModel>& root) {
+void scene::internal::renderParts(const std::shared_ptr<DataModel>& root) {
     auto workspace = root->GetService<Workspace>();
     auto camera = workspace->GetCamera();
     std::multimap<float, std::shared_ptr<BasePart>> transparentPartsByDistance;
@@ -204,7 +204,7 @@ void scene::internal::renderParts(RenderContext& renderContext,
     };
 
     glm::mat4 projection = camera->GetCameraPerspective(
-        renderContext.viewport().x, renderContext.viewport().y);
+        renderContext->viewport().x, renderContext->viewport().y);
     glm::mat4 view = camera->getCameraLookAt();
     auto viewPos = camera->cframe.Position();
 

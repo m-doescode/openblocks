@@ -45,6 +45,7 @@ target_sources(openblocks-core PRIVATE
     src/graphics/gl/texture.cpp
     src/graphics/gl/texture3d.cpp
     src/scene/defaultmesh.cpp
+    src/scene/g2d.cpp
     src/scene/part.cpp
     src/scene/scene.cpp
 
