@@ -7,7 +7,7 @@
 #include "objects/service/cameracontroller.h"
 #include "panic.h"
 #include "physics/physics.h"
-#include "graphics/scene.h"
+#include "scene/scene.h"
 #include "version.h"
 
 void errorCatcher(int id, const char* str);

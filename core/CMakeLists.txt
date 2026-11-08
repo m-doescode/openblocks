@@ -44,8 +44,8 @@ target_sources(openblocks-core PRIVATE
     src/graphics/gl/shaderprogram.cpp
     src/graphics/gl/texture.cpp
     src/graphics/gl/texture3d.cpp
-    src/graphics/defaultmesh.cpp
-    src/graphics/scene.cpp
+    src/scene/defaultmesh.cpp
+    src/scene/scene.cpp
 
     # World
     src/objects/service/jointsservice.cpp

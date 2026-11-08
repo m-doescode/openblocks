@@ -19,7 +19,7 @@
 #include "objects/service/charactercontroller.h"
 #include "objects/service/selection.h"
 #include "partselection.h"
-#include "graphics/scene.h"
+#include "scene/scene.h"
 
 #define M_mainWindow dynamic_cast<MainWindow*>(window())
 
