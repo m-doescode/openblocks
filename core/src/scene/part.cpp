@@ -1,3 +1,4 @@
+#include "enum/surface.h"
 #include "graphics/gl/drawpass.h"
 #include "graphics/gl/mesh.h"
 #include "graphics/gl/shaderprogram.h"
@@ -17,6 +18,7 @@ using namespace graphics::gl;
 
 static std::map<Mesh*, std::shared_ptr<DrawPass>> drawPasses;
 static std::shared_ptr<ShaderProgram> partMaterialShader;
+static std::shared_ptr<ShaderProgram> surfaceOrnamentShader;
 static std::shared_ptr<Texture3D> studsTexture;
 
 void scene::internal::setupParts(RenderContext& renderContext) {
@@ -24,6 +26,8 @@ void scene::internal::setupParts(RenderContext& renderContext) {
 
     partMaterialShader = std::make_shared<ShaderProgram>(
         "assets/shaders/phong.vs", "assets/shaders/phong.fs");
+    surfaceOrnamentShader = std::make_shared<ShaderProgram>(
+        "assets/shaders/ghost.vs", "assets/shaders/ghost.fs");
     studsTexture =
         std::make_shared<Texture3D>("assets/textures/studs.png", 128, 128, 6);
     for (auto mesh : {
@@ -44,6 +48,7 @@ void scene::internal::finishParts() {
     drawPasses.clear();
     studsTexture = {};
     partMaterialShader = {};
+    surfaceOrnamentShader = {};
     internal::cleanupMeshes();
 }
 
@@ -65,6 +70,67 @@ static Mesh* meshOfPart(std::shared_ptr<BasePart>& basePart) {
     }
 
     panic();
+}
+
+// Motor/Hinge ornament
+static void renderSurfaceOrnaments(std::shared_ptr<BasePart>& part,
+                                   const glm::mat4& projection,
+                                   const glm::mat4& view) {
+    auto drawPass = drawPasses[scene::internal::cylinderCheapMesh];
+
+    for (int i = 0; i < 6; i++) {
+        NormalId face = (NormalId)i;
+        SurfaceType type = part->GetSurfaceFromFace(face);
+        if (type <= SurfaceType::Universal) continue;
+
+        Vector3 surfaceCenter =
+            part->cframe * (normalFromFace(face) * part->size / 2.f);
+
+        glm::mat4 model = CFrame::pointToward(
+            surfaceCenter, part->cframe.Rotation() * normalFromFace(face));
+
+        if (type == SurfaceType::Motor) {
+            glm::mat4 model2 = glm::scale(model, glm::vec3(0.6, 0.6, 0.2));
+            // clang-format off
+            drawPass->render(*surfaceOrnamentShader, {
+                { "projection", projection },
+                { "view", view },
+                { "color", glm::vec3(0.12f, 0.12f, 0.12f) },
+
+                { "model", model2 },
+                { "transparency", part->transparency },
+            }, {
+                .depthTest = true,
+                .depthMask = true,
+                .blending = true,
+                .cullFace = graphics::gl::RenderOptions::FrontFace,
+                .multisampling = true,
+                .textures = {
+                }
+            });
+            // clang-format on
+        }
+
+        model = glm::scale(model, glm::vec3(0.4, 0.4, 0.4));
+        // clang-format off
+        drawPass->render(*surfaceOrnamentShader, {
+            { "projection", projection },
+            { "view", view },
+            { "color", glm::vec3(0.87f, 0.87f, 0.0f) },
+
+            { "model", model },
+            { "transparency", part->transparency },
+        }, {
+            .depthTest = true,
+            .depthMask = true,
+            .blending = true,
+            .cullFace = graphics::gl::RenderOptions::FrontFace,
+            .multisampling = true,
+            .textures = {
+            }
+        });
+        // clang-format on
+    }
 }
 
 static void renderPart(std::shared_ptr<BasePart>& part,
@@ -123,6 +189,8 @@ static void renderPart(std::shared_ptr<BasePart>& part,
         }
     });
     // clang-format on
+
+    renderSurfaceOrnaments(part, projection, view);
 }
 
 void scene::internal::renderParts(RenderContext& renderContext,
