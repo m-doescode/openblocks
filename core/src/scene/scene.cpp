@@ -49,9 +49,17 @@ void scene::setup(int width, int height) {
     skyboxDrawPass = std::make_shared<DrawPass>();
     skyboxDrawPass->setMesh(*internal::cubeMesh);
 
+    AtlasTextRenderer::Layout layout = {
+        .charWidth = 8,
+        .charHeight = 16,
+        .atlasRows = 8,
+        .atlasColumns = 16,
+        .atlasWidth = 8*2*16,
+        .atlasHeight = 16*2*8,
+    };
     textTexture = std::make_shared<Texture>("assets/textures/debugfnt.bmp");
     textRenderer = std::make_shared<AtlasTextRenderer>(*internal::renderContext,
-                                                       *textTexture);
+                                                       *textTexture, layout);
 }
 
 void scene::finish() {

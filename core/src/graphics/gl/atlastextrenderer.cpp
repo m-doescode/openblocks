@@ -10,19 +10,19 @@
 using namespace graphics::gl;
 
 // clang-format off
-#define VERTS_OF_RECT(_X0, _Y0, _X1, _Y1, _Z) \
+#define VERTS_OF_RECT(_X0, _Y0, _X1, _Y1, _Z, _TX1, _TY1) \
         _X0, _Y0, _Z, 0, 0, \
-        _X1, _Y0, _Z, 1, 0, \
-        _X1, _Y1, _Z, 1, 1, \
+        _X1, _Y0, _Z, _TX1, 0, \
+        _X1, _Y1, _Z, _TX1, _TY1, \
                       \
         _X0, _Y0, _Z, 0, 0, \
-        _X0, _Y1, _Z, 0, 1, \
-        _X1, _Y1, _Z, 1, 1,
+        _X0, _Y1, _Z, 0, _TY1, \
+        _X1, _Y1, _Z, _TX1, _TY1,
 // clang-format on
 
 AtlasTextRenderer::AtlasTextRenderer(RenderContext& renderContext,
-                                     Texture& fontAtlas)
-    : renderContext(&renderContext), fontAtlas(&fontAtlas) {
+                                     Texture& fontAtlas, const Layout& layout)
+    : renderContext(&renderContext), fontAtlas(&fontAtlas), layout(layout) {
     atlasFontShader = new ShaderProgram("assets/shaders/debug/debugfont.vs",
                                         "assets/shaders/debug/debugfont.fs");
     glGenBuffers(1, &shapeBuffer);
@@ -30,8 +30,11 @@ AtlasTextRenderer::AtlasTextRenderer(RenderContext& renderContext,
 
     glBindBuffer(GL_ARRAY_BUFFER, shapeBuffer);
 
-    float shapeVerts[] = { VERTS_OF_RECT(0, 0, static_cast<float>(8),
-                                         static_cast<float>(16), 0) };
+    float shapeVerts[] = { VERTS_OF_RECT(
+        0, 0, static_cast<float>(layout.charWidth),
+        static_cast<float>(layout.charHeight), 0,
+        static_cast<float>(layout.charWidth) / layout.atlasWidth,
+        static_cast<float>(layout.charHeight) / layout.atlasHeight) };
 
     glBufferData(GL_ARRAY_BUFFER, sizeof(shapeVerts), shapeVerts,
                  GL_STATIC_DRAW);
@@ -77,13 +80,14 @@ void AtlasTextRenderer::drawString(std::string str, int x, int y, float scale) {
     float* characterVerts = new float[4 * str.length()];
 
     for (auto [i, c] : util::enumerated(str)) {
-        characterVerts[i*4 + 0] = x + i * 8;
-        characterVerts[i*4 + 1] = y;
+        characterVerts[i * 4 + 0] = x + i * layout.charWidth;
+        characterVerts[i * 4 + 1] = y;
 
-        float ax = (c - 32) % 16;
-        float ay = (int)((c - 32) / 16);
-        characterVerts[i*4 + 2] = ax / 16;
-        characterVerts[i*4 + 3] = ay / 8;
+        c -= 32;
+        float ax = c % layout.atlasColumns;
+        float ay = (int)(c / layout.atlasColumns);
+        characterVerts[i * 4 + 2] = ax / layout.atlasColumns;
+        characterVerts[i * 4 + 3] = ay / layout.atlasRows;
     }
 
     glBindBuffer(GL_ARRAY_BUFFER, characterBuffer);
@@ -92,8 +96,9 @@ void AtlasTextRenderer::drawString(std::string str, int x, int y, float scale) {
 
     delete[] characterVerts;
 
-    glm::mat4 projection = glm::ortho(0.f, renderContext->viewport().x,
-                                renderContext->viewport().y, 0.f, -1.f, 1.f);
+    glm::mat4 projection =
+        glm::ortho(0.f, renderContext->viewport().x,
+                   renderContext->viewport().y, 0.f, -1.f, 1.f);
 
     // clang-format off
     glUseProgram(atlasFontShader->shaderProgram);
