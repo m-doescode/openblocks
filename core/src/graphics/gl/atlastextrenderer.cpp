@@ -80,7 +80,7 @@ void AtlasTextRenderer::drawString(std::string str, int x, int y, float scale) {
     float* characterVerts = new float[4 * str.length()];
 
     for (auto [i, c] : util::enumerated(str)) {
-        characterVerts[i * 4 + 0] = x + i * layout.charWidth;
+        characterVerts[i * 4 + 0] = x + i * layout.charWidth * scale;
         characterVerts[i * 4 + 1] = y;
 
         c -= 32;

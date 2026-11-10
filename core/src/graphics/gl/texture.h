@@ -9,11 +9,14 @@
 
 namespace graphics::gl {
 
+enum class FilteringMode { NearestNeighbor, Linear };
+
 class Texture : public util::nocopy {
     GLuint textureId;
 
 public:
-    Texture(std::string path, bool mipMaps = true);
+    Texture(std::string path, bool mipMaps = true,
+            FilteringMode filtering = FilteringMode::NearestNeighbor);
     ~Texture();
 
     friend RenderContext;

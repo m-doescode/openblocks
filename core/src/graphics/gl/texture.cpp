@@ -8,7 +8,7 @@
 
 using namespace graphics::gl;
 
-Texture::Texture(std::string path, bool mipMaps) {
+Texture::Texture(std::string path, bool mipMaps, FilteringMode filtering) {
     glGenTextures(1, &this->textureId);
     glBindTexture(GL_TEXTURE_2D, this->textureId);
 
@@ -19,15 +19,21 @@ Texture::Texture(std::string path, bool mipMaps) {
     // Interpolation
     if (mipMaps)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
-                        GL_LINEAR_MIPMAP_LINEAR);
+                        filtering == FilteringMode::Linear
+                            ? GL_LINEAR_MIPMAP_LINEAR
+                            : GL_LINEAR_MIPMAP_NEAREST);
     else
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                        filtering == FilteringMode::Linear ? GL_LINEAR
+                                                           : GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER,
+                    filtering == FilteringMode::Linear ? GL_LINEAR
+                                                       : GL_NEAREST);
 
     // stbi_set_flip_vertically_on_load(true);
     int width, height, nrChannels;
-    unsigned char* data = stbi_load(asset::resolvePath(path).c_str(),
-                                    &width, &height, &nrChannels, 0);
+    unsigned char* data = stbi_load(asset::resolvePath(path).c_str(), &width,
+                                    &height, &nrChannels, 0);
 
     if (!data) {
         Logger::fatalError("Failed to load texture '{}'", path);
