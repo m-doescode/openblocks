@@ -24,8 +24,6 @@ std::optional<RenderContext> scene::internal::renderContext;
 static std::shared_ptr<DrawPass> skyboxDrawPass;
 static std::shared_ptr<ShaderProgram> skyboxShader;
 std::shared_ptr<CubeMapTexture> scene::internal::skyboxTexture;
-static std::shared_ptr<Texture> textTexture;
-static std::shared_ptr<AtlasTextRenderer> textRenderer;
 
 void scene::setup(int width, int height) {
     internal::renderContext = std::make_optional<RenderContext>();
@@ -48,24 +46,9 @@ void scene::setup(int width, int height) {
 
     skyboxDrawPass = std::make_shared<DrawPass>();
     skyboxDrawPass->setMesh(*internal::cubeMesh);
-
-    AtlasTextRenderer::Layout layout = {
-        .charWidth = 8,
-        .charHeight = 16,
-        .atlasRows = 8,
-        .atlasColumns = 16,
-        .atlasWidth = 8*2*16,
-        .atlasHeight = 16*2*8,
-    };
-    textTexture = std::make_shared<Texture>("assets/textures/debugfnt.bmp");
-    textRenderer = std::make_shared<AtlasTextRenderer>(*internal::renderContext,
-                                                       *textTexture, layout);
 }
 
 void scene::finish() {
-    textRenderer = {};
-    textTexture = {};
-
     skyboxDrawPass = {};
     internal::skyboxTexture = {};
     skyboxShader = {};
@@ -112,8 +95,6 @@ void scene::render(const std::shared_ptr<DataModel>& root) {
 
     renderSkybox(root);
     internal::renderParts(root);
-
-    textRenderer->drawString("Test!", 0, 0);
 }
 
 void scene::setViewport(int width, int height) {
