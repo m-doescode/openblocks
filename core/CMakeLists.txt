@@ -37,6 +37,7 @@ target_sources(openblocks-core PRIVATE
     src/frustum.cpp
     
     # Rendering
+    src/graphics/gl/atlastextrenderer.cpp
     src/graphics/gl/cubemaptexture.cpp
     src/graphics/gl/drawpass.cpp
     src/graphics/gl/mesh.cpp

@@ -11,6 +11,7 @@
 namespace graphics::gl {
 
 class DrawPass;
+class AtlasTextRenderer;
 
 class ShaderProgram : public util::nocopy {
     GLuint shaderProgram;
@@ -29,6 +30,7 @@ public:
     void applyUniforms(const Uniforms& uniforms);
 
     friend DrawPass;
+    friend AtlasTextRenderer;
 };
 
 } // namespace graphics::gl
