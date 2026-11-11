@@ -13,7 +13,6 @@ out vec4 fColor;
 
 void main()
 {    
-    vec4 sampled = vec4(1.0, 1.0, 1.0, texture(fontTexture, vec3(vTex, vChar)).r);
+    vec4 sampled = vec4(1.0, 1.0, 1.0, texture(fontTexture, vec3(vTex * vTexScale, vChar)).r);
     fColor = vec4(color, 1.0) * sampled;
-    // fColor = vec4(vChar/128,1,0,1);
 }  

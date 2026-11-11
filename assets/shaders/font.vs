@@ -16,7 +16,7 @@ uniform mat4 projection;
 void main()
 {
     gl_Position = projection * vec4(aPos * aSize + aOff, 0, 1.0);
-    vTex = aPos; // aPos is {0,1} anyway
+    vTex = vec2(aPos.x, 1-aPos.y); // aPos is {0,1} anyway
     vChar = aChar;
     vTexScale = aTexScale;
 }

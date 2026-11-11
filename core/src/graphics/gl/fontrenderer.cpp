@@ -66,7 +66,7 @@ FontRenderer::FontRenderer(RenderContext& renderContext)
     glVertexAttribPointer(1, 1, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
                           reinterpret_cast<void*>(0));
     glEnableVertexAttribArray(1);
-    glVertexAttribDivisor(2, 1);
+    glVertexAttribDivisor(1, 1);
 
     // aOff - Per-character offset
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
@@ -121,6 +121,7 @@ static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
     if (glyph_bitmap->bitmap.width == 0 || glyph_bitmap->bitmap.rows == 0)
         return;
 
+        //TODO:
     Font::Character character;
     glBindTexture(GL_TEXTURE_2D_ARRAY, fontTexture);
     glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, c, glyph_bitmap->bitmap.width,
