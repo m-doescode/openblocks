@@ -13,6 +13,7 @@ namespace graphics::gl {
 struct UniformType : public std::variant<
     int,
     float,
+    glm::vec2,
     glm::vec3,
     glm::vec4,
     glm::mat3,

@@ -80,6 +80,9 @@ void ShaderProgram::setUniform(const std::string& key, const UniformType& value)
         [&](const float& f) {
             glUniform1f(getLoc(key), f);
         },
+        [&](const glm::vec2& vec) {
+            glUniform2f(getLoc(key), vec.x, vec.y);
+        },
         [&](const glm::vec3& vec) {
             glUniform3f(getLoc(key), vec.x, vec.y, vec.z);
         },
