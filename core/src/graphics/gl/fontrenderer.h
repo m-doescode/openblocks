@@ -31,8 +31,8 @@ public:
 class Font {
 public:
     struct Character {
-        unsigned int ID;      // ID handle of the glyph texture
         glm::ivec2 size;      // Size of glyph
+        glm::vec2 texScale;   // Glyph size cmp. to 1em
         glm::ivec2 bearing;   // Offset from baseline to left/top of glyph
         unsigned int advance; // Offset to advance to next glyph
     };
@@ -42,6 +42,7 @@ private:
     unsigned int height;
     Character characters[128];
     Character strokeCharacters[128];
+    GLuint fontTexture, fontTextureStroked;
 
 public:
     Font(FontRenderer&, std::string fontFile);

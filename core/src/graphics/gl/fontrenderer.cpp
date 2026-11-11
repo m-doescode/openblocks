@@ -62,43 +62,51 @@ FontRenderer::~FontRenderer() {
     glDeleteVertexArrays(1, &textVAO);
 }
 
-static void loadCharTexture(FT_Face& face, FT_BitmapGlyph& glyph_bitmap,
-                            Font::Character& character) {
-    // Generate texture
-    unsigned int texture;
+static GLuint setUpFontTexture(int width, int height) {
+    GLuint texture;
     glGenTextures(1, &texture);
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, glyph_bitmap->bitmap.width,
-                 glyph_bitmap->bitmap.rows, 0, GL_RED, GL_UNSIGNED_BYTE,
-                 glyph_bitmap->bitmap.buffer);
-    // set texture options
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    // now store character for later use
-    character.ID = texture;
-    character.size =
-        glm::ivec2(glyph_bitmap->bitmap.width, glyph_bitmap->bitmap.rows);
-    character.bearing = glm::ivec2(glyph_bitmap->left, glyph_bitmap->top);
-    character.advance = (unsigned int)face->glyph->advance.x;
+    glBindTexture(GL_TEXTURE_2D_ARRAY, texture);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_RED, width, height, 128, 0, GL_RED,
+                 GL_UNSIGNED_BYTE, NULL);
+    return texture;
 }
 
-Font::Font(FontRenderer& renderer, std::string fontFile) : renderer(&renderer) {
-    std::string fontPath = asset::resolvePath(fontFile);
+static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
+                            Font::Character (&characters)[128],
+                            FT_BitmapGlyph& glyph_bitmap) {
+    // Prevents a division by zero a few lines later
+    if (glyph_bitmap->bitmap.width == 0 || glyph_bitmap->bitmap.rows == 0) return;
+    
+    Font::Character character;
+    glBindTexture(GL_TEXTURE_2D_ARRAY, fontTexture);
+    glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, c, glyph_bitmap->bitmap.width,
+                    glyph_bitmap->bitmap.rows, 1, GL_RED, GL_UNSIGNED_BYTE,
+                    glyph_bitmap->bitmap.buffer);
+    character.size =
+        glm::ivec2(glyph_bitmap->bitmap.width, glyph_bitmap->bitmap.rows);
+    
+    Logger::debug("{}/{}", face->size->metrics.x_ppem, glyph_bitmap->bitmap.width);
+    character.texScale = {
+        (float)glyph_bitmap->bitmap.width / face->size->metrics.x_ppem,
+        (float)glyph_bitmap->bitmap.rows / face->size->metrics.y_ppem,
+    };
+    character.bearing = glm::ivec2(glyph_bitmap->left, glyph_bitmap->top);
+    character.advance = (unsigned int)face->glyph->advance.x;
+    characters[c] = character;
+}
 
-    FT_Face face;
-    if (FT_Error err =
-            FT_New_Face(renderer.freetype, fontPath.c_str(), 0, &face)) {
-        Logger::fatalError("Failed to create font '{}': [{}]", fontFile, err);
-        panic();
-    }
-
-    FT_Set_Pixel_Sizes(face, 0, 16);
-    this->height = face->size->metrics.y_ppem;
-
+static void loadFontTextures(FT_Library& freetype, FT_Face& face,
+                             Font::Character (&characters)[128],
+                             Font::Character (&strokeCharacters)[128],
+                             GLuint fontTexture, GLuint fontTextureStroked,
+                             std::string fontFile) {
     FT_Stroker stroker;
-    FT_Stroker_New(renderer.freetype, &stroker);
+    FT_Stroker_New(freetype, &stroker);
     FT_Stroker_Set(stroker, 2 * 64, FT_STROKER_LINECAP_ROUND,
                    FT_STROKER_LINEJOIN_ROUND, 0);
 
@@ -115,16 +123,14 @@ Font::Font(FontRenderer& renderer, std::string fontFile) : renderer(&renderer) {
         FT_Glyph glyph;
         FT_BitmapGlyph glyph_bitmap;
 
-        Character character;
-
         // Render base
         FT_Get_Glyph(face->glyph, &glyph);
         FT_Glyph_To_Bitmap(&glyph, FT_RENDER_MODE_NORMAL, nullptr, true);
         glyph_bitmap = (FT_BitmapGlyph)glyph;
 
-        loadCharTexture(face, glyph_bitmap, character);
-        this->characters[c] = character;
+        loadCharTexture(face, c, fontTexture, characters, glyph_bitmap);
         FT_Done_Glyph(glyph);
+
         // Not necessary to call Bitmap_Done because the bitmap is owned by the
         // glyph
 
@@ -135,21 +141,40 @@ Font::Font(FontRenderer& renderer, std::string fontFile) : renderer(&renderer) {
         FT_Glyph_To_Bitmap(&glyph, FT_RENDER_MODE_NORMAL, nullptr, true);
         glyph_bitmap = reinterpret_cast<FT_BitmapGlyph>(glyph);
 
-        loadCharTexture(face, glyph_bitmap, character);
-        this->strokeCharacters[c] = character;
+        loadCharTexture(face, c, fontTextureStroked, strokeCharacters,
+                        glyph_bitmap);
         FT_Done_Glyph(glyph);
     }
+}
 
-    FT_Stroker_Done(stroker);
+Font::Font(FontRenderer& renderer, std::string fontFile) : renderer(&renderer) {
+    std::string fontPath = asset::resolvePath(fontFile);
+
+    FT_Face face;
+    if (FT_Error err =
+            FT_New_Face(renderer.freetype, fontPath.c_str(), 0, &face)) {
+        Logger::fatalError("Failed to create font '{}': [{}]", fontFile, err);
+        panic();
+    }
+
+    FT_Set_Pixel_Sizes(face, 0, 16);
+    this->height = face->size->metrics.y_ppem;
+
+    fontTexture = setUpFontTexture(face->size->metrics.x_ppem,
+                                   face->size->metrics.y_ppem);
+    fontTextureStroked = setUpFontTexture(face->size->metrics.x_ppem,
+                                          face->size->metrics.y_ppem);
+
+    // Add glyphs into the textures
+    loadFontTextures(renderer.freetype, face, characters, strokeCharacters,
+                     fontTexture, fontTextureStroked, fontFile);
+
     FT_Done_Face(face);
 }
 
 Font::~Font() {
-    for (auto set : { characters, strokeCharacters }) {
-        for (int i = 0; i < 128; i++) {
-            glDeleteTextures(1, &set[i].ID);
-        }
-    }
+    glDeleteTextures(1, &fontTexture);
+    glDeleteTextures(1, &fontTextureStroked);
 }
 
 void Font::drawText(std::string text, float x, float y, float scale,
@@ -183,8 +208,6 @@ void Font::drawText(std::string text, float x, float y, float scale,
 
         float w = ch.size.x * scale;
         float h = ch.size.y * scale;
-        // render glyph texture over quad
-        glBindTexture(GL_TEXTURE_2D, ch.ID);
 
         float vertices[6][4] = { { xpos, ypos + h, 0.0f, 0.0f },
                                  { xpos, ypos, 0.0f, 1.0f },
@@ -194,7 +217,9 @@ void Font::drawText(std::string text, float x, float y, float scale,
                                  { xpos + w, ypos, 1.0f, 1.0f },
                                  { xpos + w, ypos + h, 1.0f, 0.0f } };
         // render glyph texture over quad
-        glBindTexture(GL_TEXTURE_2D, ch.ID);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D_ARRAY,
+                      !drawStroke ? fontTexture : fontTextureStroked);
         // update content of VBO memory
         glBindBuffer(GL_ARRAY_BUFFER, renderer->textVBO);
         glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
@@ -205,6 +230,8 @@ void Font::drawText(std::string text, float x, float y, float scale,
             { "projection", projection },
             { "textColor", color },
             { "text", 0 },
+            { "index", c },
+            { "texScale", ch.texScale },
             // { "scale", scale },
         });
 
