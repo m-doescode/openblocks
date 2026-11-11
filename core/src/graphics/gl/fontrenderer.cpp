@@ -121,7 +121,7 @@ static GLuint setUpFontTexture(int width, int height) {
 
 static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
                             Font::Character (&characters)[128],
-                            FT_BitmapGlyph& glyph_bitmap) {
+                            FT_BitmapGlyph& glyph_bitmap, int pad) {
     // Prevents a division by zero a few lines later
     if (glyph_bitmap->bitmap.width == 0 || glyph_bitmap->bitmap.rows == 0)
         return;
@@ -129,15 +129,18 @@ static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
     // TODO:
     Font::Character character;
     glBindTexture(GL_TEXTURE_2D_ARRAY, fontTexture);
-    glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, c, glyph_bitmap->bitmap.width,
-                    glyph_bitmap->bitmap.rows, 1, GL_RED, GL_UNSIGNED_BYTE,
-                    glyph_bitmap->bitmap.buffer);
+    glad_glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, c,
+                         glyph_bitmap->bitmap.width, glyph_bitmap->bitmap.rows,
+                         1, GL_RED, GL_UNSIGNED_BYTE,
+                         glyph_bitmap->bitmap.buffer);
+    if (glad_glGetError() != 0)
+        Logger::debug("Error loading glyph for {} ({})", c, (char)c);
     character.size =
         glm::ivec2(glyph_bitmap->bitmap.width, glyph_bitmap->bitmap.rows);
 
     character.texScale = {
-        (float)glyph_bitmap->bitmap.width / face->size->metrics.x_ppem,
-        (float)glyph_bitmap->bitmap.rows / face->size->metrics.y_ppem,
+        (float)glyph_bitmap->bitmap.width / (face->size->metrics.x_ppem + pad),
+        (float)glyph_bitmap->bitmap.rows / (face->size->metrics.y_ppem + pad),
     };
     character.bearing = glm::ivec2(glyph_bitmap->left, glyph_bitmap->top);
     character.advance = (unsigned int)face->glyph->advance.x;
@@ -172,7 +175,7 @@ static void loadFontTextures(FT_Library& freetype, FT_Face& face,
         FT_Glyph_To_Bitmap(&glyph, FT_RENDER_MODE_NORMAL, nullptr, true);
         glyph_bitmap = (FT_BitmapGlyph)glyph;
 
-        loadCharTexture(face, c, fontTexture, characters, glyph_bitmap);
+        loadCharTexture(face, c, fontTexture, characters, glyph_bitmap, 0);
         FT_Done_Glyph(glyph);
 
         // Not necessary to call Bitmap_Done because the bitmap is owned by the
@@ -186,7 +189,7 @@ static void loadFontTextures(FT_Library& freetype, FT_Face& face,
         glyph_bitmap = reinterpret_cast<FT_BitmapGlyph>(glyph);
 
         loadCharTexture(face, c, fontTextureStroked, strokeCharacters,
-                        glyph_bitmap);
+                        glyph_bitmap, 10);
         FT_Done_Glyph(glyph);
     }
 }
@@ -206,8 +209,9 @@ Font::Font(FontRenderer& renderer, std::string fontFile) : renderer(&renderer) {
 
     fontTexture = setUpFontTexture(face->size->metrics.x_ppem,
                                    face->size->metrics.y_ppem);
-    fontTextureStroked = setUpFontTexture(face->size->metrics.x_ppem,
-                                          face->size->metrics.y_ppem);
+    // TODO: Figure out how to actually get the "plus-stroke" size
+    fontTextureStroked = setUpFontTexture(face->size->metrics.x_ppem + 10,
+                                          face->size->metrics.y_ppem + 10);
 
     // Add glyphs into the textures
     loadFontTextures(renderer.freetype, face, characters, strokeCharacters,

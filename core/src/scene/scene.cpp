@@ -106,10 +106,6 @@ void scene::render(const std::shared_ptr<DataModel>& root) {
 
     renderSkybox(root);
     internal::renderParts(root);
-
-    font->drawText("Hello!", 0, 0);
-    font->drawText("avcdefghijklmnopqrstuvwxyz!@#$%^&*()", 0, 16);
-    font->drawText("MMMLLLQQ@@", 0, 32);
 }
 
 void scene::setViewport(int width, int height) {
