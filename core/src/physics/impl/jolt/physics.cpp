@@ -23,6 +23,8 @@ void physics::jolt::init() {
 }
 
 void physics::jolt::deinit() {
+    delete allocator;
+    delete jobSystem;
     JPH::UnregisterTypes();
     delete JPH::Factory::sInstance;
     JPH::Factory::sInstance = nullptr;

@@ -194,6 +194,8 @@ static void loadFontTextures(FT_Library& freetype, FT_Face& face,
                         glyph_bitmap, 10);
         FT_Done_Glyph(glyph);
     }
+
+    FT_Stroker_Done(stroker);
 }
 
 Font::Font(FontRenderer& renderer, std::string fontFile) : renderer(&renderer) {
