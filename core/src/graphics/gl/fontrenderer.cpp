@@ -122,9 +122,6 @@ static GLuint setUpFontTexture(int width, int height) {
 static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
                             Font::Character (&characters)[128],
                             FT_BitmapGlyph& glyph_bitmap, int pad) {
-    // Prevents a division by zero a few lines later
-    if (glyph_bitmap->bitmap.width == 0 || glyph_bitmap->bitmap.rows == 0)
-        return;
 
     // TODO:
     Font::Character character;
@@ -138,10 +135,15 @@ static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
     character.size =
         glm::ivec2(glyph_bitmap->bitmap.width, glyph_bitmap->bitmap.rows);
 
-    character.texScale = {
-        (float)glyph_bitmap->bitmap.width / (face->size->metrics.x_ppem + pad),
-        (float)glyph_bitmap->bitmap.rows / (face->size->metrics.y_ppem + pad),
-    };
+    // Prevents division by zero
+    if (glyph_bitmap->bitmap.width != 0 && glyph_bitmap->bitmap.rows != 0) {
+        character.texScale = {
+            (float)glyph_bitmap->bitmap.width /
+                (face->size->metrics.x_ppem + pad),
+            (float)glyph_bitmap->bitmap.rows /
+                (face->size->metrics.y_ppem + pad),
+        };
+    }
     character.bearing = glm::ivec2(glyph_bitmap->left, glyph_bitmap->top);
     character.advance = (unsigned int)face->glyph->advance.x;
     characters[c] = character;
@@ -313,6 +315,4 @@ float Font::calcTextWidth(std::string text, float scale, bool stroke) {
     return x;
 }
 
-unsigned int Font::height() {
-    return _height;
-}
+unsigned int Font::height() { return _height; }
