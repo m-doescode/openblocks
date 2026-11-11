@@ -99,6 +99,7 @@ int main() {
     } while (!glfwWindowShouldClose(window));
 
     physics::deinit();
+    scene::finish();
     glfwTerminate();
     return 0;
 }
