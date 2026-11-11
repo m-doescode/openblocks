@@ -27,6 +27,7 @@ std::shared_ptr<CubeMapTexture> scene::internal::skyboxTexture;
 
 void scene::setup(int width, int height) {
     internal::renderContext = std::make_optional<RenderContext>();
+    internal::renderContext->setViewport({ width, height });
 
     internal::setupParts();
     internal::setup2D();
