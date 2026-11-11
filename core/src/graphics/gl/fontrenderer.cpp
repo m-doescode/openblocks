@@ -8,6 +8,18 @@
 #include "graphics/gl/shaderprogram.h"
 #include "logger.h"
 #include "panic.h"
+#include "util/views.h"
+
+// clang-format off
+#define VERTS_OF_RECT \
+        0, 0, \
+        1, 0, \
+        1, 1, \
+              \
+        0, 0, \
+        0, 1, \
+        1, 1,
+// clang-format on
 
 using namespace graphics::gl;
 
@@ -17,8 +29,6 @@ using namespace graphics::gl;
 //      => Adding onto this, having a quick and easy way to automatically
 //          create font faces as needed directly from the font object would
 //          be nice
-// Don't store each character as its own texture, use a 2d texture array sized
-//  by 1em
 // Don't render each character one by one, use a vertex array and VBO just like
 //  in atlastextrenderer
 
@@ -33,21 +43,48 @@ FontRenderer::FontRenderer(RenderContext& renderContext)
     fontShader =
         new ShaderProgram("assets/shaders/font.vs", "assets/shaders/font.fs");
 
-    // Set up buffer
-    glGenVertexArrays(1, &textVAO);
-    glBindVertexArray(textVAO);
+    // Set up buffer;
+    glGenBuffers(1, &shapeBuffer);
+    glGenBuffers(1, &characterBuffer);
+    glBindBuffer(GL_ARRAY_BUFFER, shapeBuffer);
 
-    glGenBuffers(1, &textVBO);
-    glBindBuffer(GL_ARRAY_BUFFER, textVBO);
+    float shapeVerts[] = { VERTS_OF_RECT };
 
-    // Dynamic, because we update the vertices often           V~~~~~~~~~~~~~~
-    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(shapeVerts), shapeVerts,
+                 GL_STATIC_DRAW);
+
+    glGenVertexArrays(1, &vertexArray);
+    glBindVertexArray(vertexArray);
+
+    // aPos - Shape vertex position and tex coords
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
     glEnableVertexAttribArray(0);
 
-    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
+    glBindBuffer(GL_ARRAY_BUFFER, characterBuffer);
 
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
+    // aChar - Index into 2D texture array
+    glVertexAttribPointer(1, 1, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
+                          reinterpret_cast<void*>(0));
+    glEnableVertexAttribArray(1);
+    glVertexAttribDivisor(2, 1);
+
+    // aOff - Per-character offset
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
+                          reinterpret_cast<void*>(1 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribDivisor(2, 1);
+
+    // aSize - Per-character size
+    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
+                          reinterpret_cast<void*>(3 * sizeof(float)));
+    glEnableVertexAttribArray(3);
+    glVertexAttribDivisor(3, 1);
+
+    // aTexScale - Texture scale to trim out empty space
+    glVertexAttribPointer(4, 2, GL_FLOAT, GL_FALSE, 7 * sizeof(float),
+                          reinterpret_cast<void*>(5 * sizeof(float)));
+    glEnableVertexAttribArray(4);
+    glVertexAttribDivisor(4, 1);
 }
 
 FontRenderer::~FontRenderer() {
@@ -58,8 +95,9 @@ FontRenderer::~FontRenderer() {
         panic();
     }
 
-    glDeleteBuffers(1, &textVBO);
-    glDeleteVertexArrays(1, &textVAO);
+    glDeleteBuffers(1, &shapeBuffer);
+    glDeleteBuffers(1, &characterBuffer);
+    glDeleteVertexArrays(1, &vertexArray);
 }
 
 static GLuint setUpFontTexture(int width, int height) {
@@ -80,8 +118,9 @@ static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
                             Font::Character (&characters)[128],
                             FT_BitmapGlyph& glyph_bitmap) {
     // Prevents a division by zero a few lines later
-    if (glyph_bitmap->bitmap.width == 0 || glyph_bitmap->bitmap.rows == 0) return;
-    
+    if (glyph_bitmap->bitmap.width == 0 || glyph_bitmap->bitmap.rows == 0)
+        return;
+
     Font::Character character;
     glBindTexture(GL_TEXTURE_2D_ARRAY, fontTexture);
     glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, c, glyph_bitmap->bitmap.width,
@@ -89,8 +128,7 @@ static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
                     glyph_bitmap->bitmap.buffer);
     character.size =
         glm::ivec2(glyph_bitmap->bitmap.width, glyph_bitmap->bitmap.rows);
-    
-    Logger::debug("{}/{}", face->size->metrics.x_ppem, glyph_bitmap->bitmap.width);
+
     character.texScale = {
         (float)glyph_bitmap->bitmap.width / face->size->metrics.x_ppem,
         (float)glyph_bitmap->bitmap.rows / face->size->metrics.y_ppem,
@@ -189,18 +227,11 @@ void Font::drawText(std::string text, float x, float y, float scale,
     auto viewportWidth = renderer->renderContext->viewport().x,
          viewportHeight = renderer->renderContext->viewport().y;
 
-    glm::mat4 projection =
-        glm::ortho(0.0f, viewportWidth, 0.0f, viewportHeight);
+    // Build character array
+    float* characterVerts = new float[7 * text.length()];
 
-    // This is not in the learnopengl guide but it is VERY important
-    // I'm surprised I missed it but honestly... not so much. I'm an idiot
-    glBindVertexArray(renderer->textVAO);
-
-    // iterate through all characters
-    for (size_t i = 0; i < text.size(); i++) {
-        unsigned char c = text[i];
-        Character ch =
-            drawStroke ? this->strokeCharacters[c] : this->characters[c];
+    for (auto [i, c] : util::enumerated(text)) {
+        Character& ch = !drawStroke ? characters[c] : strokeCharacters[c];
 
         float xpos = x + ch.bearing.x * scale;
         float ypos = viewportHeight - y - this->height -
@@ -209,39 +240,53 @@ void Font::drawText(std::string text, float x, float y, float scale,
         float w = ch.size.x * scale;
         float h = ch.size.y * scale;
 
-        float vertices[6][4] = { { xpos, ypos + h, 0.0f, 0.0f },
-                                 { xpos, ypos, 0.0f, 1.0f },
-                                 { xpos + w, ypos, 1.0f, 1.0f },
+        // aChar
+        characterVerts[i * 7 + 0] = (float)c;
 
-                                 { xpos, ypos + h, 0.0f, 0.0f },
-                                 { xpos + w, ypos, 1.0f, 1.0f },
-                                 { xpos + w, ypos + h, 1.0f, 0.0f } };
-        // render glyph texture over quad
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D_ARRAY,
-                      !drawStroke ? fontTexture : fontTextureStroked);
-        // update content of VBO memory
-        glBindBuffer(GL_ARRAY_BUFFER, renderer->textVBO);
-        glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        // aOff
+        characterVerts[i * 7 + 1] = xpos;
+        characterVerts[i * 7 + 2] = ypos;
 
-        glUseProgram(renderer->fontShader->shaderProgram);
-        renderer->fontShader->applyUniforms({
-            { "projection", projection },
-            { "textColor", color },
-            { "text", 0 },
-            { "index", c },
-            { "texScale", ch.texScale },
-            // { "scale", scale },
-        });
+        // aSize
+        characterVerts[i * 7 + 3] = w;
+        characterVerts[i * 7 + 4] = h;
 
-        // render quad
-        glDrawArrays(GL_TRIANGLES, 0, 6);
+        // aTexScale
+        characterVerts[i * 7 + 5] = ch.texScale.x;
+        characterVerts[i * 7 + 6] = ch.texScale.y;
+
         // now advance cursors for next glyph (note that advance is number of
         // 1/64 pixels)
         x += (ch.advance >> 6) *
-             scale; // bitshift by 6 to get value in pixels (2^6 = 64)
+                scale; // bitshift by 6 to get value in pixels (2^6 = 64)
     }
+
+    glBindBuffer(GL_ARRAY_BUFFER, renderer->characterBuffer);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 7 * text.length(),
+                 characterVerts, GL_DYNAMIC_DRAW);
+
+    delete[] characterVerts;
+
+    glm::mat4 projection =
+        glm::ortho(0.0f, viewportWidth, 0.0f, viewportHeight);
+
+    // This is not in the learnopengl guide but it is VERY important
+    // I'm surprised I missed it but honestly... not so much. I'm an idiot
+    glBindVertexArray(renderer->vertexArray);
+
+    // render glyph texture over quad
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D_ARRAY,
+                    !drawStroke ? fontTexture : fontTextureStroked);
+
+    glUseProgram(renderer->fontShader->shaderProgram);
+    renderer->fontShader->applyUniforms({
+        { "projection", projection },
+        { "color", color },
+        { "fontTexture", 0 },
+    });
+
+    glDrawArraysInstanced(GL_TRIANGLES, 0, 6, text.length());
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 

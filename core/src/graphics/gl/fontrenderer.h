@@ -18,7 +18,7 @@ class FontRenderer {
     ShaderProgram* fontShader;
     FT_Library freetype;
 
-    GLuint textVBO, textVAO;
+    GLuint shapeBuffer, characterBuffer, vertexArray;
 
 public:
     FontRenderer(RenderContext& renderContext);
