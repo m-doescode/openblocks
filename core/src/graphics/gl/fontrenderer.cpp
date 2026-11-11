@@ -205,7 +205,7 @@ Font::Font(FontRenderer& renderer, std::string fontFile) : renderer(&renderer) {
     }
 
     FT_Set_Pixel_Sizes(face, 0, 16);
-    this->height = face->size->metrics.y_ppem;
+    this->_height = face->size->metrics.y_ppem;
 
     fontTexture = setUpFontTexture(face->size->metrics.x_ppem,
                                    face->size->metrics.y_ppem);
@@ -244,7 +244,7 @@ void Font::drawText(std::string text, float x, float y, float scale,
         Character& ch = !drawStroke ? characters[c] : strokeCharacters[c];
 
         float xpos = x + ch.bearing.x * scale;
-        float ypos = viewportHeight - y - this->height -
+        float ypos = viewportHeight - y - this->_height -
                      (ch.size.y - ch.bearing.y) * scale;
 
         float w = ch.size.x * scale;
@@ -311,4 +311,8 @@ float Font::calcTextWidth(std::string text, float scale, bool stroke) {
     }
 
     return x;
+}
+
+unsigned int Font::height() {
+    return _height;
 }

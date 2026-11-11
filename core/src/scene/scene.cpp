@@ -12,6 +12,8 @@
 #include "graphics/gl/shaderprogram.h"
 #include "objects/base/instance.h"
 #include "objects/datamodel.h"
+#include "objects/hint.h"
+#include "objects/message.h"
 #include "objects/service/workspace.h"
 #include "scene.h"
 #include "scene/g2d.h"
@@ -27,7 +29,7 @@ static std::shared_ptr<DrawPass> skyboxDrawPass;
 static std::shared_ptr<ShaderProgram> skyboxShader;
 std::shared_ptr<CubeMapTexture> scene::internal::skyboxTexture;
 static std::shared_ptr<FontRenderer> fontRenderer;
-static std::shared_ptr<Font> font;
+static std::shared_ptr<Font> sansSerif;
 
 void scene::setup(int width, int height) {
     internal::renderContext = std::make_optional<RenderContext>();
@@ -53,11 +55,12 @@ void scene::setup(int width, int height) {
     skyboxDrawPass->setMesh(*internal::cubeMesh);
 
     fontRenderer = std::make_shared<FontRenderer>(*internal::renderContext);
-    font = std::make_shared<Font>(*fontRenderer, "assets/font/LiberationSans-Regular.ttf");
+    sansSerif = std::make_shared<Font>(
+        *fontRenderer, "assets/font/LiberationSans-Regular.ttf");
 }
 
 void scene::finish() {
-    font = {};
+    sansSerif = {};
     fontRenderer = {};
 
     skyboxDrawPass = {};
@@ -101,11 +104,50 @@ static void renderSkybox(const std::shared_ptr<DataModel>& root) {
     // clang-format on
 }
 
+static void renderMessages(const std::shared_ptr<DataModel>& root) {
+    auto workspace = root->GetService<Workspace>();
+
+    auto viewportWidth = scene::internal::renderContext->viewport().x,
+         viewportHeight = scene::internal::renderContext->viewport().y;
+
+    for (auto& inst : workspace->GetDescendants()) {
+        auto message = std::dynamic_pointer_cast<Message>(inst);
+        if (!message) continue;
+
+        float textWidth = sansSerif->calcTextWidth(message->text);
+
+        // Render hint
+        if (message->GetType() == Hint::Type()) {
+            scene::drawRect({ 0, 0 }, { viewportWidth, 20 },
+                            glm::vec4(0, 0, 0, 1));
+            sansSerif->drawText(message->text, (viewportWidth - textWidth) / 2,
+                                0);
+        } else {
+            // Don't draw if text is empty
+            if (message->text == "") continue;
+
+            float strokedTextWidth =
+                sansSerif->calcTextWidth(message->text, true);
+            scene::drawRect({ 0, 0 }, { viewportWidth, viewportHeight },
+                            glm::vec4(0.5, 0.5, 0.5, 0.5));
+            sansSerif->drawText(
+                message->text, ((float)viewportWidth - textWidth) / 2,
+                ((float)viewportHeight - sansSerif->height()) / 2, 1.f,
+                glm::vec3(0), true);
+            sansSerif->drawText(
+                message->text, ((float)viewportWidth - strokedTextWidth) / 2,
+                ((float)viewportHeight - sansSerif->height()) / 2, 1.f,
+                glm::vec3(1), false);
+        }
+    }
+}
+
 void scene::render(const std::shared_ptr<DataModel>& root) {
     internal::renderContext->clear({ 0.1, 0.1, 0.1, 1 });
 
     renderSkybox(root);
     internal::renderParts(root);
+    renderMessages(root);
 }
 
 void scene::setViewport(int width, int height) {

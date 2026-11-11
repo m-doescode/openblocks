@@ -39,7 +39,7 @@ public:
 
 private:
     FontRenderer* renderer;
-    unsigned int height;
+    unsigned int _height;
     Character characters[128];
     Character strokeCharacters[128];
     GLuint fontTexture, fontTextureStroked;
@@ -53,6 +53,8 @@ public:
                   glm::vec3 color = { 1, 1, 1 }, bool drawStroke = false);
 
     float calcTextWidth(std::string text, float scale = 1.f, bool stroke = false);
+
+    unsigned int height();
 };
 
 } // namespace graphics::gl
