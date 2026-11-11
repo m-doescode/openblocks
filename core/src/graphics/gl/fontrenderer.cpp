@@ -29,8 +29,6 @@ using namespace graphics::gl;
 //      => Adding onto this, having a quick and easy way to automatically
 //          create font faces as needed directly from the font object would
 //          be nice
-// Don't render each character one by one, use a vertex array and VBO just like
-//  in atlastextrenderer
 
 FontRenderer::FontRenderer(RenderContext& renderContext)
     : renderContext(&renderContext) {
@@ -104,13 +102,20 @@ static GLuint setUpFontTexture(int width, int height) {
     GLuint texture;
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D_ARRAY, texture);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
+    // glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_RED, width, height, 128, 0,
+    // GL_RED, GL_UNSIGNED_BYTE, NULL);
+
+    // Clear the texture to avoid artifacting when scaling up
+    GLuint* buf = new GLuint[width * height * 128]{ 0 };
     glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_RED, width, height, 128, 0, GL_RED,
-                 GL_UNSIGNED_BYTE, NULL);
+                 GL_UNSIGNED_BYTE, buf);
+    delete[] buf;
+
     return texture;
 }
 
@@ -121,7 +126,7 @@ static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
     if (glyph_bitmap->bitmap.width == 0 || glyph_bitmap->bitmap.rows == 0)
         return;
 
-        //TODO:
+    // TODO:
     Font::Character character;
     glBindTexture(GL_TEXTURE_2D_ARRAY, fontTexture);
     glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, c, glyph_bitmap->bitmap.width,
@@ -259,7 +264,7 @@ void Font::drawText(std::string text, float x, float y, float scale,
         // now advance cursors for next glyph (note that advance is number of
         // 1/64 pixels)
         x += (ch.advance >> 6) *
-                scale; // bitshift by 6 to get value in pixels (2^6 = 64)
+             scale; // bitshift by 6 to get value in pixels (2^6 = 64)
     }
 
     glBindBuffer(GL_ARRAY_BUFFER, renderer->characterBuffer);
@@ -278,7 +283,7 @@ void Font::drawText(std::string text, float x, float y, float scale,
     // render glyph texture over quad
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D_ARRAY,
-                    !drawStroke ? fontTexture : fontTextureStroked);
+                  !drawStroke ? fontTexture : fontTextureStroked);
 
     glUseProgram(renderer->fontShader->shaderProgram);
     renderer->fontShader->applyUniforms({
