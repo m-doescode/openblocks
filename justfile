@@ -1,3 +1,5 @@
+VALGRIND_FLAGS := "--leak-check=full --show-leak-kinds=all --track-origins=yes --verbose --log-file=val-out.txt"
+
 help:
     just -l
 
@@ -24,11 +26,17 @@ client: build
 client-dbg: build
     gdb -q ./build/client/openblocks-client
 
+client-val: build
+    valgrind {{VALGRIND_FLAGS}} ./build/client/openblocks-client
+
 editor: build
     ./build/editor/openblocks-editor
 
 editor-dbg: build
     gdb -q ./build/editor/openblocks-editor
+
+editor-val: build
+    valgrind {{VALGRIND_FLAGS}} ./build/editor/openblocks-editor
     
 test: build
     ctest --test-dir=build --output-on-failure

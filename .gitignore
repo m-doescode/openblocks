@@ -18,3 +18,6 @@
 
 # Excluded assets
 /assets/excluded
+
+# Misc
+/valgrind-logs/
