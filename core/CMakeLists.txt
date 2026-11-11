@@ -40,6 +40,7 @@ target_sources(openblocks-core PRIVATE
     src/graphics/gl/atlastextrenderer.cpp
     src/graphics/gl/cubemaptexture.cpp
     src/graphics/gl/drawpass.cpp
+    src/graphics/gl/fontrenderer.cpp
     src/graphics/gl/mesh.cpp
     src/graphics/gl/rendercontext.cpp
     src/graphics/gl/shaderprogram.cpp

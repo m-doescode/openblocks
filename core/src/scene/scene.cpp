@@ -4,9 +4,9 @@
 #include <glm/glm.hpp>
 
 #include "defaultmesh.h"
-#include "graphics/gl/atlastextrenderer.h"
 #include "graphics/gl/cubemaptexture.h"
 #include "graphics/gl/drawpass.h"
+#include "graphics/gl/fontrenderer.h"
 #include "graphics/gl/rendercontext.h"
 #include "graphics/gl/renderoptions.h"
 #include "graphics/gl/shaderprogram.h"
@@ -20,10 +20,14 @@
 // For now
 using namespace graphics::gl;
 
+// TODO: Should these really be shared_ptrs, considering we
+// deallocate them manually?
 std::optional<RenderContext> scene::internal::renderContext;
 static std::shared_ptr<DrawPass> skyboxDrawPass;
 static std::shared_ptr<ShaderProgram> skyboxShader;
 std::shared_ptr<CubeMapTexture> scene::internal::skyboxTexture;
+static std::shared_ptr<FontRenderer> fontRenderer;
+static std::shared_ptr<Font> font;
 
 void scene::setup(int width, int height) {
     internal::renderContext = std::make_optional<RenderContext>();
@@ -47,9 +51,15 @@ void scene::setup(int width, int height) {
 
     skyboxDrawPass = std::make_shared<DrawPass>();
     skyboxDrawPass->setMesh(*internal::cubeMesh);
+
+    fontRenderer = std::make_shared<FontRenderer>(*internal::renderContext);
+    font = std::make_shared<Font>(*fontRenderer, "assets/font/LiberationSans-Regular.ttf");
 }
 
 void scene::finish() {
+    font = {};
+    fontRenderer = {};
+
     skyboxDrawPass = {};
     internal::skyboxTexture = {};
     skyboxShader = {};
