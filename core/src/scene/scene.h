@@ -6,7 +6,6 @@
 #include <glm/glm.hpp>
 
 #include "graphics/gl/rendercontext.h"
-#include "util/vec2.h"
 
 class DataModel;
 
@@ -28,6 +27,6 @@ void setViewport(int width, int height);
 void setShowDebugStats(bool shown);
 
 // Immediate draw calls
-void drawRect(util::vec2i pos, util::vec2i size, glm::vec4 fill,
+void drawRect(glm::ivec2 pos, glm::ivec2 size, glm::vec4 fill,
               glm::vec4 outline = {}, int outlineThickness = 1);
 } // namespace scene

@@ -41,7 +41,7 @@ void scene::internal::finish2D() {
         _X1, _Y1, _Z,
 // clang-format on
 
-void scene::drawRect(util::vec2i pos, util::vec2i size, glm::vec4 fill,
+void scene::drawRect(glm::ivec2 pos, glm::ivec2 size, glm::vec4 fill,
                      glm::vec4 outline, int outlineThickness) {
     // Multiply color
     outline = { glm::vec3(outline) * outline.a, outline.a };
