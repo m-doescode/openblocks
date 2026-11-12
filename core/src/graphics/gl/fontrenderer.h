@@ -11,8 +11,6 @@
 
 namespace graphics::gl {
 
-class FontFace;
-
 // TTF font renderer
 class FontRenderer {
     RenderContext* renderContext;
@@ -26,7 +24,8 @@ public:
     ~FontRenderer();
     FontRenderer& operator=(const FontRenderer&) = delete;
 
-    friend FontFace;
+    friend class FontFace;
+    friend class Font;
 };
 
 struct FontSpecs {
@@ -36,13 +35,11 @@ struct FontSpecs {
     bool operator<(const FontSpecs&) const;
 };
 
-class FontFace;
-
 // Wrapper to make font faces easier to use
 class Font {
     FontRenderer* renderer;
-    std::string fontFile;
-    std::map<FontSpecs, FontFace> fontFaces;
+    std::string fontPath;
+    std::map<FontSpecs, class FontFace> fontFaces;
 
 public:
     Font(FontRenderer&, std::string fontFile);
@@ -80,7 +77,7 @@ private:
     GLuint fontTexture;
 
 public:
-    FontFace(FontRenderer&, std::string fontFile, float height, bool stroke);
+    FontFace(FontRenderer&, std::string fontPath, float height, bool stroke);
     ~FontFace();
     FontFace& operator=(const FontFace&) = delete;
 

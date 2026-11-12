@@ -152,9 +152,13 @@ void scene::render(const std::shared_ptr<DataModel>& root) {
     internal::renderParts(root);
     renderMessages(root);
 
-    if (i < 200.f) {
-        i += 0.1;
-    }
+    // if (i < 200.f) {
+    //     i += 0.1;
+    // }
+
+    // if (i > 0) {
+        i -= 0.1;
+    // }
 
     sansSerif->drawText("Hi!", 20, i, i, {0,0,0}, true);
     sansSerif->drawText("Hi!", 20, i, i);

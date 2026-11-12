@@ -108,17 +108,19 @@ bool FontSpecs::operator<(const FontSpecs& other) const {
 ////////////////////////////////////////////////////////////////////////
 
 Font::Font(FontRenderer& fontRenderer, std::string fontFile)
-    : renderer(&fontRenderer), fontFile(fontFile) {}
+    : renderer(&fontRenderer), fontPath(asset::resolvePath(fontFile)) {}
 
 Font::~Font() {}
 
 FontFace& Font::getFontFace(float nearestHeight, bool stroke) {
-    int height = (int)nearestHeight / 2 * 2;
+    int height = (int)nearestHeight / 8 * 8;
     // Cap the height to prevent loading the font too big
-    height = std::min(height, 100);
+    // Also prevent sizes < 8 from being flattened to 0
+    height = std::clamp(height, 8, 100);
+
     FontSpecs specs = { (float)height, stroke };
     auto result =
-        fontFaces.try_emplace(specs, *renderer, fontFile, height, stroke);
+        fontFaces.try_emplace(specs, *renderer, fontPath, height, stroke);
     return result.first->second;
 }
 
@@ -230,16 +232,16 @@ static void loadFontTextures(FT_Library& freetype, FT_Face& face,
     if (stroke) FT_Stroker_Done(stroker);
 }
 
-FontFace::FontFace(FontRenderer& renderer, std::string fontFile, float height,
+FontFace::FontFace(FontRenderer& renderer, std::string fontPath, float height,
                    bool stroke)
     : renderer(&renderer) {
-        Logger::debug("Created font face");
-    std::string fontPath = asset::resolvePath(fontFile);
+
+    Logger::debug("Created font for size: {}", height);
 
     FT_Face face;
     if (FT_Error err =
             FT_New_Face(renderer.freetype, fontPath.c_str(), 0, &face)) {
-        Logger::fatalError("Failed to create font '{}': [{}]", fontFile, err);
+        Logger::fatalError("Failed to create font '{}': [{}]", fontPath, err);
         panic();
     }
 
@@ -257,7 +259,7 @@ FontFace::FontFace(FontRenderer& renderer, std::string fontFile, float height,
     }
 
     // Add glyphs into the textures
-    loadFontTextures(renderer.freetype, face, characters, fontTexture, fontFile,
+    loadFontTextures(renderer.freetype, face, characters, fontTexture, fontPath,
                      stroke);
 
     FT_Done_Face(face);
