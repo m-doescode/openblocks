@@ -116,7 +116,7 @@ static void renderMessages(const std::shared_ptr<DataModel>& root) {
         auto message = std::dynamic_pointer_cast<Message>(inst);
         if (!message) continue;
 
-        float textWidth = sansSerif->calcTextWidth(message->text);
+        float textWidth = sansSerif->calcTextWidth(message->text, textSize);
 
         // Render hint
         if (message->GetType() == Hint::Type()) {
@@ -129,7 +129,7 @@ static void renderMessages(const std::shared_ptr<DataModel>& root) {
             if (message->text == "") continue;
 
             float strokedTextWidth =
-                sansSerif->calcTextWidth(message->text, true);
+                sansSerif->calcTextWidth(message->text, textSize, true);
             scene::drawRect({ 0, 0 }, { viewportWidth, viewportHeight },
                             glm::vec4(0.5, 0.5, 0.5, 0.5));
             sansSerif->drawText(
@@ -156,8 +156,8 @@ void scene::render(const std::shared_ptr<DataModel>& root) {
         i += 0.1;
     }
 
-    sansSerif->drawText("Hi!", 0, i, i, {0,0,0}, true);
-    sansSerif->drawText("Hi!", 0, i, i);
+    sansSerif->drawText("Hi!", 20, i, i, {0,0,0}, true);
+    sansSerif->drawText("Hi!", 20, i, i);
 }
 
 void scene::setViewport(int width, int height) {
