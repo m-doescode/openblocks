@@ -132,14 +132,14 @@ static void renderMessages(const std::shared_ptr<DataModel>& root) {
                 sansSerif->calcTextWidth(message->text, textSize, true);
             scene::drawRect({ 0, 0 }, { viewportWidth, viewportHeight },
                             glm::vec4(0.5, 0.5, 0.5, 0.5));
-            sansSerif->drawText(
-                message->text, ((float)viewportWidth - textWidth) / 2,
-                ((float)viewportHeight - textSize) / 2, textSize,
-                glm::vec3(0), true);
-            sansSerif->drawText(
-                message->text, ((float)viewportWidth - strokedTextWidth) / 2,
-                ((float)viewportHeight - textSize) / 2, textSize,
-                glm::vec3(1), false);
+            sansSerif->drawText(message->text,
+                                ((float)viewportWidth - textWidth) / 2,
+                                ((float)viewportHeight - textSize) / 2,
+                                textSize, glm::vec3(0), true);
+            sansSerif->drawText(message->text,
+                                ((float)viewportWidth - strokedTextWidth) / 2,
+                                ((float)viewportHeight - textSize) / 2,
+                                textSize, glm::vec3(1), false);
         }
     }
 }
@@ -152,16 +152,19 @@ void scene::render(const std::shared_ptr<DataModel>& root) {
     internal::renderParts(root);
     renderMessages(root);
 
-    // if (i < 200.f) {
-    //     i += 0.1;
-    // }
+    if (i < 200.f) {
+        i += 0.1;
+    }
 
     // if (i > 0) {
-        i -= 0.1;
+    // i -= 0.1;
     // }
 
-    sansSerif->drawText("Hi!", 20, i, i, {0,0,0}, true);
-    sansSerif->drawText("Hi!", 20, i, i);
+    sansSerif->drawText("Hi!", 0, 0, i, { 0, 0, 0 }, true);
+    sansSerif->drawText("Hi!", 0, 0, i);
+
+    // sansSerif->drawText(std::format("Size: {}", i), 0,
+    //                     internal::renderContext->viewport().y - 16, 16);
 }
 
 void scene::setViewport(int width, int height) {

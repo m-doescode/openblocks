@@ -285,9 +285,12 @@ void FontFace::drawText(std::string text, float x, float y, float scale,
     for (auto [i, c] : util::enumerated(text)) {
         Character& ch = characters[c];
 
+        // (ch.size.y - ch.bearing.y) gets us the "margin", which allows
+        // us to nicely align our stroked text
+
         float xpos = x + ch.bearing.x * scale;
-        float ypos = viewportHeight - y - this->_height -
-                     (ch.size.y - ch.bearing.y) * scale;
+        float ypos = viewportHeight - y -
+                     (this->_height + (ch.size.y - ch.bearing.y)) * scale;
 
         float w = ch.size.x * scale;
         float h = ch.size.y * scale;
