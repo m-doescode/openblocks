@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <string>
 
 #include <freetype/freetype.h>
@@ -10,7 +11,7 @@
 
 namespace graphics::gl {
 
-class Font;
+class FontFace;
 
 // TTF font renderer
 class FontRenderer {
@@ -25,10 +26,45 @@ public:
     ~FontRenderer();
     FontRenderer& operator=(const FontRenderer&) = delete;
 
-    friend Font;
+    friend FontFace;
 };
 
+struct FontSpecs {
+    float height;
+    bool stroke;
+
+    bool operator<(const FontSpecs&) const;
+};
+
+class FontFace;
+
+// Wrapper to make font faces easier to use
 class Font {
+    FontRenderer* renderer;
+    std::string fontFile;
+    std::map<FontSpecs, FontFace> fontFaces;
+
+public:
+    Font(FontRenderer&, std::string fontFile);
+    ~Font();
+    Font& operator=(const Font&) = delete;
+
+    // Gets an existing font face or creates a new one
+    // font faces are not destroyed until the font itself is
+    // Note that the height of the font face is not guaranteed
+    // to match nearestHeight, you should divide by the returned height
+    // appropriately
+    FontFace& getFontFace(float nearestHeight, bool stroke);
+
+    void drawText(std::string text, float x, float y, float height = 16.f,
+                  glm::vec3 color = { 1, 1, 1 }, bool drawStroke = false);
+
+    float calcTextWidth(std::string text, float height = 16.f,
+                        bool stroke = false);
+};
+
+// Encompasses a single font face (height + stroke)
+class FontFace {
 public:
     struct Character {
         glm::ivec2 size;      // Size of glyph
@@ -41,18 +77,17 @@ private:
     FontRenderer* renderer;
     unsigned int _height;
     Character characters[128];
-    Character strokeCharacters[128];
-    GLuint fontTexture, fontTextureStroked;
+    GLuint fontTexture;
 
 public:
-    Font(FontRenderer&, std::string fontFile);
-    ~Font();
-    Font& operator=(const Font&) = delete;
+    FontFace(FontRenderer&, std::string fontFile, float height, bool stroke);
+    ~FontFace();
+    FontFace& operator=(const FontFace&) = delete;
 
     void drawText(std::string text, float x, float y, float scale = 1.f,
-                  glm::vec3 color = { 1, 1, 1 }, bool drawStroke = false);
+                  glm::vec3 color = { 1, 1, 1 });
 
-    float calcTextWidth(std::string text, float scale = 1.f, bool stroke = false);
+    float calcTextWidth(std::string text, float scale = 1.f);
 
     unsigned int height();
 };

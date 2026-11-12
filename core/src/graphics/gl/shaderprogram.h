@@ -12,7 +12,7 @@ namespace graphics::gl {
 
 class DrawPass;
 class AtlasTextRenderer;
-class Font;
+class FontFace;
 
 class ShaderProgram : public util::nocopy {
     GLuint shaderProgram;
@@ -32,7 +32,7 @@ public:
 
     friend DrawPass;
     friend AtlasTextRenderer;
-    friend Font;
+    friend FontFace;
 };
 
 } // namespace graphics::gl

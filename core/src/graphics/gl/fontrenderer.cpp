@@ -98,6 +98,43 @@ FontRenderer::~FontRenderer() {
     glDeleteVertexArrays(1, &vertexArray);
 }
 
+////////////////////////////////////////////////////////////////////////
+
+bool FontSpecs::operator<(const FontSpecs& other) const {
+    return stroke < other.stroke ||
+           (stroke == other.stroke && height < other.height);
+}
+
+////////////////////////////////////////////////////////////////////////
+
+Font::Font(FontRenderer& fontRenderer, std::string fontFile)
+    : renderer(&fontRenderer), fontFile(fontFile) {}
+
+Font::~Font() {}
+
+FontFace& Font::getFontFace(float nearestHeight, bool stroke) {
+    int height = (int)nearestHeight / 2 * 2;
+    // Cap the height to prevent loading the font too big
+    height = std::min(height, 100);
+    FontSpecs specs = { (float)height, stroke };
+    auto result =
+        fontFaces.try_emplace(specs, *renderer, fontFile, height, stroke);
+    return result.first->second;
+}
+
+void Font::drawText(std::string text, float x, float y, float height,
+                    glm::vec3 color, bool drawStroke) {
+    FontFace& face = getFontFace(height, drawStroke);
+    face.drawText(text, x, y, height / face.height(), color);
+}
+
+float Font::calcTextWidth(std::string text, float height, bool stroke) {
+    FontFace& face = getFontFace(height, stroke);
+    return face.calcTextWidth(text, height / face.height());
+}
+
+////////////////////////////////////////////////////////////////////////
+
 static GLuint setUpFontTexture(int width, int height) {
     GLuint texture;
     glGenTextures(1, &texture);
@@ -120,11 +157,11 @@ static GLuint setUpFontTexture(int width, int height) {
 }
 
 static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
-                            Font::Character (&characters)[128],
+                            FontFace::Character (&characters)[128],
                             FT_BitmapGlyph& glyph_bitmap, int pad) {
 
     // TODO:
-    Font::Character character;
+    FontFace::Character character;
     glBindTexture(GL_TEXTURE_2D_ARRAY, fontTexture);
     glad_glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, c,
                          glyph_bitmap->bitmap.width, glyph_bitmap->bitmap.rows,
@@ -150,14 +187,15 @@ static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
 }
 
 static void loadFontTextures(FT_Library& freetype, FT_Face& face,
-                             Font::Character (&characters)[128],
-                             Font::Character (&strokeCharacters)[128],
-                             GLuint fontTexture, GLuint fontTextureStroked,
-                             std::string fontFile) {
+                             FontFace::Character (&characters)[128],
+                             GLuint fontTexture, std::string fontFile,
+                             bool stroke) {
     FT_Stroker stroker;
-    FT_Stroker_New(freetype, &stroker);
-    FT_Stroker_Set(stroker, 2 * 64, FT_STROKER_LINECAP_ROUND,
-                   FT_STROKER_LINEJOIN_ROUND, 0);
+    if (stroke) {
+        FT_Stroker_New(freetype, &stroker);
+        FT_Stroker_Set(stroker, 2 * 64, FT_STROKER_LINECAP_ROUND,
+                       FT_STROKER_LINEJOIN_ROUND, 0);
+    }
 
     // Load each glyph
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -172,33 +210,30 @@ static void loadFontTextures(FT_Library& freetype, FT_Face& face,
         FT_Glyph glyph;
         FT_BitmapGlyph glyph_bitmap;
 
-        // Render base
         FT_Get_Glyph(face->glyph, &glyph);
+        if (stroke) {
+            // Render stroked
+            // https://stackoverflow.com/a/28078293/16255372
+            FT_Glyph_StrokeBorder(&glyph, stroker, false, true);
+        }
         FT_Glyph_To_Bitmap(&glyph, FT_RENDER_MODE_NORMAL, nullptr, true);
-        glyph_bitmap = (FT_BitmapGlyph)glyph;
+        glyph_bitmap = reinterpret_cast<FT_BitmapGlyph>(glyph);
 
-        loadCharTexture(face, c, fontTexture, characters, glyph_bitmap, 0);
+        loadCharTexture(face, c, fontTexture, characters, glyph_bitmap,
+                        stroke ? 10 : 0);
         FT_Done_Glyph(glyph);
 
         // Not necessary to call Bitmap_Done because the bitmap is owned by the
         // glyph
-
-        // Render stroked
-        // https://stackoverflow.com/a/28078293/16255372
-        FT_Get_Glyph(face->glyph, &glyph);
-        FT_Glyph_StrokeBorder(&glyph, stroker, false, true);
-        FT_Glyph_To_Bitmap(&glyph, FT_RENDER_MODE_NORMAL, nullptr, true);
-        glyph_bitmap = reinterpret_cast<FT_BitmapGlyph>(glyph);
-
-        loadCharTexture(face, c, fontTextureStroked, strokeCharacters,
-                        glyph_bitmap, 10);
-        FT_Done_Glyph(glyph);
     }
 
-    FT_Stroker_Done(stroker);
+    if (stroke) FT_Stroker_Done(stroker);
 }
 
-Font::Font(FontRenderer& renderer, std::string fontFile) : renderer(&renderer) {
+FontFace::FontFace(FontRenderer& renderer, std::string fontFile, float height,
+                   bool stroke)
+    : renderer(&renderer) {
+        Logger::debug("Created font face");
     std::string fontPath = asset::resolvePath(fontFile);
 
     FT_Face face;
@@ -208,29 +243,30 @@ Font::Font(FontRenderer& renderer, std::string fontFile) : renderer(&renderer) {
         panic();
     }
 
-    FT_Set_Pixel_Sizes(face, 0, 16);
+    FT_Set_Pixel_Sizes(face, 0, height);
     this->_height = face->size->metrics.y_ppem;
 
-    fontTexture = setUpFontTexture(face->size->metrics.x_ppem,
-                                   face->size->metrics.y_ppem);
-    // TODO: Figure out how to actually get the "plus-stroke" size
-    fontTextureStroked = setUpFontTexture(face->size->metrics.x_ppem + 10,
-                                          face->size->metrics.y_ppem + 10);
+    if (stroke) {
+        // TODO: Figure out how to actually get the "plus-stroke" size
+        fontTexture = setUpFontTexture(face->size->metrics.x_ppem + 10,
+                                       face->size->metrics.y_ppem + 10);
+    } else {
+
+        fontTexture = setUpFontTexture(face->size->metrics.x_ppem,
+                                       face->size->metrics.y_ppem);
+    }
 
     // Add glyphs into the textures
-    loadFontTextures(renderer.freetype, face, characters, strokeCharacters,
-                     fontTexture, fontTextureStroked, fontFile);
+    loadFontTextures(renderer.freetype, face, characters, fontTexture, fontFile,
+                     stroke);
 
     FT_Done_Face(face);
 }
 
-Font::~Font() {
-    glDeleteTextures(1, &fontTexture);
-    glDeleteTextures(1, &fontTextureStroked);
-}
+FontFace::~FontFace() { glDeleteTextures(1, &fontTexture); }
 
-void Font::drawText(std::string text, float x, float y, float scale,
-                    glm::vec3 color, bool drawStroke) {
+void FontFace::drawText(std::string text, float x, float y, float scale,
+                        glm::vec3 color) {
     // activate corresponding render state
     glDisable(GL_CULL_FACE);
     glDisable(GL_DEPTH_TEST);
@@ -245,7 +281,7 @@ void Font::drawText(std::string text, float x, float y, float scale,
     float* characterVerts = new float[7 * text.length()];
 
     for (auto [i, c] : util::enumerated(text)) {
-        Character& ch = !drawStroke ? characters[c] : strokeCharacters[c];
+        Character& ch = characters[c];
 
         float xpos = x + ch.bearing.x * scale;
         float ypos = viewportHeight - y - this->_height -
@@ -290,8 +326,7 @@ void Font::drawText(std::string text, float x, float y, float scale,
 
     // render glyph texture over quad
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D_ARRAY,
-                  !drawStroke ? fontTexture : fontTextureStroked);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, fontTexture);
 
     glUseProgram(renderer->fontShader->shaderProgram);
     renderer->fontShader->applyUniforms({
@@ -304,12 +339,12 @@ void Font::drawText(std::string text, float x, float y, float scale,
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-float Font::calcTextWidth(std::string text, float scale, bool stroke) {
+float FontFace::calcTextWidth(std::string text, float scale) {
     float x = 0;
     // iterate through all characters
     for (size_t i = 0; i < text.size(); i++) {
         unsigned char c = text[i];
-        Character ch = stroke ? this->strokeCharacters[c] : this->characters[c];
+        Character ch = this->characters[c];
 
         x += (ch.advance >> 6) * scale;
     }
@@ -317,4 +352,4 @@ float Font::calcTextWidth(std::string text, float scale, bool stroke) {
     return x;
 }
 
-unsigned int Font::height() { return _height; }
+unsigned int FontFace::height() { return _height; }

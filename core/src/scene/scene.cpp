@@ -110,6 +110,8 @@ static void renderMessages(const std::shared_ptr<DataModel>& root) {
     auto viewportWidth = scene::internal::renderContext->viewport().x,
          viewportHeight = scene::internal::renderContext->viewport().y;
 
+    float textSize = 16.f;
+
     for (auto& inst : workspace->GetDescendants()) {
         auto message = std::dynamic_pointer_cast<Message>(inst);
         if (!message) continue;
@@ -121,7 +123,7 @@ static void renderMessages(const std::shared_ptr<DataModel>& root) {
             scene::drawRect({ 0, 0 }, { viewportWidth, 20 },
                             glm::vec4(0, 0, 0, 1));
             sansSerif->drawText(message->text, (viewportWidth - textWidth) / 2,
-                                0);
+                                0, textSize);
         } else {
             // Don't draw if text is empty
             if (message->text == "") continue;
@@ -132,22 +134,30 @@ static void renderMessages(const std::shared_ptr<DataModel>& root) {
                             glm::vec4(0.5, 0.5, 0.5, 0.5));
             sansSerif->drawText(
                 message->text, ((float)viewportWidth - textWidth) / 2,
-                ((float)viewportHeight - sansSerif->height()) / 2, 1.f,
+                ((float)viewportHeight - textSize) / 2, textSize,
                 glm::vec3(0), true);
             sansSerif->drawText(
                 message->text, ((float)viewportWidth - strokedTextWidth) / 2,
-                ((float)viewportHeight - sansSerif->height()) / 2, 1.f,
+                ((float)viewportHeight - textSize) / 2, textSize,
                 glm::vec3(1), false);
         }
     }
 }
 
+float i = 16;
 void scene::render(const std::shared_ptr<DataModel>& root) {
     internal::renderContext->clear({ 0.1, 0.1, 0.1, 1 });
 
     renderSkybox(root);
     internal::renderParts(root);
     renderMessages(root);
+
+    if (i < 200.f) {
+        i += 0.1;
+    }
+
+    sansSerif->drawText("Hi!", 0, i, i, {0,0,0}, true);
+    sansSerif->drawText("Hi!", 0, i, i);
 }
 
 void scene::setViewport(int width, int height) {
