@@ -300,7 +300,7 @@ void FontFace::drawText(std::string text, float x, float y, float scale,
     for (auto [i, c] : util::enumerated(text)) {
         // Make sure glyph is loaded
         loadCharacterPage(c / 256);
-        Character& ch = characters[c];
+        Character& ch = characters[(unsigned char)c];
 
         // (ch.size.y - ch.bearing.y) gets us the "margin", which allows
         // us to nicely align our stroked text
