@@ -23,13 +23,6 @@
 
 using namespace graphics::gl;
 
-// TODO: Refactor this:
-// Split Font out into FontFace, which also specifies scale and stroke, because
-//  each configuration requires its own set of textures and loading
-//      => Adding onto this, having a quick and easy way to automatically
-//          create font faces as needed directly from the font object would
-//          be nice
-
 FontRenderer::FontRenderer(RenderContext& renderContext)
     : renderContext(&renderContext) {
     // TODO: Maybe store this in a common location?
@@ -137,40 +130,52 @@ float Font::calcTextWidth(std::string text, float height, bool stroke) {
 
 ////////////////////////////////////////////////////////////////////////
 
-static GLuint setUpFontTexture(int width, int height) {
-    GLuint texture;
-    glGenTextures(1, &texture);
-    glBindTexture(GL_TEXTURE_2D_ARRAY, texture);
+static GLuint reallocTexture(GLuint textureId, int width, int height,
+                             int oldDepth, int newDepth) {
+    GLuint newTexture;
+    glGenTextures(1, &newTexture);
+
+    glBindTexture(GL_TEXTURE_2D_ARRAY, newTexture);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    // glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_RED, width, height, 128, 0,
-    // GL_RED, GL_UNSIGNED_BYTE, NULL);
-
     // Clear the texture to avoid artifacting when scaling up
-    GLuint* buf = new GLuint[width * height * 128]{ 0 };
-    glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_RED, width, height, 128, 0, GL_RED,
-                 GL_UNSIGNED_BYTE, buf);
+    GLuint* buf = new GLuint[width * height * newDepth]{ 0 };
+    glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_RED, width, height, newDepth, 0,
+                 GL_RED, GL_UNSIGNED_BYTE, buf);
     delete[] buf;
 
-    return texture;
+    if (textureId != 0) {
+        // TODO: Copy old data using an FBO
+        // // Copy old data
+        // glBindBuffer(GL_READ_BUFFER, textureId);
+        // for (int i = 0; i < oldDepth; i++) {
+        //     glCopyTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, i, 0, 0, width,
+        //                         height);
+        // }
+
+        // Delete old texture
+        glDeleteTextures(1, &textureId);
+    }
+    return newTexture;
 }
 
-static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
-                            FontFace::Character (&characters)[128],
-                            FT_BitmapGlyph& glyph_bitmap, int pad) {
+static FontFace::Character
+loadCharTexture(FT_Face& face, unsigned long j, unsigned long index,
+                GLuint fontTexture, FT_BitmapGlyph& glyph_bitmap, int pad) {
 
-    // TODO:
     FontFace::Character character;
     glBindTexture(GL_TEXTURE_2D_ARRAY, fontTexture);
-    glad_glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, c,
+    glad_glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, index,
                          glyph_bitmap->bitmap.width, glyph_bitmap->bitmap.rows,
                          1, GL_RED, GL_UNSIGNED_BYTE,
                          glyph_bitmap->bitmap.buffer);
     if (glad_glGetError() != 0)
-        Logger::debug("Error loading glyph for {} ({})", c, (char)c);
+        Logger::debug("Error loading glyph for {} ({})", j, (char)j);
+
+    character.texIndex = index;
     character.size =
         glm::ivec2(glyph_bitmap->bitmap.width, glyph_bitmap->bitmap.rows);
 
@@ -185,27 +190,35 @@ static void loadCharTexture(FT_Face& face, int c, GLuint fontTexture,
     }
     character.bearing = glm::ivec2(glyph_bitmap->left, glyph_bitmap->top);
     character.advance = (unsigned int)face->glyph->advance.x;
-    characters[c] = character;
+    return character;
 }
 
-static void loadFontTextures(FT_Library& freetype, FT_Face& face,
-                             FontFace::Character (&characters)[128],
-                             GLuint fontTexture, std::string fontFile,
-                             bool stroke) {
+void FontFace::loadCharacterPage(size_t page) {
+    // Ignore if already loaded
+    if (characters.has_page(page)) return;
+
     FT_Stroker stroker;
     if (stroke) {
-        FT_Stroker_New(freetype, &stroker);
+        FT_Stroker_New(renderer->freetype, &stroker);
         FT_Stroker_Set(stroker, 2 * 64, FT_STROKER_LINECAP_ROUND,
                        FT_STROKER_LINEJOIN_ROUND, 0);
     }
 
+    // Expand texture to fit new page
+    fontTexture = reallocTexture(fontTexture, textureWidth, textureHeight,
+                                 textureLength, textureLength + 256);
+    textureLength += 256;
+
     // Load each glyph
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    for (unsigned char c = 0; c < 128; c++) {
+    for (unsigned long i = 0; i < 256; i++) {
+        unsigned long j = i + page * 256;
+        int index = lastTextureIndex++;
+
         // load character glyph
-        if (FT_Error err = FT_Load_Char(face, c, FT_LOAD_DEFAULT)) {
-            Logger::error("Failed to load glyph {} in font '{}': [{}]", c,
-                          fontFile, err);
+        if (FT_Error err = FT_Load_Char(face, j, FT_LOAD_DEFAULT)) {
+            Logger::error("Failed to load glyph {} in font '{}': [{}]", j,
+                          fontPath, err);
             continue;
         }
 
@@ -221,8 +234,9 @@ static void loadFontTextures(FT_Library& freetype, FT_Face& face,
         FT_Glyph_To_Bitmap(&glyph, FT_RENDER_MODE_NORMAL, nullptr, true);
         glyph_bitmap = reinterpret_cast<FT_BitmapGlyph>(glyph);
 
-        loadCharTexture(face, c, fontTexture, characters, glyph_bitmap,
-                        stroke ? 10 : 0);
+        Character ch = loadCharTexture(face, j, index, fontTexture,
+                                       glyph_bitmap, stroke ? 10 : 0);
+        characters[j] = ch;
         FT_Done_Glyph(glyph);
 
         // Not necessary to call Bitmap_Done because the bitmap is owned by the
@@ -234,11 +248,10 @@ static void loadFontTextures(FT_Library& freetype, FT_Face& face,
 
 FontFace::FontFace(FontRenderer& renderer, std::string fontPath, float height,
                    bool stroke)
-    : renderer(&renderer) {
+    : renderer(&renderer), fontPath(fontPath), stroke(stroke) {
 
     Logger::debug("Created font for size: {}", height);
 
-    FT_Face face;
     if (FT_Error err =
             FT_New_Face(renderer.freetype, fontPath.c_str(), 0, &face)) {
         Logger::fatalError("Failed to create font '{}': [{}]", fontPath, err);
@@ -250,22 +263,24 @@ FontFace::FontFace(FontRenderer& renderer, std::string fontPath, float height,
 
     if (stroke) {
         // TODO: Figure out how to actually get the "plus-stroke" size
-        fontTexture = setUpFontTexture(face->size->metrics.x_ppem + 10,
-                                       face->size->metrics.y_ppem + 10);
+        textureWidth = face->size->metrics.x_ppem + 10;
+        textureHeight = face->size->metrics.y_ppem + 10;
     } else {
-
-        fontTexture = setUpFontTexture(face->size->metrics.x_ppem,
-                                       face->size->metrics.y_ppem);
+        textureWidth = face->size->metrics.x_ppem;
+        textureHeight = face->size->metrics.y_ppem;
     }
 
-    // Add glyphs into the textures
-    loadFontTextures(renderer.freetype, face, characters, fontTexture, fontPath,
-                     stroke);
+    textureLength = 0;
+
+    // Pre-load first 256 characters, because they're pretty often used
+    loadCharacterPage(0);
+}
+
+FontFace::~FontFace() {
+    glDeleteTextures(1, &fontTexture);
 
     FT_Done_Face(face);
 }
-
-FontFace::~FontFace() { glDeleteTextures(1, &fontTexture); }
 
 void FontFace::drawText(std::string text, float x, float y, float scale,
                         glm::vec3 color) {
@@ -283,6 +298,8 @@ void FontFace::drawText(std::string text, float x, float y, float scale,
     float* characterVerts = new float[7 * text.length()];
 
     for (auto [i, c] : util::enumerated(text)) {
+        // Make sure glyph is loaded
+        loadCharacterPage(c / 256);
         Character& ch = characters[c];
 
         // (ch.size.y - ch.bearing.y) gets us the "margin", which allows
@@ -296,7 +313,7 @@ void FontFace::drawText(std::string text, float x, float y, float scale,
         float h = ch.size.y * scale;
 
         // aChar
-        characterVerts[i * 7 + 0] = (float)c;
+        characterVerts[i * 7 + 0] = (float)ch.texIndex;
 
         // aOff
         characterVerts[i * 7 + 1] = xpos;

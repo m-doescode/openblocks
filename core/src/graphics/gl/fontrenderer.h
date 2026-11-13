@@ -8,6 +8,7 @@
 
 #include "graphics/gl/rendercontext.h"
 #include "graphics/gl/shaderprogram.h"
+#include "util/paged_array.h"
 
 namespace graphics::gl {
 
@@ -64,17 +65,25 @@ public:
 class FontFace {
 public:
     struct Character {
-        glm::ivec2 size;      // Size of glyph
-        glm::vec2 texScale;   // Glyph size cmp. to 1em
-        glm::ivec2 bearing;   // Offset from baseline to left/top of glyph
-        unsigned int advance; // Offset to advance to next glyph
+        unsigned int texIndex; // Index in the texture array
+        glm::ivec2 size;       // Size of glyph
+        glm::vec2 texScale;    // Glyph size cmp. to 1em
+        glm::ivec2 bearing;    // Offset from baseline to left/top of glyph
+        unsigned int advance;  // Offset to advance to next glyph
     };
 
 private:
     FontRenderer* renderer;
     unsigned int _height;
-    Character characters[128];
+    FT_Face face;
+    util::paged_array<Character, 256, 4352> characters;
     GLuint fontTexture;
+    unsigned int lastTextureIndex = 0;
+    unsigned int textureWidth, textureHeight, textureLength;
+    std::string fontPath;
+    bool stroke;
+
+    void loadCharacterPage(size_t page);
 
 public:
     FontFace(FontRenderer&, std::string fontPath, float height, bool stroke);

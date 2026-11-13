@@ -144,7 +144,6 @@ static void renderMessages(const std::shared_ptr<DataModel>& root) {
     }
 }
 
-float i = 16;
 void scene::render(const std::shared_ptr<DataModel>& root) {
     internal::renderContext->clear({ 0.1, 0.1, 0.1, 1 });
 
@@ -152,19 +151,9 @@ void scene::render(const std::shared_ptr<DataModel>& root) {
     internal::renderParts(root);
     renderMessages(root);
 
-    if (i < 200.f) {
-        i += 0.1;
-    }
 
-    // if (i > 0) {
-    // i -= 0.1;
-    // }
-
-    sansSerif->drawText("Hi!", 0, 0, i, { 0, 0, 0 }, true);
-    sansSerif->drawText("Hi!", 0, 0, i);
-
-    // sansSerif->drawText(std::format("Size: {}", i), 0,
-    //                     internal::renderContext->viewport().y - 16, 16);
+    sansSerif->drawText("Hi!", 0, 0, 16, { 0, 0, 0 }, true);
+    sansSerif->drawText("Hi!", 0, 0, 16);
 }
 
 void scene::setViewport(int width, int height) {
