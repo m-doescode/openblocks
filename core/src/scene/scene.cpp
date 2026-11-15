@@ -17,6 +17,7 @@
 #include "objects/service/workspace.h"
 #include "scene.h"
 #include "scene/g2d.h"
+#include "scene/handles.h"
 #include "scene/part.h"
 
 // For now
@@ -37,6 +38,7 @@ void scene::setup(int width, int height) {
 
     internal::setupParts();
     internal::setup2D();
+    internal::setUpHandles();
 
     skyboxShader = std::make_shared<ShaderProgram>("assets/shaders/skybox.vs",
                                                    "assets/shaders/skybox.fs");
@@ -69,6 +71,7 @@ void scene::finish() {
 
     internal::finish2D();
     internal::finishParts();
+    internal::finishHandles();
 
     internal::renderContext = {};
 }
@@ -149,11 +152,8 @@ void scene::render(const std::shared_ptr<DataModel>& root) {
 
     renderSkybox(root);
     internal::renderParts(root);
+    internal::renderHandles(root);
     renderMessages(root);
-
-
-    sansSerif->drawText("Hi!", 0, 0, 16, { 0, 0, 0 }, true);
-    sansSerif->drawText("Hi!", 0, 0, 16);
 }
 
 void scene::setViewport(int width, int height) {

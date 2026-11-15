@@ -147,12 +147,7 @@ static void renderPart(std::shared_ptr<BasePart>& part,
     drawPass->render(*partMaterialShader, {
         { "projection", projection },
         { "view", view },
-        { "sunLight", graphics::DirLight{
-                    .direction = glm::vec3(-0.2f, -1.0f, -0.3f),
-                    .ambient = glm::vec3(0.2f, 0.2f, 0.2f),
-                    .diffuse = glm::vec3(0.5f, 0.5f, 0.5f),
-                    .specular = glm::vec3(1.0f, 1.0f, 1.0f),
-        } },
+        { "sunLight", sunLight },
         { "numPointLights", 0 },
         { "studs", 0 },
         { "skybox", 1 },

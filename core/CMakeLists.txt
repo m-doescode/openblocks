@@ -36,7 +36,7 @@ target_sources(openblocks-core PRIVATE
     src/serialization/xml.cpp
     src/frustum.cpp
     
-    # Rendering
+    # Graphics
     src/graphics/gl/atlastextrenderer.cpp
     src/graphics/gl/cubemaptexture.cpp
     src/graphics/gl/drawpass.cpp
@@ -46,8 +46,11 @@ target_sources(openblocks-core PRIVATE
     src/graphics/gl/shaderprogram.cpp
     src/graphics/gl/texture.cpp
     src/graphics/gl/texture3d.cpp
+
+    # Scene
     src/scene/defaultmesh.cpp
     src/scene/g2d.cpp
+    src/scene/handles.cpp
     src/scene/part.cpp
     src/scene/scene.cpp
 

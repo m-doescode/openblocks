@@ -29,4 +29,5 @@ void setShowDebugStats(bool shown);
 // Immediate draw calls
 void drawRect(glm::ivec2 pos, glm::ivec2 size, glm::vec4 fill,
               glm::vec4 outline = {}, int outlineThickness = 1);
+
 } // namespace scene
