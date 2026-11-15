@@ -20,6 +20,7 @@
 #include "scene/g2d.h"
 #include "scene/handles.h"
 #include "scene/part.h"
+#include "scene/selection.h"
 
 // For now
 using namespace graphics::gl;
@@ -42,6 +43,7 @@ void scene::setup(int width, int height) {
     internal::setupParts();
     internal::setup2D();
     internal::setUpHandles();
+    internal::setUpSelection();
 
     skyboxShader = std::make_shared<ShaderProgram>("assets/shaders/skybox.vs",
                                                    "assets/shaders/skybox.fs");
@@ -74,6 +76,7 @@ void scene::finish() {
     internal::finish2D();
     internal::finishParts();
     internal::finishHandles();
+    internal::finishSelection();
 
     renderContext = {};
 }
@@ -153,6 +156,7 @@ void scene::render(const std::shared_ptr<DataModel>& root) {
 
     renderSkybox(root);
     internal::renderParts(root);
+    internal::renderSelection(root);
     internal::renderHandles(root);
     renderMessages(root);
 }

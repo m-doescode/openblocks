@@ -34,15 +34,20 @@ void scene::internal::setUpHandles() {
     arcPass->setMesh(*arcMesh);
 }
 
-void scene::internal::finishHandles() { handlesShader = {}; }
+void scene::internal::finishHandles() {
+    handlesShader = {};
+    moveHandlesPass = {};
+    sizeHandlesPass = {};
+    arcPass = {};
+    arcMesh = {};
+}
 
 static void renderNormalHandles(const std::shared_ptr<DataModel>& root) {
     if (!editorToolHandles.active) return;
 
     auto workspace = root->GetService<Workspace>();
     auto camera = workspace->GetCamera();
-    auto assembly =
-        PartSelection::FromSelection(gDataModel->GetService<Selection>());
+    auto assembly = PartSelection::FromSelection(root->GetService<Selection>());
     if (assembly.size() == Vector3::ZERO) return;
 
     auto viewportWidth = renderContext->viewport().x,
@@ -88,8 +93,6 @@ static void renderNormalHandles(const std::shared_ptr<DataModel>& root) {
             { "view", view },
             { "sunLight", sunLight },
             { "numPointLights", 0 },
-            { "studs", 0 },
-            { "skybox", 1 },
             { "viewPos", viewPos },
 
             { "model", model },
@@ -131,8 +134,7 @@ static void renderRotationArcs(const std::shared_ptr<DataModel>& root) {
 
     auto workspace = root->GetService<Workspace>();
     auto camera = workspace->GetCamera();
-    auto assembly =
-        PartSelection::FromSelection(gDataModel->GetService<Selection>());
+    auto assembly = PartSelection::FromSelection(root->GetService<Selection>());
     if (assembly.size() == Vector3::ZERO) return; // No parts are selected
 
     auto viewportWidth = renderContext->viewport().x,
@@ -187,8 +189,6 @@ static void renderRotationArcs(const std::shared_ptr<DataModel>& root) {
             { "view", view },
             { "sunLight", sunLight, },
             { "numPointLights", 0 },
-            { "studs", 0 },
-            { "skybox", 1 },
             { "viewPos", viewPos },
 
             { "model", model },

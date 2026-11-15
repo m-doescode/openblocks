@@ -54,6 +54,7 @@ target_sources(openblocks-core PRIVATE
     src/scene/handles.cpp
     src/scene/part.cpp
     src/scene/scene.cpp
+    src/scene/selection.cpp
 
     # World
     src/objects/service/jointsservice.cpp
