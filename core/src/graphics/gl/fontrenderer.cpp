@@ -250,8 +250,6 @@ FontFace::FontFace(FontRenderer& renderer, std::string fontPath, float height,
                    bool stroke)
     : renderer(&renderer), fontPath(fontPath), stroke(stroke) {
 
-    Logger::debug("Created font for size: {}", height);
-
     if (FT_Error err =
             FT_New_Face(renderer.freetype, fontPath.c_str(), 0, &face)) {
         Logger::fatalError("Failed to create font '{}': [{}]", fontPath, err);

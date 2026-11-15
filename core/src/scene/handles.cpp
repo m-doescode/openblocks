@@ -1,13 +1,14 @@
 #include <memory>
 
 #include "common.h"
+#include "defaultmesh.h"
 #include "graphics/gl/drawpass.h"
 #include "graphics/gl/shaderprogram.h"
 #include "handles.h"
+#include "internal.h"
 #include "objects/service/selection.h"
 #include "partselection.h"
-#include "scene/defaultmesh.h"
-#include "scene/scene.h"
+#include "scene.h"
 
 using namespace graphics::gl;
 

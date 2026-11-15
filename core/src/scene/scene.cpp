@@ -10,6 +10,7 @@
 #include "graphics/gl/rendercontext.h"
 #include "graphics/gl/renderoptions.h"
 #include "graphics/gl/shaderprogram.h"
+#include "internal.h"
 #include "objects/base/instance.h"
 #include "objects/datamodel.h"
 #include "objects/hint.h"
@@ -22,6 +23,8 @@
 
 // For now
 using namespace graphics::gl;
+using scene::internal::renderContext;
+using scene::internal::skyboxTexture;
 
 // TODO: Should these really be shared_ptrs, considering we
 // deallocate them manually?
@@ -33,8 +36,8 @@ static std::shared_ptr<FontRenderer> fontRenderer;
 static std::shared_ptr<Font> sansSerif;
 
 void scene::setup(int width, int height) {
-    internal::renderContext = std::make_optional<RenderContext>();
-    internal::renderContext->setViewport({ width, height });
+    renderContext = std::make_optional<RenderContext>();
+    renderContext->setViewport({ width, height });
 
     internal::setupParts();
     internal::setup2D();
@@ -43,15 +46,14 @@ void scene::setup(int width, int height) {
     skyboxShader = std::make_shared<ShaderProgram>("assets/shaders/skybox.vs",
                                                    "assets/shaders/skybox.fs");
 
-    internal::skyboxTexture =
-        std::make_shared<CubeMapTexture>(std::array<std::string, 6>{
-            "assets/textures/skybox/null_plainsky512_lf.jpg",
-            "assets/textures/skybox/null_plainsky512_rt.jpg",
-            "assets/textures/skybox/null_plainsky512_up.jpg",
-            "assets/textures/skybox/null_plainsky512_dn.jpg",
-            "assets/textures/skybox/null_plainsky512_ft.jpg",
-            "assets/textures/skybox/null_plainsky512_bk.jpg",
-        });
+    skyboxTexture = std::make_shared<CubeMapTexture>(std::array<std::string, 6>{
+        "assets/textures/skybox/null_plainsky512_lf.jpg",
+        "assets/textures/skybox/null_plainsky512_rt.jpg",
+        "assets/textures/skybox/null_plainsky512_up.jpg",
+        "assets/textures/skybox/null_plainsky512_dn.jpg",
+        "assets/textures/skybox/null_plainsky512_ft.jpg",
+        "assets/textures/skybox/null_plainsky512_bk.jpg",
+    });
 
     skyboxDrawPass = std::make_shared<DrawPass>();
     skyboxDrawPass->setMesh(*internal::cubeMesh);
@@ -66,14 +68,14 @@ void scene::finish() {
     fontRenderer = {};
 
     skyboxDrawPass = {};
-    internal::skyboxTexture = {};
+    skyboxTexture = {};
     skyboxShader = {};
 
     internal::finish2D();
     internal::finishParts();
     internal::finishHandles();
 
-    internal::renderContext = {};
+    renderContext = {};
 }
 
 static void renderSkybox(const std::shared_ptr<DataModel>& root) {
@@ -81,8 +83,7 @@ static void renderSkybox(const std::shared_ptr<DataModel>& root) {
     auto camera = workspace->GetCamera();
 
     glm::mat4 projection = camera->GetCameraPerspective(
-        scene::internal::renderContext->viewport().x,
-        scene::internal::renderContext->viewport().y);
+        renderContext->viewport().x, renderContext->viewport().y);
     // Remove translation component of view, making us always at (0, 0, 0)
     glm::mat4 view = glm::mat3(camera->getCameraLookAt());
     auto viewPos = camera->cframe.Position();
@@ -110,8 +111,8 @@ static void renderSkybox(const std::shared_ptr<DataModel>& root) {
 static void renderMessages(const std::shared_ptr<DataModel>& root) {
     auto workspace = root->GetService<Workspace>();
 
-    auto viewportWidth = scene::internal::renderContext->viewport().x,
-         viewportHeight = scene::internal::renderContext->viewport().y;
+    auto viewportWidth = renderContext->viewport().x,
+         viewportHeight = renderContext->viewport().y;
 
     float textSize = 16.f;
 

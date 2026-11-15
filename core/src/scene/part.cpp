@@ -1,3 +1,4 @@
+#include "defaultmesh.h"
 #include "enum/surface.h"
 #include "graphics/gl/drawpass.h"
 #include "graphics/gl/mesh.h"
@@ -5,14 +6,14 @@
 #include "graphics/gl/texture3d.h"
 #include "graphics/gl/uniforms.h"
 #include "graphics/types/light.h"
+#include "internal.h"
 #include "objects/datamodel.h"
 #include "objects/part/basepart.h"
 #include "objects/part/part.h"
 #include "objects/part/wedgepart.h"
 #include "objects/service/workspace.h"
 #include "part.h"
-#include "scene/defaultmesh.h"
-#include "scene/scene.h"
+#include "scene.h"
 
 using namespace graphics::gl;
 

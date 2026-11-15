@@ -4,9 +4,11 @@
 #include "graphics/gl/drawpass.h"
 #include "graphics/gl/mesh.h"
 #include "graphics/gl/shaderprogram.h"
+#include "internal.h"
 #include "scene.h"
 
 using namespace graphics::gl;
+using scene::internal::renderContext;
 
 static std::shared_ptr<ShaderProgram> box2dShader;
 static std::shared_ptr<Mesh> box2dMesh;
@@ -18,8 +20,7 @@ static MeshDescription box2dDescription = {
 void scene::internal::setup2D() {
     box2dShader = std::make_shared<ShaderProgram>(
         "assets/shaders/generic2d.vs", "assets/shaders/generic2d.fs");
-    box2dMesh = std::make_shared<Mesh>(*internal::renderContext,
-                                       box2dDescription, true);
+    box2dMesh = std::make_shared<Mesh>(*renderContext, box2dDescription, true);
     box2dPass = std::make_shared<DrawPass>();
     box2dPass->setMesh(*box2dMesh);
 }
@@ -47,9 +48,8 @@ void scene::drawRect(glm::ivec2 pos, glm::ivec2 size, glm::vec4 fill,
     outline = { glm::vec3(outline) * outline.a, outline.a };
     fill = { glm::vec3(fill) * fill.a, fill.a };
 
-    glm::mat4 proj =
-        glm::ortho(0.f, internal::renderContext->viewport().x,
-                   internal::renderContext->viewport().y, 0.f, -1.f, 1.f);
+    glm::mat4 proj = glm::ortho(0.f, renderContext->viewport().x,
+                                renderContext->viewport().y, 0.f, -1.f, 1.f);
 
     float x0 = static_cast<float>(pos.x);
     float y0 = static_cast<float>(pos.y);
