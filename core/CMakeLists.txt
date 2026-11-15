@@ -35,6 +35,7 @@ target_sources(openblocks-core PRIVATE
     src/handles.cpp
     src/serialization/xml.cpp
     src/frustum.cpp
+    src/torus.cpp
     
     # Graphics
     src/graphics/gl/atlastextrenderer.cpp
