@@ -6,6 +6,7 @@ IncludeBlocks: Regroup
 NamespaceIndentation: Inner
 AllowShortIfStatementsOnASingleLine: WithoutElse
 Cpp11BracedListStyle: Block
+BreakTemplateDeclarations: Leave
 
 IncludeCategories:
     # Standard library headers
