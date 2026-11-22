@@ -219,8 +219,8 @@ void BasePart::onUpdated(std::string property, Value, Value) {
 void BasePart::onParamUpdated(std::string property, Value, Value) {
     // Send signal to joints to update themselves
     for (std::weak_ptr<JointInstance> joint : joints) {
-        if (joint.expired() || joint.lock()->_part0.expired() ||
-            joint.lock()->_part0.lock().get() != this)
+        if (joint.expired() || !joint.lock()->part0() ||
+            joint.lock()->part0().get() != this)
             continue;
 
         joint.lock()->OnPartParamsUpdated();
@@ -575,15 +575,15 @@ std::vector<std::shared_ptr<BasePart>> BasePart::GetConnectedParts() {
 
                 if (!joint->isValid()) continue;
 
-                if (!joint->_part0.expired()) {
-                    auto part = joint->_part0.lock();
+                if (joint->part0()) {
+                    auto part = joint->part0();
                     if (!exploredParts.contains(part)) {
                         nextToExplore.push_back(part);
                     }
                 }
 
-                if (!joint->_part1.expired()) {
-                    auto part = joint->_part1.lock();
+                if (joint->part1()) {
+                    auto part = joint->part1();
                     if (!exploredParts.contains(part)) {
                         nextToExplore.push_back(part);
                     }

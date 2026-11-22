@@ -39,6 +39,8 @@ protected:
 
     CFrame _c0;
     CFrame _c1;
+    std::weak_ptr<BasePart> _part0;
+    std::weak_ptr<BasePart> _part1;
 
 public:
     void Update(std::string = "", Value = {}, Value = {});
@@ -48,9 +50,6 @@ public:
     bool isValid();
     inline virtual bool isRigid() { return false; }
 
-    // TODO: (tgr) Make these private
-    std::weak_ptr<BasePart> _part0;
-    std::weak_ptr<BasePart> _part1;
 
     inline std::shared_ptr<BasePart> part0() { return _part0.lock(); }
     inline std::shared_ptr<BasePart> part1() { return _part1.lock(); }
@@ -70,5 +69,3 @@ public:
     JointInstance();
     ~JointInstance();
 };
-
-#undef DEF_PROP_PHYS
