@@ -47,42 +47,42 @@ void CharacterController::InitService() {
 }
 
 void CharacterController::GameTick() {
-    auto assembly = characterAssembly();
-    if (!assembly) return;
+    // auto assembly = characterAssembly();
+    // if (!assembly) return;
 
-    Vector3 moveByTick;
+    // Vector3 moveByTick;
 
-    if (gWorkspace()->currentCamera.expired()) return;
-    auto camera = gWorkspace()->currentCamera.lock();
+    // if (gWorkspace()->currentCamera.expired()) return;
+    // auto camera = gWorkspace()->currentCamera.lock();
 
-    Vector3 yMotion = assembly->characterVelocity() * Vector3(0, 1, 0);
+    // Vector3 yMotion = assembly->characterVelocity() * Vector3(0, 1, 0);
 
-    // Jumping
-    if (jumping && assembly->characterOnGround()) yMotion += Vector3(0, 50, 0);
+    // // Jumping
+    // if (jumping && assembly->characterOnGround()) yMotion += Vector3(0, 50, 0);
 
-    Vector3 groundMotion = assembly->characterGroundVelocity();
+    // Vector3 groundMotion = assembly->characterGroundVelocity();
 
-    Vector3 zDirection =
-                assembly->cframe().Inverse() *
-                (camera->cframe.LookVector() * Vector3(1, 0, 1)).Unit();
-    Vector3 xDirection =
-                assembly->cframe().Inverse() *
-                (camera->cframe.RightVector() * Vector3(1, 0, 1)).Unit();
+    // Vector3 zDirection =
+    //             assembly->cframe().Inverse() *
+    //             (camera->cframe.LookVector() * Vector3(1, 0, 1)).Unit();
+    // Vector3 xDirection =
+    //             assembly->cframe().Inverse() *
+    //             (camera->cframe.RightVector() * Vector3(1, 0, 1)).Unit();
 
-    auto direction = (zDirection * zMotion + xDirection * xMotion);
-    if (direction.Magnitude() > 0.0001) direction = direction.Unit();
+    // auto direction = (zDirection * zMotion + xDirection * xMotion);
+    // if (direction.Magnitude() > 0.0001) direction = direction.Unit();
 
-    assembly->setCharacterVelocity(groundMotion + yMotion +
-                                   direction * humanoid()->walkSpeed);
+    // assembly->setCharacterVelocity(groundMotion + yMotion +
+    //                                direction * humanoid()->walkSpeed);
 
-    if (std::abs(zMotion) > 0.0001 || std::abs(xMotion) > 0.0001) {
-        // Lerp rotation toward direction
-        Vector3 currentDirection = assembly->characterRotation().LookVector();
-        Vector3 targetDirection =
-                    (zDirection * zMotion + xDirection * xMotion).Unit();
-        Vector3 lerped = currentDirection.Lerp(targetDirection, 0.5f);
-        assembly->setCharacterRotation(CFrame({}, lerped, Vector3(0, 1, 0)));
-    }
+    // if (std::abs(zMotion) > 0.0001 || std::abs(xMotion) > 0.0001) {
+    //     // Lerp rotation toward direction
+    //     Vector3 currentDirection = assembly->characterRotation().LookVector();
+    //     Vector3 targetDirection =
+    //                 (zDirection * zMotion + xDirection * xMotion).Unit();
+    //     Vector3 lerped = currentDirection.Lerp(targetDirection, 0.5f);
+    //     assembly->setCharacterRotation(CFrame({}, lerped, Vector3(0, 1, 0)));
+    // }
 
     // Is this slow?
     // assembly->setKeepUpright(true);

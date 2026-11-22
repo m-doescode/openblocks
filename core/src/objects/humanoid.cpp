@@ -15,6 +15,6 @@ void Humanoid::OnParentUpdated(nullable std::shared_ptr<Instance> oldParent,
         auto torso = newParent->FindFirstChild("Torso");
         if (!torso->IsA<BasePart>()) return;
         auto assembly = torso->CastTo<BasePart>().expect()->physicsAssembly();
-        if (assembly) assembly->rebuild();
+        // if (assembly) assembly->rebuild();
     }
 }

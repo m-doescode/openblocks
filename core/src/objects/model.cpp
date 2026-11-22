@@ -50,11 +50,11 @@ void breakOuterJoints(std::vector<std::shared_ptr<BasePart>> parts) {
         assemblies.insert(part->physicsAssembly());
     }
 
-    for (auto& assembly : assemblies) {
-        for (auto& joint : assembly->getInternalJoints()) {
-            joints.insert(joint);
-        }
-    }
+    // for (auto& assembly : assemblies) {
+    //     for (auto& joint : assembly->getInternalJoints()) {
+    //         joints.insert(joint);
+    //     }
+    // }
 
     for (auto& joint : joints) {
         if (!partsSet.contains(joint->part0()) ||
@@ -96,10 +96,10 @@ void Model::MoveTo(Vector3 position) {
         assemblies.insert(part->physicsAssembly());
     }
 
-    for (auto& assembly : assemblies) {
-        Logger::debug("op: {}, diff: {}, result: {}",
-                      originalPosition.ToString(), position.ToString(),
-                      (position - originalPosition).ToString());
-        assembly->moveBy(position - originalPosition);
-    }
+    // for (auto& assembly : assemblies) {
+    //     Logger::debug("op: {}, diff: {}, result: {}",
+    //                   originalPosition.ToString(), position.ToString(),
+    //                   (position - originalPosition).ToString());
+    //     assembly->moveBy(position - originalPosition);
+    // }
 }

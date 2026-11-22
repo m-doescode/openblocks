@@ -1,6 +1,5 @@
 #include <memory>
 #include <mutex>
-#include <set>
 
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Body/BodyInterface.h>
@@ -14,7 +13,6 @@
 #include "objects/part/basepart.h"
 #include "physics.h"
 #include "physics/impl/jolt/assembly.h"
-#include "physics/impl/jolt/convert.h"
 #include "physics/world.h"
 #include "world.h"
 
@@ -97,7 +95,8 @@ void PhysicsWorldImpl::Step(float deltaTime) {
         PhysicsAssemblyImpl& body = *reinterpret_cast<PhysicsAssemblyImpl*>(
                     bodyIntf.GetUserData(bodyId));
 
-        body.syncPartProperties();
+        // body.syncPartProperties();
+        // TODO: JOINTS
     }
 
     // Post-simulate characters
@@ -152,46 +151,47 @@ public:
 std::optional<const RaycastResult>
 PhysicsWorldImpl::CastRayNearest(Vector3 point, Vector3 rotation,
                                  float maxLength, RaycastPartFilter filter) {
-    const JPH::BodyLockInterface& lockIntf = _system->GetBodyLockInterface();
-    const JPH::NarrowPhaseQuery& query = _system->GetNarrowPhaseQuery();
+    // const JPH::BodyLockInterface& lockIntf = _system->GetBodyLockInterface();
+    // const JPH::NarrowPhaseQuery& query = _system->GetNarrowPhaseQuery();
 
-    // First we cast a ray to find a matching part
-    Vector3 end = point + rotation.Unit() * maxLength;
-    JPH::RRayCast ray{ convert<JPH::Vec3>(point), convert<JPH::Vec3>(end) };
-    JPH::ClosestHitCollisionCollector<JPH::CastRayCollector> collector;
-    JPH::RayCastSettings settings;
-    query.CastRay(ray, settings, collector, {}, {}, {},
-                  RayCastShapeFilter(filter));
+    // // First we cast a ray to find a matching part
+    // Vector3 end = point + rotation.Unit() * maxLength;
+    // JPH::RRayCast ray{ convert<JPH::Vec3>(point), convert<JPH::Vec3>(end) };
+    // JPH::ClosestHitCollisionCollector<JPH::CastRayCollector> collector;
+    // JPH::RayCastSettings settings;
+    // query.CastRay(ray, settings, collector, {}, {}, {},
+    //               RayCastShapeFilter(filter));
 
-    // No matches found, return empty
-    if (!collector.HadHit()) return std::nullopt;
+    // // No matches found, return empty
+    // if (!collector.HadHit()) return std::nullopt;
 
-    JPH::BodyLockRead lock(lockIntf, collector.mHit.mBodyID);
-    const JPH::Body& body = lock.GetBody();
+    // JPH::BodyLockRead lock(lockIntf, collector.mHit.mBodyID);
+    // const JPH::Body& body = lock.GetBody();
 
-    // Next we cast a ray to find the hit surface and its world position and
-    // normal
-    PhysicsAssemblyImpl& assembly =
-                *reinterpret_cast<PhysicsAssemblyImpl*>(body.GetUserData());
-    const JPH::Shape* rootShape = body.GetShape();
-    std::shared_ptr<BasePart> part =
-                assembly.partFromSubShapeID(collector.mHit.mSubShapeID2);
+    // // Next we cast a ray to find the hit surface and its world position and
+    // // normal
+    // PhysicsAssemblyImpl& assembly =
+    //             *reinterpret_cast<PhysicsAssemblyImpl*>(body.GetUserData());
+    // const JPH::Shape* rootShape = body.GetShape();
+    // std::shared_ptr<BasePart> part =
+    //             assembly.partFromSubShapeID(collector.mHit.mSubShapeID2);
 
-    // Find the hit position and hence the surface normal of the shape at
-    // that specific point
-    Vector3 hitPosition = point + rotation.Unit() * (maxLength *
-                                                     collector.mHit.mFraction);
-    JPH::Vec3 surfaceNormal = rootShape->GetSurfaceNormal(
-                collector.mHit.mSubShapeID2,
-                convert<JPH::Vec3>(part->cframe.Inverse() * hitPosition));
-    Vector3 worldNormal =
-                part->cframe.Rotation() * convert<Vector3>(surfaceNormal);
+    // // Find the hit position and hence the surface normal of the shape at
+    // // that specific point
+    // Vector3 hitPosition = point + rotation.Unit() * (maxLength *
+    //                                                  collector.mHit.mFraction);
+    // JPH::Vec3 surfaceNormal = rootShape->GetSurfaceNormal(
+    //             collector.mHit.mSubShapeID2,
+    //             convert<JPH::Vec3>(part->cframe.Inverse() * hitPosition));
+    // Vector3 worldNormal =
+    //             part->cframe.Rotation() * convert<Vector3>(surfaceNormal);
 
-    return RaycastResult{
-        .worldPoint = hitPosition,
-        .worldNormal = worldNormal,
-        .hitPart = part,
-    };
+    // return RaycastResult{
+    //     .worldPoint = hitPosition,
+    //     .worldNormal = worldNormal,
+    //     .hitPart = part,
+    // };
+    return RaycastResult{};
 }
 
 void PhysicsWorldImpl::AddCharacter(JPH::Character* character) {

@@ -174,15 +174,15 @@ void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
 void BasePart::OnWorkspaceAdded(
             nullable std::shared_ptr<Workspace> oldWorkspace,
             std::shared_ptr<Workspace> newWorkspace) {
-    newWorkspace->physicsWorld()->MergeOrBuildPartWithNeighbors(
-                shared<BasePart>());
+    // newWorkspace->physicsWorld()->MergeOrBuildPartWithNeighbors(
+    //             shared<BasePart>());
 }
 
 void BasePart::OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) {
     // TODO: do this
     // BreakJoints();
 
-    oldWorkspace->physicsWorld()->RemovePartFromAssembly(shared<BasePart>());
+    // oldWorkspace->physicsWorld()->RemovePartFromAssembly(shared<BasePart>());
 }
 
 void BasePart::onUpdated(std::string property, Value, Value) {
@@ -200,19 +200,19 @@ void BasePart::onUpdated(std::string property, Value, Value) {
     // destroy and reconstruct the shape
     if (reset && physicsAssembly() != nullptr) {
         BreakJoints();
-        physicsAssembly()->world().RemovePartFromAssembly(shared<BasePart>());
+        // physicsAssembly()->world().RemovePartFromAssembly(shared<BasePart>());
         MakeJoints();
     }
 
     if (physicsAssembly()) {
         // Update velocity or rotVelocity
-        if (property == "Velocity")
-            physicsAssembly()->setVelocityFromPart(shared<BasePart>(),
-                                                   velocity);
+        // if (property == "Velocity")
+        //     physicsAssembly()->setVelocityFromPart(shared<BasePart>(),
+        //                                            velocity);
 
-        if (property == "RotVelocity")
-            physicsAssembly()->setRotVelocityFromPart(shared<BasePart>(),
-                                                      rotVelocity);
+        // if (property == "RotVelocity")
+        //     physicsAssembly()->setRotVelocityFromPart(shared<BasePart>(),
+        //                                               rotVelocity);
     }
 }
 
