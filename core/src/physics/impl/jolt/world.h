@@ -67,11 +67,6 @@ public:
 
     void Step(float deltaTime) override;
 
-    void SplitAssembly(std::shared_ptr<PhysicsAssembly>) override;
-    void MergeAssemblies(std::set<std::shared_ptr<PhysicsAssembly>>) override;
-    void MergeOrBuildPartWithNeighbors(std::shared_ptr<BasePart>) override;
-    void RemovePartFromAssembly(std::shared_ptr<BasePart>) override;
-
     std::optional<const RaycastResult>
     CastRayNearest(Vector3 point, Vector3 rotation, float maxLength,
                    RaycastPartFilter filter = nullptr) override;

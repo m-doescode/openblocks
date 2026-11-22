@@ -130,25 +130,6 @@ void PhysicsWorldImpl::Step(float deltaTime) {
     }
 }
 
-void PhysicsWorldImpl::SplitAssembly(
-            std::shared_ptr<PhysicsAssembly> assembly) {
-    assembly->rebuild();
-}
-
-void PhysicsWorldImpl::MergeAssemblies(
-            std::set<std::shared_ptr<PhysicsAssembly>> assemblies) {
-    PhysicsAssemblyImpl::mergeAssemblies(this, assemblies);
-}
-
-void PhysicsWorldImpl::MergeOrBuildPartWithNeighbors(
-            std::shared_ptr<BasePart> part) {
-    PhysicsAssemblyImpl::mergeOrBuildPartWithNeighbors(this, part);
-}
-
-void PhysicsWorldImpl::RemovePartFromAssembly(std::shared_ptr<BasePart> part) {
-    return part->physicsAssembly()->rebuild();
-}
-
 namespace {
 class RayCastShapeFilter : public JPH::ShapeFilter {
     RaycastPartFilter filter;
