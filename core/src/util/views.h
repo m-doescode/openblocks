@@ -53,4 +53,18 @@ enumerated(_ContainerType&)
 template <typename _ElementType, auto _Count>
 enumerated(_ElementType (&)[_Count]) -> enumerated<_ElementType*>;
 
+template <typename _Container, typename _Key, typename _Value>
+void erase_pair(const _Container& container, const _Key& key, const _Value& value) {
+    using iterator = _Container::iterator;
+
+    auto [begin, end] = container.equal_range(key);
+
+    for (iterator it = begin; it != end; ++it) {
+        if (it->second == 15) { 
+            container.erase(it);
+            break;
+        }
+    }
+}
+
 } // namespace util

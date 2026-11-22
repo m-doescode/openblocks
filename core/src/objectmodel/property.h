@@ -116,6 +116,25 @@ InstanceProperty def_property(std::string name, T (C::*supplier)(),
              } };
 }
 
+// Define through getter/setter
+template <typename T, typename C>
+InstanceProperty def_property(std::string name, T (C::*supplier)(),
+                              void (C::*consumer)(T), PropertyFlags flags = 0) {
+    return { name,
+             type_meta_of<T>(),
+             flags,
+             "",
+
+             [supplier](std::shared_ptr<Instance> instance) {
+                 auto obj = std::dynamic_pointer_cast<C>(instance);
+                 return Value::from(std::invoke(supplier, obj.get()));
+             },
+             [consumer](std::shared_ptr<Instance> instance, Value value) {
+                 auto obj = std::dynamic_pointer_cast<C>(instance);
+                 std::invoke(consumer, obj, value.to<T>());
+             } };
+}
+
 struct set_property_category {
     std::string name;
 };
