@@ -8,7 +8,8 @@
 class Rotate : public JointInstance {
     INSTANCE_HEADER
 
-    virtual void buildJoint() override;
+    inline void onBecomeValid() override {};
+    inline void onBecomeInvalid() override {};
 
 public:
     ~Rotate();

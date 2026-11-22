@@ -9,7 +9,6 @@
 class Weld : public RigidJoint {
     INSTANCE_HEADER
 
-    virtual void buildJoint() override;
 
 public:
     ~Weld();

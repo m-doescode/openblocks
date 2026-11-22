@@ -18,12 +18,11 @@
 #include "objects/joint/snap.h"
 #include "objects/joint/weld.h"
 #include "objects/service/jointsservice.h"
-#include "physics/assembly.h"
 #include "types/base.h"
 #include "types/cframe.h"
 #include "types/color3.h"
 #include "types/vector.h"
-#include "util/utils.h"
+#include "util/views.h"
 
 INSTANCE_IMPL(BasePart)
 
@@ -65,8 +64,8 @@ def_rotation_property(MemberPropertyListener<BasePart> listener) {
              [](std::shared_ptr<Instance> instance, Value value) {
                  auto obj = std::dynamic_pointer_cast<BasePart>(instance);
                  obj->cframe =
-                             CFrame::FromEulerAnglesXYZ(value.get<Vector3>()) +
-                             obj->cframe.Position();
+                     CFrame::FromEulerAnglesXYZ(value.get<Vector3>()) +
+                     obj->cframe.Position();
              },
              [listener](std::shared_ptr<Instance> instance, std::string name,
                         Value oldValue, Value newValue) {
@@ -77,77 +76,74 @@ def_rotation_property(MemberPropertyListener<BasePart> listener) {
 
 InstanceType BasePart::__buildType() {
     return make_instance_type<BasePart, PVInstance>(
-                "BasePart", set_explorer_icon("part"),
+        "BasePart", set_explorer_icon("part"),
 
-                set_property_category("data"),
-                def_property("Velocity", &BasePart::velocity, 0,
-                             &BasePart::onUpdated),
-                def_property("RotVelocity", &BasePart::rotVelocity, 0,
-                             &BasePart::onUpdated),
-                def_property("CFrame", &BasePart::cframe, 0,
-                             &BasePart::onUpdated),
+        set_property_category("data"),
+        def_property("Velocity", &BasePart::velocity, 0, &BasePart::onUpdated),
+        def_property("RotVelocity", &BasePart::rotVelocity, 0,
+                     &BasePart::onUpdated),
+        def_property("CFrame", &BasePart::cframe, 0, &BasePart::onUpdated),
 
-                def_position_property(&BasePart::onUpdated),
-                def_rotation_property(&BasePart::onUpdated),
+        def_position_property(&BasePart::onUpdated),
+        def_rotation_property(&BasePart::onUpdated),
 
-                set_property_category("part"),
-                def_property("Size", &BasePart::size, 0, &BasePart::onUpdated),
+        set_property_category("part"),
+        def_property("Size", &BasePart::size, 0, &BasePart::onUpdated),
 
-                set_property_category("appearance"),
-                def_property("Color", &BasePart::color),
-                def_property("Transparency", &BasePart::transparency),
-                def_property("Reflectance", &BasePart::reflectance),
+        set_property_category("appearance"),
+        def_property("Color", &BasePart::color),
+        def_property("Transparency", &BasePart::transparency),
+        def_property("Reflectance", &BasePart::reflectance),
 
-                set_property_category("behavior"),
-                def_property("Anchored", &BasePart::anchored, 0,
-                             &BasePart::onUpdated),
-                def_property("CanCollide", &BasePart::canCollide, 0,
-                             &BasePart::onUpdated),
-                def_property("Locked", &BasePart::locked),
+        set_property_category("behavior"),
+        def_property("Anchored", &BasePart::anchored, 0, &BasePart::onUpdated),
+        def_property("CanCollide", &BasePart::canCollide, 0,
+                     &BasePart::onUpdated),
+        def_property("Locked", &BasePart::locked),
 
-                set_property_category("surface"),
-                def_property("TopSurface", &BasePart::topSurface),
-                def_property("BottomSurface", &BasePart::bottomSurface),
-                def_property("LeftSurface", &BasePart::leftSurface),
-                def_property("RightSurface", &BasePart::rightSurface),
-                def_property("FrontSurface", &BasePart::frontSurface),
-                def_property("BackSurface", &BasePart::backSurface),
+        set_property_category("surface"),
+        def_property("TopSurface", &BasePart::topSurface),
+        def_property("BottomSurface", &BasePart::bottomSurface),
+        def_property("LeftSurface", &BasePart::leftSurface),
+        def_property("RightSurface", &BasePart::rightSurface),
+        def_property("FrontSurface", &BasePart::frontSurface),
+        def_property("BackSurface", &BasePart::backSurface),
 
-                set_property_category("surface inputs"),
-                def_property("TopParamA", &BasePart::topParamA, 0,
-                             &BasePart::onParamUpdated),
-                def_property("BottomParamA", &BasePart::bottomParamA, 0,
-                             &BasePart::onParamUpdated),
-                def_property("LeftParamA", &BasePart::leftParamA, 0,
-                             &BasePart::onParamUpdated),
-                def_property("RightParamA", &BasePart::rightParamA, 0,
-                             &BasePart::onParamUpdated),
-                def_property("FrontParamA", &BasePart::frontParamA, 0,
-                             &BasePart::onParamUpdated),
-                def_property("BackParamA", &BasePart::backParamA, 0,
-                             &BasePart::onParamUpdated),
+        set_property_category("surface inputs"),
+        def_property("TopParamA", &BasePart::topParamA, 0,
+                     &BasePart::onParamUpdated),
+        def_property("BottomParamA", &BasePart::bottomParamA, 0,
+                     &BasePart::onParamUpdated),
+        def_property("LeftParamA", &BasePart::leftParamA, 0,
+                     &BasePart::onParamUpdated),
+        def_property("RightParamA", &BasePart::rightParamA, 0,
+                     &BasePart::onParamUpdated),
+        def_property("FrontParamA", &BasePart::frontParamA, 0,
+                     &BasePart::onParamUpdated),
+        def_property("BackParamA", &BasePart::backParamA, 0,
+                     &BasePart::onParamUpdated),
 
-                def_property("TopParamB", &BasePart::topParamB, 0,
-                             &BasePart::onParamUpdated),
-                def_property("BottomParamB", &BasePart::bottomParamB, 0,
-                             &BasePart::onParamUpdated),
-                def_property("LeftParamB", &BasePart::leftParamB, 0,
-                             &BasePart::onParamUpdated),
-                def_property("RightParamB", &BasePart::rightParamB, 0,
-                             &BasePart::onParamUpdated),
-                def_property("FrontParamB", &BasePart::frontParamB, 0,
-                             &BasePart::onParamUpdated),
-                def_property("BackParamB", &BasePart::backParamB, 0,
-                             &BasePart::onParamUpdated),
+        def_property("TopParamB", &BasePart::topParamB, 0,
+                     &BasePart::onParamUpdated),
+        def_property("BottomParamB", &BasePart::bottomParamB, 0,
+                     &BasePart::onParamUpdated),
+        def_property("LeftParamB", &BasePart::leftParamB, 0,
+                     &BasePart::onParamUpdated),
+        def_property("RightParamB", &BasePart::rightParamB, 0,
+                     &BasePart::onParamUpdated),
+        def_property("FrontParamB", &BasePart::frontParamB, 0,
+                     &BasePart::onParamUpdated),
+        def_property("BackParamB", &BasePart::backParamB, 0,
+                     &BasePart::onParamUpdated),
 
-                def_signal("Touched", &BasePart::Touched),
-                def_signal("TouchEnded", &BasePart::TouchEnded));
+        def_signal("Touched", &BasePart::Touched),
+        def_signal("TouchEnded", &BasePart::TouchEnded));
 }
 
 BasePart::BasePart()
     : BasePart(PartConstructParams{
-                  .size = glm::vec3(4, 1.2, 2),
-                  .color = Color3(0.639216f, 0.635294f, 0.647059f) }) {}
+          .size = glm::vec3(4, 1.2, 2),
+          .color = Color3(0.639216f, 0.635294f, 0.647059f) }) {}
 
 BasePart::BasePart(PartConstructParams params)
     : cframe(CFrame::FromEulerAnglesXYZ((Vector3)params.rotation) +
@@ -172,8 +168,8 @@ void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
 }
 
 void BasePart::OnWorkspaceAdded(
-            nullable std::shared_ptr<Workspace> oldWorkspace,
-            std::shared_ptr<Workspace> newWorkspace) {
+    nullable std::shared_ptr<Workspace> oldWorkspace,
+    std::shared_ptr<Workspace> newWorkspace) {
     // newWorkspace->physicsWorld()->MergeOrBuildPartWithNeighbors(
     //             shared<BasePart>());
 }
@@ -218,12 +214,12 @@ void BasePart::onUpdated(std::string property, Value, Value) {
 
 void BasePart::onParamUpdated(std::string property, Value, Value) {
     // Send signal to joints to update themselves
-    for (std::weak_ptr<JointInstance> joint : joints) {
-        if (joint.expired() || !joint.lock()->part0() ||
-            joint.lock()->part0().get() != this)
-            continue;
+    for (auto joint :
+         util::iterate_key(JointInstance::jointMap, shared<BasePart>()) |
+             util::locking_iter_view) {
+        if (joint->part0().get() != this) continue;
 
-        joint.lock()->OnPartParamsUpdated();
+        joint->OnPartParamsUpdated();
     }
 }
 
@@ -252,9 +248,10 @@ Vector3 BasePart::GetAABB() {
 }
 
 void BasePart::BreakJoints() {
-    for (std::weak_ptr<JointInstance> joint : joints) {
-        if (joint.expired()) continue;
-        joint.lock()->Destroy();
+    for (auto joint :
+         util::iterate_key(JointInstance::jointMap, shared<BasePart>()) |
+             util::locking_iter_view) {
+        joint->Destroy();
     }
 }
 
@@ -334,7 +331,7 @@ bool BasePart::checkJointContinuity(std::shared_ptr<BasePart> otherPart) {
             for (auto& joint : GetJoints()) {
                 if (!joint->isValid()) continue;
 
-                auto connectedPart = joint->other(explorePart);
+                auto connectedPart = joint->otherPart(explorePart);
                 if (!connectedPart) continue;
                 if (explored.contains(connectedPart)) continue;
 
@@ -414,24 +411,22 @@ void BasePart::MakeJoints() {
         for (Vector3 myFace : FACES) {
             Vector3 myWorldNormal = cframe.Rotation() * myFace;
             Vector3 validUp =
-                        cframe.Rotation() *
-                        Vector3(1, 1, 1).Unit(); // If myFace == (0, 1, 0), then
-                                                 // (0, 1, 0) would produce NaN
-                                                 // as up, so we fudge the up so
-                                                 // that it works
-            CFrame surfaceFrame =
-                        CFrame::pointToward(cframe * (myFace * size / 2.f),
-                                            cframe.Rotation() * myFace);
+                cframe.Rotation() *
+                Vector3(1, 1, 1).Unit(); // If myFace == (0, 1, 0), then
+                                         // (0, 1, 0) would produce NaN
+                                         // as up, so we fudge the up so
+                                         // that it works
+            CFrame surfaceFrame = CFrame::pointToward(
+                cframe * (myFace * size / 2.f), cframe.Rotation() * myFace);
             Vector3 mySurfaceCenter = cframe * (myFace * size / 2.f);
 
             for (Vector3 otherFace : FACES) {
                 Vector3 otherWorldNormal =
-                            otherPart->cframe.Rotation() * otherFace;
+                    otherPart->cframe.Rotation() * otherFace;
                 Vector3 otherSurfaceCenter =
-                            otherPart->cframe *
-                            (otherFace * otherPart->size / 2.f);
+                    otherPart->cframe * (otherFace * otherPart->size / 2.f);
                 Vector3 surfacePointLocalToMyFrame =
-                            surfaceFrame.Inverse() * otherSurfaceCenter;
+                    surfaceFrame.Inverse() * otherSurfaceCenter;
 
                 float dot = myWorldNormal.Dot(otherWorldNormal);
                 if (dot > -0.99)
@@ -446,7 +441,7 @@ void BasePart::MakeJoints() {
 
                 SurfaceType mySurface = surfaceFromFace(faceFromNormal(myFace));
                 SurfaceType otherSurface =
-                            surfaceFromFace(faceFromNormal(otherFace));
+                    surfaceFromFace(faceFromNormal(otherFace));
 
                 // If it is a hinge, only attach if actually touching the
                 // "hinge"
@@ -470,8 +465,8 @@ void BasePart::MakeJoints() {
                 // Part1.CFrame == Part0.CFrame * C0 * C1:Inverse()
                 // C0 == Part0.CFrame:Inverse() * Contact
 
-                CFrame contactPoint = CFrame::pointToward(mySurfaceCenter,
-                                                          -myWorldNormal);
+                CFrame contactPoint =
+                    CFrame::pointToward(mySurfaceCenter, -myWorldNormal);
                 CFrame contact0 = cframe.Inverse() * contactPoint;
                 CFrame contact1 = otherPart->cframe.Inverse() * contactPoint;
 
@@ -494,132 +489,15 @@ void BasePart::MakeJoints() {
     }
 }
 
-void BasePart::GetConnectedPartsForAssembly(
-            std::vector<std::shared_ptr<BasePart>>& members,
-            std::shared_ptr<BasePart>& rootPart,
-            std::vector<std::shared_ptr<JointInstance>>& internalJoints,
-            std::vector<std::shared_ptr<JointInstance>>& externalJoints) {
-    // 0 - Normal part
-    // 1 - Part named "Torso"
-    // 2 - Anchored part
-    int rootPartPriority = -1;
-
-    std::set<std::shared_ptr<JointInstance>> exploredInternalJoints;
-    std::set<std::shared_ptr<JointInstance>> exploredExternalJoints;
-    std::set<std::shared_ptr<BasePart>> explored = { shared<BasePart>() };
-    std::vector<std::shared_ptr<BasePart>> nextToExplore = {
-        shared<BasePart>()
-    };
-
-    while (!nextToExplore.empty()) {
-        auto copy = nextToExplore;
-        nextToExplore.clear();
-        for (auto& part : copy) {
-            members.push_back(part);
-
-            int myPriority = 0;
-            if (part->name == "Torso") myPriority = 1;
-            if (part->anchored) myPriority = 2;
-
-            // Set root part
-            if (myPriority > rootPartPriority) {
-                rootPart = part;
-                rootPartPriority = myPriority;
-            }
-
-            // Find other parts from joints
-            for (auto& joint : part->GetJoints()) {
-                // Ignore invalid joints
-                if (!joint->isValid()) continue;
-
-                if (!joint->isRigid() &&
-                    !exploredExternalJoints.contains(joint)) {
-                    externalJoints.push_back(joint);
-                    exploredExternalJoints.insert(joint);
-                }
-
-                // Only consider rigid joints
-                if (!joint->isRigid()) continue;
-
-                auto otherPart = joint->other(part);
-                if (otherPart->workspace() != part->workspace()) continue;
-
-                // Already explored
-                if (explored.contains(otherPart)) continue;
-
-                nextToExplore.push_back(otherPart);
-                explored.insert(otherPart);
-
-                if (!exploredInternalJoints.contains(joint)) {
-                    internalJoints.push_back(joint);
-                    exploredInternalJoints.insert(joint);
-                }
-            }
-        }
-    }
-}
-
-std::vector<std::shared_ptr<BasePart>> BasePart::GetConnectedParts() {
-    std::set<std::shared_ptr<BasePart>> exploredParts;
-    std::vector<std::shared_ptr<BasePart>> nextToExplore = {
-        shared<BasePart>()
-    };
-
-    while (!nextToExplore.empty()) {
-        auto copy = nextToExplore;
-        nextToExplore.clear();
-        for (auto& explorePart : copy) {
-            for (auto& joint_w : explorePart->joints) {
-                if (joint_w.expired()) continue;
-                auto joint = joint_w.lock();
-
-                if (!joint->isValid()) continue;
-
-                if (joint->part0()) {
-                    auto part = joint->part0();
-                    if (!exploredParts.contains(part)) {
-                        nextToExplore.push_back(part);
-                    }
-                }
-
-                if (joint->part1()) {
-                    auto part = joint->part1();
-                    if (!exploredParts.contains(part)) {
-                        nextToExplore.push_back(part);
-                    }
-                }
-            }
-            exploredParts.insert(explorePart);
-        }
-    }
-
-    std::vector<std::shared_ptr<BasePart>> connectedParts;
-    std::transform(exploredParts.begin(), exploredParts.end(),
-                   std::back_inserter(connectedParts),
-                   [](auto& it) { return it; });
-    return connectedParts;
-}
-
 std::vector<std::shared_ptr<JointInstance>> BasePart::GetJoints() {
-    // for (auto& joint : joints) joint.expired();
-    joints.erase(util::remove_if_expired(joints), joints.end());
+    auto jointsIterator =
+        util::iterate_key(JointInstance::jointMap, shared<BasePart>()) |
+        util::locking_iter_view;
+
     std::vector<std::shared_ptr<JointInstance>> sharedJoints;
-    util::transform_weak_vec_to_shared(joints, sharedJoints);
+    std::copy(jointsIterator.begin(), jointsIterator.end(), std::back_inserter(sharedJoints));
+
     return sharedJoints;
-}
-
-std::set<std::shared_ptr<physics::PhysicsAssembly>>
-BasePart::GetAdjacentAssemblies() {
-    std::set<std::shared_ptr<physics::PhysicsAssembly>> assemblies;
-
-    for (auto& joint : GetJoints()) {
-        if (!joint->isValid()) continue;
-
-        auto part = joint->other(shared<BasePart>());
-        assemblies.insert(part->physicsAssembly());
-    }
-
-    return assemblies;
 }
 
 void BasePart::UpdateNoBreakJoints() {
@@ -627,32 +505,4 @@ void BasePart::UpdateNoBreakJoints() {
     // if (workspace() != nullptr)
     //     workspace()->SyncPartPhysics(
     //         std::dynamic_pointer_cast<BasePart>(this->shared_from_this()));
-}
-
-void BasePart::trackJoint(std::shared_ptr<JointInstance> joint) {
-    for (auto it = joints.begin(); it != joints.end();) {
-        // Clean expired refs
-        if (it->expired()) {
-            joints.erase(it);
-            continue;
-        }
-
-        // If the joint is already tracked, skip
-        if (it->lock() == joint) return;
-        it++;
-    }
-
-    joints.push_back(joint);
-}
-
-void BasePart::untrackJoint(std::shared_ptr<JointInstance> joint) {
-    for (auto it = joints.begin(); it != joints.end();) {
-        // Clean expired refs
-        if (it->expired() || it->lock() == joint) {
-            joints.erase(it);
-            continue;
-        }
-
-        it++;
-    }
 }

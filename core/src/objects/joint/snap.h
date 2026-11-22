@@ -8,8 +8,6 @@
 class Snap : public RigidJoint {
     INSTANCE_HEADER
 
-    virtual void buildJoint() override;
-
 public:
     ~Snap();
 

@@ -28,13 +28,15 @@ protected:
     std::weak_ptr<BasePart> _part0;
     std::weak_ptr<BasePart> _part1;
 
-    bool isValid();
-
 public:
-    static std::multimap<std::weak_ptr<BasePart>, std::weak_ptr<JointInstance>> jointMap;
+    using JointMapType = std::multimap<std::weak_ptr<BasePart>, std::weak_ptr<JointInstance>, std::owner_less<std::weak_ptr<BasePart>>>;
+    static JointMapType jointMap;
 
+    std::shared_ptr<BasePart> otherPart(std::shared_ptr<BasePart>);
     // Triggered whenever the validity of the joint might change
     void Update();
+    
+    bool isValid();
 
     inline std::shared_ptr<BasePart> part0() { return _part0.lock(); }
     inline std::shared_ptr<BasePart> part1() { return _part1.lock(); }
@@ -45,6 +47,8 @@ public:
     virtual void setPart1(std::shared_ptr<BasePart>);
     virtual void setC0(CFrame);
     virtual void setC1(CFrame);
+
+    inline virtual void OnPartParamsUpdated() {}
 
     JointInstance();
     ~JointInstance();

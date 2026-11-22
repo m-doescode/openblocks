@@ -27,6 +27,13 @@ JointInstance::JointInstance() {}
 
 JointInstance::~JointInstance() {}
 
+std::shared_ptr<BasePart>
+JointInstance::otherPart(std::shared_ptr<BasePart> part) {
+    if (part0() == part) return part1();
+    if (part1() == part) return part0();
+    return nullptr;
+}
+
 void JointInstance::Update() {
     bool valid = isValid();
     if (_wasValid != valid) {
@@ -50,9 +57,23 @@ bool JointInstance::isValid() {
     return true;
 }
 
+static void unlinkJoint(std::shared_ptr<BasePart> part,
+                        std::shared_ptr<JointInstance> joint) {
+    using iterator = JointInstance::JointMapType::iterator;
+
+    auto [begin, end] = JointInstance::jointMap.equal_range(part);
+
+    for (iterator it = begin; it != end; ++it) {
+        if (it->second.lock() == joint) {
+            JointInstance::jointMap.erase(it);
+            break;
+        }
+    }
+}
+
 void JointInstance::setPart0(std::shared_ptr<BasePart> part) {
     if (part0() == part) return;
-    if (part0()) util::erase_pair(jointMap, part0(), shared<JointInstance>());
+    if (part0()) unlinkJoint(part0(), shared<JointInstance>());
     _part0 = {};
     Update(); // Update to remove previous connection
 
@@ -63,7 +84,7 @@ void JointInstance::setPart0(std::shared_ptr<BasePart> part) {
 
 void JointInstance::setPart1(std::shared_ptr<BasePart> part) {
     if (part1() == part) return;
-    if (part1()) util::erase_pair(jointMap, part1(), shared<JointInstance>());
+    if (part1()) unlinkJoint(part1(), shared<JointInstance>());
     _part1 = {};
     Update(); // Update to remove previous connection
 

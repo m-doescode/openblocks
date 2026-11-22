@@ -30,11 +30,7 @@ struct PartConstructParams {
 class BasePart : public PVInstance {
     INSTANCE_HEADER
 protected:
-    std::vector<std::weak_ptr<JointInstance>> joints;
     std::shared_ptr<physics::PhysicsAssembly> _physicsAssembly;
-
-    void trackJoint(std::shared_ptr<JointInstance>);
-    void untrackJoint(std::shared_ptr<JointInstance>);
 
     SurfaceType surfaceFromFace(NormalId);
     bool checkJointContinuity(std::shared_ptr<BasePart>);
@@ -106,13 +102,6 @@ public:
 
     inline auto physicsAssembly() { return _physicsAssembly; }
     std::vector<std::shared_ptr<JointInstance>> GetJoints();
-    std::vector<std::shared_ptr<BasePart>> GetConnectedParts();
-    void GetConnectedPartsForAssembly(
-                std::vector<std::shared_ptr<BasePart>>& members,
-                std::shared_ptr<BasePart>& rootPart,
-                std::vector<std::shared_ptr<JointInstance>>& internalJoints,
-                std::vector<std::shared_ptr<JointInstance>>& externalJoints);
-    std::set<std::shared_ptr<physics::PhysicsAssembly>> GetAdjacentAssemblies();
 
     inline SurfaceType GetSurfaceFromFace(NormalId face) {
         return surfaceFromFace(face);

@@ -6,9 +6,6 @@
 // appear in the inheritence hierarchy
 class RigidJoint : public JointInstance {
 protected:
-    void OnBecomeValid() override;
-    void OnBecomeInvalid() override;
-
-public:
-    inline bool isRigid() override { return true; }
+    void onBecomeValid() override;
+    void onBecomeInvalid() override;
 };

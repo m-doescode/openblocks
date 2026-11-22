@@ -3,16 +3,15 @@
 #include <memory>
 
 #include "objects/base/instance.h"
-#include "objects/joint/jointinstance.h"
+#include "objects/joint/rigidjoint.h"
 
-class Motor6D : public JointInstance {
+class Motor6D : public RigidJoint {
     INSTANCE_HEADER
 
-    virtual void buildJoint() override;
     void onUpdated(std::string);
 
-    void OnPhysicsStep(float deltaTime) override;
-    bool isDrivenJoint() override;
+    // void OnPhysicsStep(float deltaTime) override;
+    // bool isDrivenJoint() override;
 
 public:
     ~Motor6D();
