@@ -2,7 +2,6 @@
 
 #include <map>
 #include <memory>
-#include <set>
 #include <vector>
 
 #include <Jolt/Jolt.h>
@@ -17,8 +16,7 @@
 
 namespace physics::jolt {
 class PhysicsAssemblyImpl : public PhysicsAssembly {
-    PhysicsWorldImpl* _world;
-    std::weak_ptr<PhysicsWorldImpl> _world_weak;
+    std::weak_ptr<PhysicsWorldImpl> _world;
 
     JPH::Shape* rootShape;
     JPH::BodyID bodyId;
@@ -29,10 +27,10 @@ class PhysicsAssemblyImpl : public PhysicsAssembly {
     std::vector<std::shared_ptr<JointInstance>> internalJoints;
 
 public:
-    PhysicsAssemblyImpl(PhysicsWorldImpl* world);
+    PhysicsAssemblyImpl(std::shared_ptr<PhysicsWorldImpl> world);
     ~PhysicsAssemblyImpl() override;
 
-    inline physics::PhysicsWorld& world() override { return *_world; }
+    inline physics::PhysicsWorld& world() override { return *_world.lock(); }
 
     /** Syncs the Jolt body's properties to its constituent parts */
     void syncPartProperties();
