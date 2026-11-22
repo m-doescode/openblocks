@@ -5,17 +5,28 @@
 
 #include "types/cframe.h"
 #include "types/vector.h"
+#include "util/linktree.h"
+#include "util/tree.h"
 
 class BasePart;
 class JointInstance;
+class RigidJoint;
 
 namespace physics {
 class PhysicsWorld;
 
 class PhysicsAssembly : public std::enable_shared_from_this<PhysicsAssembly> {
+public:
+    using MemberTree =
+        util::linktree<std::weak_ptr<BasePart>, std::weak_ptr<RigidJoint>>;
+
 protected:
     static void setAssembly(std::shared_ptr<BasePart>,
                             std::shared_ptr<physics::PhysicsAssembly>);
+
+    MemberTree members;
+
+    PhysicsAssembly(MemberTree members);
 
 public:
     virtual ~PhysicsAssembly() = default;

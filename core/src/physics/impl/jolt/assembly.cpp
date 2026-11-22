@@ -94,8 +94,9 @@ static JPH::Shape* makeShape(std::shared_ptr<BasePart> basePart,
 }
 
 PhysicsAssemblyImpl::PhysicsAssemblyImpl(
-    std::shared_ptr<PhysicsWorldImpl> world)
-    : _world(world), physChar(nullptr) {}
+    std::shared_ptr<PhysicsWorldImpl> world,
+    MemberTree members)
+    : PhysicsAssembly(members), _world(world), physChar(nullptr) {}
 
 PhysicsAssemblyImpl::~PhysicsAssemblyImpl() {
     if (!_world.expired()) {
@@ -112,16 +113,15 @@ PhysicsAssemblyImpl::~PhysicsAssemblyImpl() {
     }
 }
 
-void PhysicsAssemblyImpl::build(
-    std::vector<std::shared_ptr<BasePart>> parts,
-    std::shared_ptr<BasePart> rootPart,
-    std::vector<std::shared_ptr<JointInstance>> internalJoints) {
+void PhysicsAssemblyImpl::build() {
 #ifdef OB_ASSEMBLY_DEBUG
     Logger::debug("Building assembly. Root: {}", rootPart->name);
     for (auto& part : parts) {
         Logger::debug("  -- {}", part->name);
     }
 #endif
+
+    auto rootPart = members.root().value().lock();
 
     // Perform different logic if this is a character assembly
     bool isCharacter =
@@ -130,8 +130,10 @@ void PhysicsAssemblyImpl::build(
 
     // Currently, we don't split bodies made up of multiple anchored parts. This
     // is probably okay (?)
-    bool anchored = std::any_of(parts.begin(), parts.end(),
-                                [](auto& part) { return part->anchored; });
+    auto parts = members.all();
+    bool anchored = std::any_of(parts.begin(), parts.end(), [](auto& part) {
+        return part.lock() && part.lock()->anchored;
+    });
 
     auto motionType =
         anchored ? JPH::EMotionType::Static : JPH::EMotionType::Dynamic;

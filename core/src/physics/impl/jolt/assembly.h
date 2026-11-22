@@ -21,22 +21,19 @@ class PhysicsAssemblyImpl : public PhysicsAssembly {
     JPH::Shape* rootShape;
     JPH::BodyID bodyId;
     std::map<BasePart*, CFrame> offsets;
-    BasePart* rootPart;
-    std::vector<BasePart*> members;
     JPH::Character* physChar;
     std::vector<std::shared_ptr<JointInstance>> internalJoints;
 
 public:
-    PhysicsAssemblyImpl(std::shared_ptr<PhysicsWorldImpl> world);
+    PhysicsAssemblyImpl(std::shared_ptr<PhysicsWorldImpl> world,
+                        MemberTree members);
     ~PhysicsAssemblyImpl() override;
 
     inline physics::PhysicsWorld& world() override { return *_world.lock(); }
 
     /** Syncs the Jolt body's properties to its constituent parts */
     void syncPartProperties();
-    void build(std::vector<std::shared_ptr<BasePart>> parts,
-               std::shared_ptr<BasePart> rootPart,
-               std::vector<std::shared_ptr<JointInstance>> internalJoints);
+    void build();
     std::shared_ptr<BasePart> partFromSubShapeID(JPH::SubShapeID);
     const JPH::Shape* shapeFromSubShapeID(JPH::SubShapeID);
 
@@ -48,9 +45,9 @@ public:
     std::vector<std::shared_ptr<JointInstance>> getInternalJoints() override;
     void move(CFrame newFrame) override;
 
-    // physChar's cframe is different from the body one for some reason, breaking
-    // all the charactercontroller code. I don't want to fix that right now so this is
-    // a hotfix
+    // physChar's cframe is different from the body one for some reason,
+    // breaking all the charactercontroller code. I don't want to fix that right
+    // now so this is a hotfix
     void moveBy(Vector3 offset) override;
 
     Vector3 characterGroundVelocity() override;
