@@ -32,19 +32,6 @@ public:
     PhysicsAssemblyImpl(PhysicsWorldImpl* world);
     ~PhysicsAssemblyImpl() override;
 
-    // static void rebuildAssemblies(PhysicsWorldImpl* world,
-    // std::set<PhysicsAssemblyImpl*> assemblies);
-    static void rebuildFromParts(PhysicsWorldImpl* world,
-                                 std::vector<std::shared_ptr<BasePart>> parts,
-                                 std::vector<std::shared_ptr<JointInstance>>
-                                             formerInternalJoints);
-
-    static void mergeAssemblies(PhysicsWorldImpl* world,
-                                std::set<std::shared_ptr<PhysicsAssembly>>);
-    static void mergeOrBuildPartWithNeighbors(PhysicsWorldImpl* world,
-                                              std::shared_ptr<BasePart>);
-    void rebuild() override;
-
     inline physics::PhysicsWorld& world() override { return *_world; }
 
     /** Syncs the Jolt body's properties to its constituent parts */
