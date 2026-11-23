@@ -7,6 +7,7 @@
 #include "objects/service/jointsservice.h"
 #include "objects/service/workspace.h"
 #include "types/ref.h"
+#include "util/shared.h"
 
 INSTANCE_IMPL(JointInstance)
 
@@ -73,23 +74,23 @@ static void unlinkJoint(std::shared_ptr<BasePart> part,
 
 void JointInstance::setPart0(std::shared_ptr<BasePart> part) {
     if (part0() == part) return;
-    if (part0()) unlinkJoint(part0(), shared<JointInstance>());
+    if (part0()) unlinkJoint(part0(), util::shared(this));
     _part0 = {};
     Update(); // Update to remove previous connection
 
     _part0 = part;
-    if (part) jointMap.insert({ part, shared<JointInstance>() });
+    if (part) jointMap.insert({ part, util::shared(this) });
     Update();
 }
 
 void JointInstance::setPart1(std::shared_ptr<BasePart> part) {
     if (part1() == part) return;
-    if (part1()) unlinkJoint(part1(), shared<JointInstance>());
+    if (part1()) unlinkJoint(part1(), util::shared(this));
     _part1 = {};
     Update(); // Update to remove previous connection
 
     _part1 = part;
-    if (part) jointMap.insert({ part, shared<JointInstance>() });
+    if (part) jointMap.insert({ part, util::shared(this) });
     Update();
 }
 
@@ -107,5 +108,5 @@ void JointInstance::setC1(CFrame frame) {
 
 void JointInstance::OnAncestryChanged(nullable std::shared_ptr<Instance>,
                                       nullable std::shared_ptr<Instance>) {
-                                        Update();
-                                      }
+    Update();
+}

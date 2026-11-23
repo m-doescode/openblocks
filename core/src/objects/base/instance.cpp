@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <cctype>
 #include <cstddef>
 #include <cstdio>
@@ -10,6 +9,7 @@
 #include <variant>
 #include <vector>
 
+#include <algorithm>
 #include <pugixml.hpp>
 
 #include "common.h"
@@ -29,6 +29,7 @@
 #include "types/base.h"
 #include "types/ref.h"
 #include "types/value.h"
+#include "util/shared.h"
 
 InstanceType __init() {
     InstanceType type;
@@ -136,7 +137,7 @@ bool Instance::SetParent(nullable std::shared_ptr<Instance> newParent) {
 
     this->OnParentUpdated(lastParent, newParent);
 
-    updateAncestry(this->shared<Instance>(), newParent);
+    updateAncestry(util::shared(this), newParent);
 
     return true;
 }

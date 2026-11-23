@@ -14,6 +14,7 @@
 #include "physics.h"
 #include "physics/impl/jolt/assembly.h"
 #include "physics/world.h"
+#include "util/shared.h"
 #include "world.h"
 
 using namespace physics;
@@ -24,26 +25,19 @@ constexpr int maxBodyPairs = 4096;
 constexpr int maxContactContraints = 4096;
 
 void PhysicsWorldImpl::ContactListener::OnContactAdded(
-            const JPH::Body& inBody1, const JPH::Body& inBody2,
-            const JPH::ContactManifold& inManifold,
-            JPH::ContactSettings& ioSettings) {
+    const JPH::Body& inBody1, const JPH::Body& inBody2,
+    const JPH::ContactManifold& inManifold, JPH::ContactSettings& ioSettings) {
 
-    std::shared_ptr<BasePart> part1 =
-                reinterpret_cast<BasePart*>(
-                            inBody1.GetShape()->GetSubShapeUserData(
-                                        inManifold.mSubShapeID1))
-                            ->shared<BasePart>();
+    std::shared_ptr<BasePart> part1 = util::shared(reinterpret_cast<BasePart*>(
+        inBody1.GetShape()->GetSubShapeUserData(inManifold.mSubShapeID1)));
 
-    std::shared_ptr<BasePart> part2 =
-                reinterpret_cast<BasePart*>(
-                            inBody2.GetShape()->GetSubShapeUserData(
-                                        inManifold.mSubShapeID2))
-                            ->shared<BasePart>();
+    std::shared_ptr<BasePart> part2 = util::shared(reinterpret_cast<BasePart*>(
+        inBody2.GetShape()->GetSubShapeUserData(inManifold.mSubShapeID2)));
 
     {
         std::scoped_lock lock(world->contactEventQueueMutex);
         world->contactEventQueue.push(
-                    { ContactEvent::Type::ADDED, part1, part2 });
+            { ContactEvent::Type::ADDED, part1, part2 });
     }
 
     JPH::SubShapeIDPair idPair{ inBody1.GetID(), inManifold.mSubShapeID1,
@@ -52,7 +46,7 @@ void PhysicsWorldImpl::ContactListener::OnContactAdded(
 }
 
 void PhysicsWorldImpl::ContactListener::OnContactRemoved(
-            const JPH::SubShapeIDPair& inSubShapePair) {
+    const JPH::SubShapeIDPair& inSubShapePair) {
     if (activeContacts.contains(inSubShapePair)) {
         auto& pair = activeContacts[inSubShapePair];
 
@@ -62,7 +56,7 @@ void PhysicsWorldImpl::ContactListener::OnContactRemoved(
         {
             std::scoped_lock lock(world->contactEventQueueMutex);
             world->contactEventQueue.push(
-                        { ContactEvent::Type::REMOVED, part1, part2 });
+                { ContactEvent::Type::REMOVED, part1, part2 });
         }
 
         activeContacts.erase(inSubShapePair);
@@ -93,7 +87,7 @@ void PhysicsWorldImpl::Step(float deltaTime) {
     _system->GetActiveBodies(JPH::EBodyType::RigidBody, bodies);
     for (JPH::BodyID bodyId : bodies) {
         PhysicsAssemblyImpl& body = *reinterpret_cast<PhysicsAssemblyImpl*>(
-                    bodyIntf.GetUserData(bodyId));
+            bodyIntf.GetUserData(bodyId));
 
         // body.syncPartProperties();
         // TODO: JOINTS
@@ -140,7 +134,7 @@ class RayCastShapeFilter : public JPH::ShapeFilter {
         if (inShape2->GetUserData() == 0) return true;
         BasePart* part = reinterpret_cast<BasePart*>(inShape2->GetUserData());
         return !part->excludedFromRayCasts &&
-               (!filter || filter(part->shared<BasePart>()));
+               (!filter || filter(util::shared(part)));
     }
 
 public:
@@ -199,6 +193,6 @@ void PhysicsWorldImpl::AddCharacter(JPH::Character* character) {
 }
 
 void PhysicsWorldImpl::RemoveCharacter(JPH::Character* character) {
-    activeCharacters.erase(std::find(activeCharacters.begin(),
-                                     activeCharacters.end(), character));
+    activeCharacters.erase(
+        std::find(activeCharacters.begin(), activeCharacters.end(), character));
 }

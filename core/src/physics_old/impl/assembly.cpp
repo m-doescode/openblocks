@@ -32,6 +32,7 @@
 #include "objects/part/wedgepart.h"
 #include "physics/impl/jolt/shapes.h"
 #include "physics/impl/jolt/world.h"
+#include "util/shared.h"
 
 // #define OB_ASSEMBLY_DEBUG
 
@@ -42,7 +43,7 @@ std::vector<std::shared_ptr<BasePart>>
 rawSetToSmartPtrVec(std::set<BasePart*>& set) {
     std::vector<std::shared_ptr<BasePart>> vec;
     std::transform(set.begin(), set.end(), std::back_inserter(vec),
-                   [](auto& it) { return it->template shared<BasePart>(); });
+                   [](auto& it) { return util::shared(it); });
     return vec;
 }
 
@@ -225,7 +226,7 @@ void PhysicsAssemblyImpl::syncPartProperties() {
 std::shared_ptr<BasePart>
 PhysicsAssemblyImpl::partFromSubShapeID(JPH::SubShapeID id) {
     uint64_t userData = rootShape->GetSubShapeUserData(id);
-    return reinterpret_cast<BasePart*>(userData)->shared<BasePart>();
+    return util::shared(reinterpret_cast<BasePart*>(userData));
 }
 
 const JPH::Shape* PhysicsAssemblyImpl::shapeFromSubShapeID(JPH::SubShapeID id) {

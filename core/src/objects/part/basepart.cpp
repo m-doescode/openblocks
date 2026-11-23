@@ -23,6 +23,7 @@
 #include "types/cframe.h"
 #include "types/color3.h"
 #include "types/vector.h"
+#include "util/shared.h"
 #include "util/views.h"
 
 INSTANCE_IMPL(BasePart)
@@ -155,7 +156,8 @@ BasePart::BasePart(PartConstructParams params)
 BasePart::~BasePart() {}
 
 static auto jointsForPart(std::shared_ptr<BasePart> part) {
-    return util::iterate_key(JointInstance::jointMap, part) | util::locking_iter_view;
+    return util::iterate_key(JointInstance::jointMap, part) |
+           util::locking_iter_view;
 }
 
 void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
@@ -177,21 +179,21 @@ void BasePart::OnWorkspaceAdded(
     std::shared_ptr<Workspace> newWorkspace) {
     // TODO: Is this necessary?
     // newWorkspace->physicsWorld()->MergeOrBuildPartWithNeighbors(
-    //             shared<BasePart>());
+    //             util::shared(this));
 
     _physicsAssembly =
-        newWorkspace->physicsWorld()->createAssembly(shared<BasePart>());
+        newWorkspace->physicsWorld()->createAssembly(util::shared(this));
 
     // Update all relevant joints
-    for (auto joint : jointsForPart(shared<BasePart>())) {
+    for (auto joint : jointsForPart(util::shared(this))) {
         joint->Update();
     }
 }
 
 void BasePart::OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) {
     // TODO: Is an optimization possible here?
-    // We break all the joints one by one, then destroy the assembly, which at this
-    // point no longer has any members
+    // We break all the joints one by one, then destroy the assembly, which at
+    // this point no longer has any members
     BreakJoints();
 
     _physicsAssembly = {};
@@ -212,25 +214,25 @@ void BasePart::onUpdated(std::string property, Value, Value) {
     // destroy and reconstruct the shape
     if (reset && physicsAssembly() != nullptr) {
         BreakJoints();
-        // physicsAssembly()->world().RemovePartFromAssembly(shared<BasePart>());
+        // physicsAssembly()->world().RemovePartFromAssembly(util::shared(this));
         MakeJoints();
     }
 
     if (physicsAssembly()) {
         // Update velocity or rotVelocity
         // if (property == "Velocity")
-        //     physicsAssembly()->setVelocityFromPart(shared<BasePart>(),
+        //     physicsAssembly()->setVelocityFromPart(util::shared(this),
         //                                            velocity);
 
         // if (property == "RotVelocity")
-        //     physicsAssembly()->setRotVelocityFromPart(shared<BasePart>(),
+        //     physicsAssembly()->setRotVelocityFromPart(util::shared(this),
         //                                               rotVelocity);
     }
 }
 
 void BasePart::onParamUpdated(std::string property, Value, Value) {
     // Send signal to joints to update themselves
-    for (auto joint : jointsForPart(shared<BasePart>())) {
+    for (auto joint : jointsForPart(util::shared(this))) {
         if (joint->part0().get() != this) continue;
 
         joint->OnPartParamsUpdated();
@@ -262,7 +264,7 @@ Vector3 BasePart::GetAABB() {
 }
 
 void BasePart::BreakJoints() {
-    for (auto joint : jointsForPart(shared<BasePart>())) {
+    for (auto joint : jointsForPart(util::shared(this))) {
         joint->Destroy();
     }
 }
@@ -331,10 +333,9 @@ Vector3 BasePart::GetEffectiveSize() { return size; }
 bool BasePart::checkJointContinuity(std::shared_ptr<BasePart> otherPart) {
     // Make sure that the two parts don't depend on one another
 
-    std::vector<std::shared_ptr<BasePart>> nextToExplore = {
-        shared<BasePart>()
-    };
-    std::set<std::shared_ptr<BasePart>> explored = { shared<BasePart>() };
+    std::vector<std::shared_ptr<BasePart>> nextToExplore = { util::shared(
+        this) };
+    std::set<std::shared_ptr<BasePart>> explored = { util::shared(this) };
 
     while (!nextToExplore.empty()) {
         auto copy = nextToExplore;
@@ -485,7 +486,7 @@ void BasePart::MakeJoints() {
                 auto joint_ = makeJointFromSurfaces(mySurface, otherSurface);
                 if (!joint_) continue;
                 std::shared_ptr<JointInstance> joint = joint_;
-                joint->setPart0(shared<BasePart>());
+                joint->setPart0(util::shared(this));
                 joint->setPart1(otherPart);
                 joint->setC0(contact0);
                 joint->setC1(contact1);
@@ -502,7 +503,7 @@ void BasePart::MakeJoints() {
 }
 
 std::vector<std::shared_ptr<JointInstance>> BasePart::GetJoints() {
-    auto jointsIterator = jointsForPart(shared<BasePart>());
+    auto jointsIterator = jointsForPart(util::shared(this));
 
     std::vector<std::shared_ptr<JointInstance>> sharedJoints;
     std::copy(jointsIterator.begin(), jointsIterator.end(),

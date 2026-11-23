@@ -9,17 +9,18 @@
 #include "objects/service/jointsservice.h"
 #include "physics/world.h"
 #include "types/ref.h"
+#include "util/shared.h"
 #include "workspace.h"
 
 INSTANCE_IMPL(Workspace)
 
 InstanceType Workspace::__buildType() {
     return make_instance_type<Workspace>(
-                "Workspace", INSTANCE_SERVICE | INSTANCE_NOTCREATABLE,
-                set_explorer_icon("workspace"),
-                def_property("FallenPartsDestroyHeight",
-                             &Workspace::fallenPartsDestroyHeight),
-                def_property("CurrentCamera", &Workspace::currentCamera));
+        "Workspace", INSTANCE_SERVICE | INSTANCE_NOTCREATABLE,
+        set_explorer_icon("workspace"),
+        def_property("FallenPartsDestroyHeight",
+                     &Workspace::fallenPartsDestroyHeight),
+        def_property("CurrentCamera", &Workspace::currentCamera));
 }
 
 Workspace::Workspace() : _physicsWorld(physics::PhysicsWorld::create()) {}
@@ -46,14 +47,14 @@ void Workspace::OnRun() {
     for (auto&& obj : this->GetDescendants()) {
         if (!obj->IsA<JointInstance>()) continue;
         std::shared_ptr<JointInstance> joint =
-                    obj->CastTo<JointInstance>().expect();
+            obj->CastTo<JointInstance>().expect();
         joint->UpdateProperty("Part0");
     }
 
     for (auto obj : dataModel()->GetService<JointsService>()->GetChildren()) {
         if (!obj->IsA<JointInstance>()) continue;
         std::shared_ptr<JointInstance> joint =
-                    obj->CastTo<JointInstance>().expect();
+            obj->CastTo<JointInstance>().expect();
         joint->UpdateProperty("Part0");
     }
 }
@@ -90,7 +91,7 @@ std::vector<std::shared_ptr<Instance>> Workspace::CastFrustum(Frustum frustum) {
     for (auto&& it : this->GetDescendants()) {
         if (!it->IsA<BasePart>()) continue;
         std::shared_ptr<BasePart> part =
-                    std::dynamic_pointer_cast<BasePart>(it);
+            std::dynamic_pointer_cast<BasePart>(it);
 
         if (!part->locked &&
             frustum.checkAABB(part->position(), part->GetAABB())) {
@@ -104,7 +105,7 @@ std::vector<std::shared_ptr<Instance>> Workspace::CastFrustum(Frustum frustum) {
 std::shared_ptr<Camera> Workspace::GetCamera() {
     if (this->currentCamera.expired()) {
         auto camera = Camera::New();
-        camera->SetParent(shared<Workspace>());
+        camera->SetParent(util::shared(this));
         this->currentCamera = camera;
     }
 

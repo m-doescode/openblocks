@@ -8,6 +8,7 @@
 #include "objects/joint/jointinstance.h"
 #include "objects/part/basepart.h"
 #include "physics/assembly.h"
+#include "util/shared.h"
 #include "util/utils.h"
 
 INSTANCE_IMPL(Model)
@@ -68,13 +69,13 @@ void breakOuterJoints(std::vector<std::shared_ptr<BasePart>> parts) {
 void Model::MoveTo(Vector3 position) {
     // TODO: For now, this is hard-coded. In the future, use the PrimaryPart
     // property and fallback to an algorithm
-    auto primaryPart = findPrimaryPart(shared<Model>());
+    auto primaryPart = findPrimaryPart(util::shared(this));
     if (primaryPart == nullptr) {
         Logger::debug("Could not determine PrimaryPart. Bailing out...");
         return;
     }
 
-    auto parts = collectParts(shared<Model>());
+    auto parts = collectParts(util::shared(this));
 
     // TODO: Handle the eventuality that this is going to be called on an
     // unwordly part that does not have an assembly, hence this method cannot be
@@ -82,7 +83,8 @@ void Model::MoveTo(Vector3 position) {
     // [...] Maybe PhysicsAssembly should always be available on part, but its
     // backing Jolt type only conditionally?
     if (primaryPart->physicsAssembly() == nullptr) {
-        Logger::error("MoveTo was called on a Model that is not parented to a workspace. This is currently broken");
+        Logger::error("MoveTo was called on a Model that is not parented to a "
+                      "workspace. This is currently broken");
         return;
     }
 

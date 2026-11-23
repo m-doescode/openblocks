@@ -98,10 +98,6 @@ public:
     // Objects under services other than workspace will NOT have this field set
     nullable std::shared_ptr<Workspace> workspace();
 
-    template <typename T> inline std::shared_ptr<T> shared() {
-        return std::dynamic_pointer_cast<T>(this->shared_from_this());
-    }
-
     // Lua
     static void PushLuaLibrary(lua_State*); // Defined in lua/instancelib.cpp
 
