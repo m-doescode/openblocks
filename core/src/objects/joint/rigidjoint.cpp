@@ -5,9 +5,9 @@
 #include "physics/assembly.h"
 
 void RigidJoint::onBecomeValid() {
-    physics::PhysicsAssembly::MergeAssemblies(part0(), part1());
+    // physics::PhysicsAssembly::MergeAssemblies(part0(), part1());
 }
 
 void RigidJoint::onBecomeInvalid() {
-    physics::PhysicsAssembly::SplitAssembly(part0(), part1());
+    // physics::PhysicsAssembly::SplitAssembly(part0(), part1());
 }

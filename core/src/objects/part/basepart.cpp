@@ -18,6 +18,7 @@
 #include "objects/joint/snap.h"
 #include "objects/joint/weld.h"
 #include "objects/service/jointsservice.h"
+#include "physics/assembly.h"
 #include "types/base.h"
 #include "types/cframe.h"
 #include "types/color3.h"
@@ -153,6 +154,10 @@ BasePart::BasePart(PartConstructParams params)
 
 BasePart::~BasePart() {}
 
+static auto jointsForPart(std::shared_ptr<BasePart> part) {
+    return util::iterate_key(JointInstance::jointMap, part) | util::locking_iter_view;
+}
+
 void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
                                  nullable std::shared_ptr<Instance> newParent) {
 
@@ -170,15 +175,26 @@ void BasePart::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
 void BasePart::OnWorkspaceAdded(
     nullable std::shared_ptr<Workspace> oldWorkspace,
     std::shared_ptr<Workspace> newWorkspace) {
+    // TODO: Is this necessary?
     // newWorkspace->physicsWorld()->MergeOrBuildPartWithNeighbors(
     //             shared<BasePart>());
+
+    _physicsAssembly =
+        newWorkspace->physicsWorld()->createAssembly(shared<BasePart>());
+
+    // Update all relevant joints
+    for (auto joint : jointsForPart(shared<BasePart>())) {
+        joint->Update();
+    }
 }
 
 void BasePart::OnWorkspaceRemoved(std::shared_ptr<Workspace> oldWorkspace) {
-    // TODO: do this
-    // BreakJoints();
+    // TODO: Is an optimization possible here?
+    // We break all the joints one by one, then destroy the assembly, which at this
+    // point no longer has any members
+    BreakJoints();
 
-    // oldWorkspace->physicsWorld()->RemovePartFromAssembly(shared<BasePart>());
+    _physicsAssembly = {};
 }
 
 void BasePart::onUpdated(std::string property, Value, Value) {
@@ -214,9 +230,7 @@ void BasePart::onUpdated(std::string property, Value, Value) {
 
 void BasePart::onParamUpdated(std::string property, Value, Value) {
     // Send signal to joints to update themselves
-    for (auto joint :
-         util::iterate_key(JointInstance::jointMap, shared<BasePart>()) |
-             util::locking_iter_view) {
+    for (auto joint : jointsForPart(shared<BasePart>())) {
         if (joint->part0().get() != this) continue;
 
         joint->OnPartParamsUpdated();
@@ -248,9 +262,7 @@ Vector3 BasePart::GetAABB() {
 }
 
 void BasePart::BreakJoints() {
-    for (auto joint :
-         util::iterate_key(JointInstance::jointMap, shared<BasePart>()) |
-             util::locking_iter_view) {
+    for (auto joint : jointsForPart(shared<BasePart>())) {
         joint->Destroy();
     }
 }
@@ -490,12 +502,11 @@ void BasePart::MakeJoints() {
 }
 
 std::vector<std::shared_ptr<JointInstance>> BasePart::GetJoints() {
-    auto jointsIterator =
-        util::iterate_key(JointInstance::jointMap, shared<BasePart>()) |
-        util::locking_iter_view;
+    auto jointsIterator = jointsForPart(shared<BasePart>());
 
     std::vector<std::shared_ptr<JointInstance>> sharedJoints;
-    std::copy(jointsIterator.begin(), jointsIterator.end(), std::back_inserter(sharedJoints));
+    std::copy(jointsIterator.begin(), jointsIterator.end(),
+              std::back_inserter(sharedJoints));
 
     return sharedJoints;
 }

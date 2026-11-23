@@ -30,6 +30,7 @@ struct PartConstructParams {
 class BasePart : public PVInstance {
     INSTANCE_HEADER
 protected:
+    // TODO: Manage this manually
     std::shared_ptr<physics::PhysicsAssembly> _physicsAssembly;
 
     SurfaceType surfaceFromFace(NormalId);

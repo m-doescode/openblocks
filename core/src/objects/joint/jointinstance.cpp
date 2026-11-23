@@ -7,7 +7,6 @@
 #include "objects/service/jointsservice.h"
 #include "objects/service/workspace.h"
 #include "types/ref.h"
-#include "util/views.h"
 
 INSTANCE_IMPL(JointInstance)
 
@@ -43,6 +42,7 @@ void JointInstance::Update() {
             onBecomeInvalid();
         }
     }
+    _wasValid = valid;
 }
 
 bool JointInstance::isValid() {
@@ -106,4 +106,6 @@ void JointInstance::setC1(CFrame frame) {
 }
 
 void JointInstance::OnAncestryChanged(nullable std::shared_ptr<Instance>,
-                                      nullable std::shared_ptr<Instance>) {}
+                                      nullable std::shared_ptr<Instance>) {
+                                        Update();
+                                      }

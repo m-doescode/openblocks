@@ -25,6 +25,10 @@ public:
 
     static std::shared_ptr<PhysicsWorld> create();
 
+    virtual std::shared_ptr<PhysicsAssembly> createAssembly();
+    std::shared_ptr<PhysicsAssembly>
+    createAssembly(const std::shared_ptr<BasePart>& root);
+
     virtual void Step(float deltaTime) = 0;
 
     virtual std::optional<const RaycastResult>
