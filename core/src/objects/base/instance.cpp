@@ -25,7 +25,6 @@
 #include "objects/datamodel.h"
 #include "objects/meta.h"
 #include "panic.h"
-#include "util/ptr_helpers.h" // IWYU pragma: keep
 #include "serialization/xml.h"
 #include "types/base.h"
 #include "types/ref.h"
@@ -63,38 +62,35 @@ const InstanceType& Instance::Type() {
         type.properties["Name"] = def_property("Name", &Instance::name);
         type.properties["Parent"] = def_parent_property(type);
         type.properties["ClassName"] = def_property<std::string, Instance>(
-                    "ClassName",
-                    [](Instance* obj) { return obj->GetType().className; },
-                    PROP_NOSAVE | PROP_READONLY);
+            "ClassName", [](Instance* obj) { return obj->GetType().className; },
+            PROP_NOSAVE | PROP_READONLY);
 
         type.methods["Clone"] = def_method("Clone", &Instance::ScriptClone);
         type.methods["GetFullName"] =
-                    def_method("GetFullName", &Instance::GetFullName);
+            def_method("GetFullName", &Instance::GetFullName);
         type.methods["GetChildren"] =
-                    def_method("GetChildren", &Instance::GetChildren);
+            def_method("GetChildren", &Instance::GetChildren);
         type.methods["GetDescendants"] =
-                    def_method("GetDescendants", &Instance::GetDescendants);
+            def_method("GetDescendants", &Instance::GetDescendants);
         type.methods["FindFirstChild"] =
-                    def_method("FindFirstChild", &Instance::FindFirstChild);
+            def_method("FindFirstChild", &Instance::FindFirstChild);
         // TODO: Add default (last) parameter
-        type.methods["FindFirstChildWhichIsA"] =
-                    def_method("FindFirstChildWhichIsA",
-                               &Instance::ScriptFindFirstChildWhichIsA);
+        type.methods["FindFirstChildWhichIsA"] = def_method(
+            "FindFirstChildWhichIsA", &Instance::ScriptFindFirstChildWhichIsA);
         type.methods["FindFirstChildOfClass"] = def_method(
-                    "FindFirstChildOfClass", &Instance::FindFirstChildOfClass);
-        type.methods["FindFirstAncestor"] = def_method(
-                    "FindFirstAncestor", &Instance::FindFirstAncestor);
+            "FindFirstChildOfClass", &Instance::FindFirstChildOfClass);
+        type.methods["FindFirstAncestor"] =
+            def_method("FindFirstAncestor", &Instance::FindFirstAncestor);
         // TODO: Add default (last) parameter
         type.methods["FindFirstAncestorWhichIsA"] =
-                    def_method("FindFirstChildWhichIsA",
-                               &Instance::ScriptFindFirstAncestorWhichIsA);
-        type.methods["FindFirstAncestorOfClass"] =
-                    def_method("FindFirstChildOfClass",
-                               &Instance::FindFirstAncestorOfClass);
+            def_method("FindFirstChildWhichIsA",
+                       &Instance::ScriptFindFirstAncestorWhichIsA);
+        type.methods["FindFirstAncestorOfClass"] = def_method(
+            "FindFirstChildOfClass", &Instance::FindFirstAncestorOfClass);
         type.methods["Destroy"] = def_method("Destroy", &Instance::Destroy);
         type.methods["Remove"] = def_method("Remove", &Instance::ScriptRemove);
         type.methods["ClearAllChildren"] =
-                    def_method("ClearAllChildren", &Instance::ClearAllChildren);
+            def_method("ClearAllChildren", &Instance::ClearAllChildren);
     }
 
     return type;
@@ -104,7 +100,7 @@ Instance::~Instance() {}
 
 // TODO: Test this
 bool Instance::ancestryContinuityCheck(
-            nullable std::shared_ptr<Instance> newParent) {
+    nullable std::shared_ptr<Instance> newParent) {
     for (std::shared_ptr<Instance> currentParent = newParent;
          currentParent != nullptr; currentParent = currentParent->GetParent()) {
         if (currentParent == this->shared_from_this()) return false;
@@ -152,34 +148,35 @@ void Instance::updateAncestry(nullable std::shared_ptr<Instance> updatedChild,
 
     // Update parent data model and workspace, if applicable
     if (GetParent() != nullptr) {
-        this->_dataModel = GetParent()->GetType() == DataModel::Type()
-                                       ? std::dynamic_pointer_cast<DataModel>(
-                                                     GetParent())
-                                       : GetParent()->_dataModel;
-        this->_workspace = GetParent()->GetType() == Workspace::Type()
-                                       ? std::dynamic_pointer_cast<Workspace>(
-                                                     GetParent())
-                                       : GetParent()->_workspace;
+        this->_dataModel =
+            GetParent()->GetType() == DataModel::Type()
+                ? std::dynamic_pointer_cast<DataModel>(GetParent())
+                : GetParent()->_dataModel;
+        this->_workspace =
+            GetParent()->GetType() == Workspace::Type()
+                ? std::dynamic_pointer_cast<Workspace>(GetParent())
+                : GetParent()->_workspace;
     } else {
         this->_dataModel = {};
         this->_workspace = {};
     }
 
     OnAncestryChanged(updatedChild, newParent);
-    AncestryChanged->Fire({ updatedChild != nullptr ? Value::from(updatedChild)
-                                                    : Value(nullptr),
-                            newParent != nullptr ? Value::from(newParent)
-                                                 : Value(nullptr) });
+    AncestryChanged->Fire(
+        { updatedChild != nullptr ? Value::from(updatedChild) : Value(nullptr),
+          newParent != nullptr ? Value::from(newParent) : Value(nullptr) });
 
-    // Old workspace used to exist, and workspaces differ
-    if (!oldWorkspace.expired() && oldWorkspace != _workspace) {
-        OnWorkspaceRemoved(oldWorkspace.lock());
-    }
+    // Workspace changed
+    if (_workspace.lock() != _workspace.lock()) {
+        // Old workspace used to exist
+        if (oldWorkspace.lock()) {
+            OnWorkspaceRemoved(oldWorkspace.lock());
+        }
 
-    // New workspace exists, and workspaces differ
-    if (!_workspace.expired() && (_workspace != oldWorkspace)) {
-        OnWorkspaceAdded(oldWorkspace.expired() ? nullptr : oldWorkspace.lock(),
-                         _workspace.lock());
+        // New workspace exists
+        if (_workspace.lock()) {
+            OnWorkspaceAdded(oldWorkspace.lock(), _workspace.lock());
+        }
     }
 
     // Update ancestry in descendants
@@ -207,12 +204,12 @@ std::vector<std::shared_ptr<Instance>> Instance::GetChildren() {
 std::vector<std::shared_ptr<Instance>> Instance::GetDescendants() {
     std::vector<std::shared_ptr<Instance>> descendants;
     std::function<void(std::shared_ptr<Instance>&)> recurse =
-                [&recurse, &descendants](std::shared_ptr<Instance>& obj) {
-                    for (auto&& child : obj->children) {
-                        descendants.push_back(child);
-                        recurse(child);
-                    }
-                };
+        [&recurse, &descendants](std::shared_ptr<Instance>& obj) {
+            for (auto&& child : obj->children) {
+                descendants.push_back(child);
+                recurse(child);
+            }
+        };
     auto self = shared_from_this();
     recurse(self);
     return descendants;
@@ -312,8 +309,8 @@ void Instance::OnAncestryChanged(nullable std::shared_ptr<Instance> child,
 }
 
 void Instance::OnWorkspaceAdded(
-            nullable std::shared_ptr<Workspace> oldWorkspace,
-            std::shared_ptr<Workspace> newWorkspace) {
+    nullable std::shared_ptr<Workspace> oldWorkspace,
+    std::shared_ptr<Workspace> newWorkspace) {
     // Empty stub
 }
 
@@ -430,7 +427,7 @@ void Instance::Serialize(pugi::xml_node parent, RefStateSerialize state) {
     pugi::xml_node propertiesNode = node.append_child("Properties");
     for (std::string name : GetProperties()) {
         PropertyMeta meta = GetPropertyMeta(name).expect(
-                    "Meta of declared property is missing");
+            "Meta of declared property is missing");
         if (meta.flags & (PROP_NOSAVE | PROP_READONLY))
             continue; // This property should not be serialized. Skip...
 
@@ -443,22 +440,22 @@ void Instance::Serialize(pugi::xml_node parent, RefStateSerialize state) {
 #endif
 
         pugi::xml_node propertyNode =
-                    propertiesNode.append_child(meta.type.descriptor->name);
+            propertiesNode.append_child(meta.type.descriptor->name);
         propertyNode.append_attribute("name").set_value(name);
 
         // Update std::shared_ptr<Instance> properties using map above
         if (meta.type.descriptor == &InstanceRef::TYPE) {
             std::weak_ptr<Instance> refWeak =
-                        GetProperty(name)
-                                    .expect("Declared property is missing")
-                                    .to<std::shared_ptr<Instance>>();
+                GetProperty(name)
+                    .expect("Declared property is missing")
+                    .to<std::shared_ptr<Instance>>();
             if (refWeak.expired()) continue;
 
             auto ref = refWeak.lock();
             auto remappedRef =
-                        state->remappedInstances[ref]; // TODO: I think this is
-                                                       // okay? Maybe?? Add null
-                                                       // check?
+                state->remappedInstances[ref]; // TODO: I think this is
+                                               // okay? Maybe?? Add null
+                                               // check?
 
             if (remappedRef != "") {
                 // If the instance has already been remapped, set the new value
@@ -471,9 +468,8 @@ void Instance::Serialize(pugi::xml_node parent, RefStateSerialize state) {
                 state->refsAwaitingRemap[ref] = refs;
             }
         } else {
-            xml::serialize(propertyNode,
-                           GetProperty(name).expect(
-                                       "Declared property is missing"));
+            xml::serialize(propertyNode, GetProperty(name).expect(
+                                             "Declared property is missing"));
         }
     }
 
@@ -503,7 +499,7 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
     }
 
     std::optional<InstanceConstructor> constructor =
-                INSTANCE_MAP[className]->constructor;
+        INSTANCE_MAP[className]->constructor;
     if (!constructor.has_value()) {
         // TODO: Replace this with a more appropriate error
         return NoSuchInstance("TODO: <constructor for: " + className + ">");
@@ -532,14 +528,14 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
 
             std::string refId = propertyNode.text().as_string();
             auto remappedRef =
-                        state->remappedInstances[refId]; // TODO: I think this
-                                                         // is okay? Maybe?? Add
-                                                         // null check?
+                state->remappedInstances[refId]; // TODO: I think this
+                                                 // is okay? Maybe?? Add
+                                                 // null check?
 
             if (remappedRef) {
                 // If the instance has already been remapped, set the new value
                 object->SetProperty(propertyName, Value::from(remappedRef))
-                            .expect();
+                    .expect();
             } else {
                 // Otheriise, queue this property to be updated later, and keep
                 // its current value
@@ -547,7 +543,10 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
                 refs.push_back(std::make_pair(object, propertyName));
                 state->refsAwaitingRemap[refId] = refs;
 
-                object->SetProperty(propertyName, Value(std::shared_ptr<Instance>())).expect();
+                object
+                    ->SetProperty(propertyName,
+                                  Value(std::shared_ptr<Instance>()))
+                    .expect();
             }
         } else {
             auto valueResult = xml::deserialize(propertyNode, meta.type);
@@ -557,7 +556,8 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
             }
             auto value = valueResult.expect();
             auto result = object->SetProperty(propertyName, value);
-            if (result.isError() && std::holds_alternative<MemberNotFound>(result.error().value())) {
+            if (result.isError() && std::holds_alternative<MemberNotFound>(
+                                        result.error().value())) {
                 Logger::fatalError("Declared property was missing");
                 panic();
             }
@@ -578,7 +578,7 @@ Instance::Deserialize(pugi::xml_node node, RefStateDeserialize state) {
     // Read children
     for (pugi::xml_node childNode : node.children("Item")) {
         result<std::shared_ptr<Instance>, NoSuchInstance> child =
-                    Instance::Deserialize(childNode, state);
+            Instance::Deserialize(childNode, state);
         if (child.isError()) {
             std::get<NoSuchInstance>(child.error().value()).logMessage();
             continue;
@@ -603,21 +603,19 @@ nullable std::shared_ptr<Instance> Instance::Clone(RefStateClone state) {
         // Update std::shared_ptr<Instance> properties using map above
         if (meta.type.descriptor == &InstanceRef::TYPE) {
             std::weak_ptr<Instance> refWeak =
-                        GetProperty(property)
-                                    .expect()
-                                    .to<std::shared_ptr<Instance>>();
+                GetProperty(property).expect().to<std::shared_ptr<Instance>>();
             if (refWeak.expired()) continue;
 
             auto ref = refWeak.lock();
             auto remappedRef =
-                        state->remappedInstances[ref]; // TODO: I think this is
-                                                       // okay? Maybe?? Add null
-                                                       // check?
+                state->remappedInstances[ref]; // TODO: I think this is
+                                               // okay? Maybe?? Add null
+                                               // check?
 
             if (remappedRef) {
                 // If the instance has already been remapped, set the new value
                 newInstance->SetProperty(property, Value::from(remappedRef))
-                            .expect();
+                    .expect();
             } else {
                 // Otheriise, queue this property to be updated later, and keep
                 // its current value
@@ -655,7 +653,7 @@ nullable std::shared_ptr<Instance> Instance::Clone(RefStateClone state) {
 std::vector<std::pair<std::string, std::shared_ptr<Instance>>>
 Instance::GetReferenceProperties() {
     std::vector<std::pair<std::string, std::shared_ptr<Instance>>>
-                referenceProperties;
+        referenceProperties;
 
     auto propertyNames = GetProperties();
 
@@ -664,9 +662,7 @@ Instance::GetReferenceProperties() {
         if (meta.type.descriptor != &InstanceRef::TYPE) continue;
 
         std::weak_ptr<Instance> ref =
-                    GetProperty(property)
-                                .expect()
-                                .to<std::shared_ptr<Instance>>();
+            GetProperty(property).expect().to<std::shared_ptr<Instance>>();
         if (ref.expired()) continue;
         referenceProperties.push_back(std::make_pair(property, ref.lock()));
     }
