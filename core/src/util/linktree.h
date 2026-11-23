@@ -22,6 +22,7 @@ private:
 
 public:
     linktree() {}
+    linktree(const _Item& root) { setRoot(root); }
 
     std::optional<_Item> root() { return _root; }
     void setRoot(const _Item& item) {

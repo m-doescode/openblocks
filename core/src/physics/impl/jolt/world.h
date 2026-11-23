@@ -63,6 +63,8 @@ public:
     PhysicsWorldImpl();
     ~PhysicsWorldImpl() override;
 
+    std::shared_ptr<PhysicsAssembly> createAssembly(PhysicsAssembly::MemberTree) override;
+
     inline auto system() { return _system; }
 
     void Step(float deltaTime) override;

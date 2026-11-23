@@ -74,6 +74,11 @@ PhysicsWorldImpl::PhysicsWorldImpl() {
 
 PhysicsWorldImpl::~PhysicsWorldImpl() { delete _system; }
 
+std::shared_ptr<PhysicsAssembly> PhysicsWorldImpl::createAssembly(PhysicsAssembly::MemberTree tree) {
+    new PhysicsAssemblyImpl(util::shared(this), tree);
+    return std::make_shared<PhysicsAssemblyImpl>(util::shared(this), tree);
+}
+
 void PhysicsWorldImpl::Step(float deltaTime) {
     // Depending on the load, it may be necessary to call this with a differing
     // collision step count 5 seems to be a good number supporting the high

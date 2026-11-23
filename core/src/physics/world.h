@@ -25,7 +25,7 @@ public:
 
     static std::shared_ptr<PhysicsWorld> create();
 
-    virtual std::shared_ptr<PhysicsAssembly> createAssembly();
+    virtual std::shared_ptr<PhysicsAssembly> createAssembly(PhysicsAssembly::MemberTree) = 0;
     std::shared_ptr<PhysicsAssembly>
     createAssembly(const std::shared_ptr<BasePart>& root);
 
